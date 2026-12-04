@@ -23,7 +23,7 @@ sale por defecto; `--borrador` solo para pruebas intermedias.
 | -------------------------------- | ----------------------------------------------------- |
 | `npm run dev`                    | Web en http://localhost:3000 (`/` y `/galeria`)       |
 | `npm run studio`                 | Remotion Studio                                       |
-| `npm run stills -- Revelado`     | Fotogramas clave en `out/stills/` a calidad final. `--guion=demo`, `--horizontal`, `--borrador` (1080 px) |
+| `npm run stills -- Revelado`     | Fotogramas clave en `out/stills/` a calidad final. `--guion=demo`, `--horizontal`, `--borrador` (1080 px), `--prop.producto=caja` (cambia un parámetro) |
 | `npm run reel -- demo`           | Calidad final: `out/demo-master.mp4` (2160×3840) y `out/demo-instagram.mp4` (1080×1920). `--horizontal`, `--borrador` |
 | `npm run nitidez -- a.png b.png` | Compara dos fotogramas a 100 % en `out/nitidez/`      |
 | `npm run colores -- references/x.jpg` | Propone los tres colores de un vídeo a partir de una referencia |

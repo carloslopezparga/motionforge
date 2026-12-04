@@ -87,6 +87,7 @@ scripts/          the commands below
 | `npm run studio`                     | Remotion Studio                                                     |
 | `npm run stills -- Revelado`         | Renders 4 key frames of a format to `out/stills/` at final quality  |
 | `npm run stills -- --guion=demo`     | Same for the video of a script; `--borrador` renders them at 1080 px |
+| `… --prop.producto=caja`             | Same with one parameter changed, without writing a props file       |
 | `npm run reel -- demo`               | Renders `guiones/demo.md` at final quality: a 2160×3840 master and a 1080×1920 Instagram file |
 | `npm run reel -- demo --borrador`    | Quick 1080 px check (`out/demo-borrador.mp4`); never for publishing  |
 | `npm run reel -- demo --horizontal`  | Same scene in 16:9 (3840×2160 master + 1920×1080)                   |
@@ -141,6 +142,16 @@ zod schema: `<Format>` (1080×1920) and `<Format>Horizontal` (1920×1080), e.g.
 Each format adds its own parameters on top (a product name, a list of
 numbers, layers…). There are no visual styles to choose from: the look belongs
 to the format, the three colours belong to the video.
+
+| Format     | What it shows                                                        | Its own parameters                                     |
+| ---------- | -------------------------------------------------------------------- | ------------------------------------------------------ |
+| `revelado` | A forged core and its rings come together, then the headline          | —                                                      |
+| `producto` | A can, a box or a phone drops onto a plinth; the camera reads its label | `producto`, `nombre`, `eslogan`, `detalle`, `logo`, `pantalla` |
+
+The label of a product and the screen of a phone are painted by code from
+those parameters (`src/scenes/producto/artwork.ts`), so a new brand needs no
+image. `logo` and `pantalla` also accept a file in `public/` (your own logo, a
+screenshot of your app).
 
 The 9:16 layout keeps text and subject inside Instagram's safe area (250 px
 top, 440 px bottom, 64 px left, 150 px right in the lower half). With a voice

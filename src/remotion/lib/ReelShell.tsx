@@ -144,6 +144,13 @@ type TitleProps = {
 };
 
 /**
+ * Capitals with an accent or a tilde (Á, Ñ) reach above the cap height: at the
+ * title's tight leading they touch the line above ("S" over "Á" reads "Ş").
+ */
+const hasTallMarks = (text: string, uppercase: boolean): boolean =>
+  (uppercase ? /\p{M}/u : /\p{Lu}\p{M}/u).test(text.normalize("NFD"));
+
+/**
  * The standard title block: top of the frame in a reel, left column in 16:9,
  * always inside the safe zones. Formats that need another spot pass `style`.
  */
@@ -199,6 +206,8 @@ export const ReelTitle: React.FC<TitleProps> = ({
       }}
       titleStyle={{
         fontSize: (size ?? (tall ? 152 : 148)) * k,
+        // Titles without tall marks keep the tighter leading of .mf-title.
+        ...(hasTallMarks(titulo, look.type.uppercase) ? { lineHeight: 1.05 } : null),
         color: palette.text,
         margin: 0,
       }}

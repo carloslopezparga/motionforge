@@ -132,7 +132,8 @@ export const addTitle = (
   if (words.length) {
     tl.from(
       words,
-      { yPercent: 118, duration: 0.95, ease: look.motion.reveal, stagger: look.motion.stagger },
+      // 140 %: far enough to hide the accent of a capital (Á) below the mask.
+      { yPercent: 140, duration: 0.95, ease: look.motion.reveal, stagger: look.motion.stagger },
       at,
     );
   }

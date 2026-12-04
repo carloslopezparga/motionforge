@@ -241,9 +241,26 @@ Un formato son estas piezas. Copia las de uno que se parezca.
 7. Parámetros con listas (datos, capas): valida en zod los límites que la
    escena aguanta (mínimo, máximo de elementos, longitud de los textos) y haz
    que el encuadre se adapte al número de elementos.
-8. Revisión de la sección 7 en 9:16 **y** en 16:9, con el ejemplo y con al
-   menos otro juego de parámetros y de colores (uno de fondo claro).
-9. `npm run formatos:thumbs`: póster, miniatura animada y ficha de la skill.
+8. Etiquetas, pantallas y cualquier gráfico impreso en un objeto: se pintan
+   con código en un canvas (`useCanvasTexture` en
+   `src/scenes/parts/canvasTexture.ts`; ejemplo en
+   `src/scenes/producto/artwork.ts`). El canvas no espera a las fuentes ni a
+   las imágenes: usa `useCanvasFonts` y `useCanvasImage`, que suspenden hasta
+   que están listas. Sin eso, el primer fotograma sale con otra letra.
+9. Fondos claros: pasa a `<PostFX>` `postFor(look.post, palette)` en vez de
+   `look.post` (deja la viñeta en un apunte; entera ensucia las esquinas), y
+   usa `palette.text` / `inkOn(color)` para lo que se escriba encima de un
+   color.
+10. Luces que barren el objeto: la timeline gira `scene.environmentRotation`
+    (la escena lo publica en sus refs y lo deja a cero al desmontarse).
+    Distancias de cámara: relativas a `framedDistance(...)`, que la escena
+    publica como `cameraDistance`, para que el mismo movimiento valga en 9:16
+    y en 16:9.
+11. `guiones/<id>.md`: guion de ejemplo con todas sus marcas y parámetros.
+12. Revisión de la sección 7 en 9:16 **y** en 16:9, con el ejemplo y con al
+    menos otro juego de parámetros y de colores (uno de fondo claro).
+13. `npm run formatos:thumbs -- <id>`: póster, miniatura animada y ficha de la
+    skill.
 
 ## 7. Revisión obligatoria antes de dar nada por terminado
 
@@ -255,7 +272,9 @@ Un formato son estas piezas. Copia las de uno que se parezca.
    Opciones útiles: `--horizontal`, `--guias` (zonas seguras),
    `--frames=0,45,-1`, `--seg=2.5,5.8,7.9` (segundos: con voz, pide un
    fotograma justo después de cada `[[marca]]` y otro en mitad de cada frase
-   para leer los subtítulos), `--props=<archivo.json>`.
+   para leer los subtítulos), `--props=<archivo.json>`,
+   `--prop.<parametro>=<valor>` (cambia un parámetro suelto:
+   `--prop.producto=caja`) y `--tag=<nombre>` (para no pisar los anteriores).
 2. Para revisar: los mismos fotogramas **sin** `--borrador` (calidad final,
    2160 px).
 3. **Abre las imágenes y míralas** (herramienta Read sobre cada PNG). No vale

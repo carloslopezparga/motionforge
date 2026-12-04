@@ -79,6 +79,23 @@ const parseValue = (value) => {
   return value;
 };
 
+/** Fields the formats always expect as text, even when they look like a number. */
+const TEXT = new Set([
+  "titulo",
+  "subtitulo",
+  "narrador",
+  "producto",
+  "nombre",
+  "eslogan",
+  "detalle",
+  "logo",
+  "pantalla",
+  "unidad",
+]);
+
+/** A value written as text (script header, command line) with its real type. */
+export const propValue = (key, value) => (TEXT.has(key) ? value : parseValue(value));
+
 /**
  * Turns a script header into the input props of its video:
  *
@@ -91,11 +108,10 @@ const parseValue = (value) => {
  * look like a number.
  */
 export const propsFromGuion = (name, guion) => {
-  const TEXT = new Set(["titulo", "subtitulo", "narrador", "nombre", "eslogan", "unidad"]);
   const props = { guion: name };
   for (const [key, value] of Object.entries(guion.meta)) {
     if (NOT_PROPS.has(key)) continue;
-    props[key] = TEXT.has(key) ? value : parseValue(value);
+    props[key] = propValue(key, value);
   }
   return { formato: guion.meta.formato || "revelado", props };
 };

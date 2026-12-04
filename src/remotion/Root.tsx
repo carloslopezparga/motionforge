@@ -1,5 +1,6 @@
 import { Composition, Folder, type CalculateMetadataFunction } from "remotion";
 import { ObjectRevealVideo } from "./ObjectRevealVideo";
+import { ProductoVideo } from "./ProductoVideo";
 import { SceneBackdrop, backdropSchema } from "./SceneBackdrop";
 import { OBJECT_REVEAL_WEB_SECONDS as WEB_SECONDS } from "../timelines/objectReveal";
 import { loadVoiceTrack } from "./lib/voice";
@@ -7,6 +8,7 @@ import {
   FPS,
   SILENT_SECONDS,
   VOICE_TAIL_SECONDS,
+  productoSchema,
   reveladoSchema,
   type BaseInput,
   type VideoExtras,
@@ -31,6 +33,7 @@ const withVoice =
   };
 
 const reveladoMetadata = withVoice<React.ComponentProps<typeof ObjectRevealVideo>>();
+const productoMetadata = withVoice<React.ComponentProps<typeof ProductoVideo>>();
 
 /**
  * One composition per format and aspect ratio:
@@ -64,6 +67,32 @@ export const RemotionRoot: React.FC = () => {
           }}
           calculateMetadata={reveladoMetadata}
         />
+        <Composition
+          id="Producto"
+          component={ProductoVideo}
+          width={1080}
+          height={1920}
+          fps={FPS}
+          durationInFrames={SILENT_SECONDS * FPS}
+          schema={productoSchema}
+          defaultProps={{
+            titulo: "Burbujas\ncon carácter",
+            subtitulo: "Agua con gas y limón de verdad. Sin azúcar.",
+            guion: "",
+            narrador: "cercano" as const,
+            colorPrincipal: "#2f6df6",
+            colorSecundario: "#ffd84a",
+            fondo: "#0d1a3a",
+            guias: false,
+            producto: "lata" as const,
+            nombre: "NIMBO",
+            eslogan: "Agua con gas · limón",
+            detalle: "330 ml",
+            logo: "gota",
+            pantalla: "inicio",
+          }}
+          calculateMetadata={productoMetadata}
+        />
       </Folder>
 
       <Folder name="Horizontal">
@@ -86,6 +115,32 @@ export const RemotionRoot: React.FC = () => {
             guias: false,
           }}
           calculateMetadata={reveladoMetadata}
+        />
+        <Composition
+          id="ProductoHorizontal"
+          component={ProductoVideo}
+          width={1920}
+          height={1080}
+          fps={FPS}
+          durationInFrames={SILENT_SECONDS * FPS}
+          schema={productoSchema}
+          defaultProps={{
+            titulo: "Burbujas\ncon carácter",
+            subtitulo: "Agua con gas y limón de verdad. Sin azúcar.",
+            guion: "",
+            narrador: "cercano" as const,
+            colorPrincipal: "#2f6df6",
+            colorSecundario: "#ffd84a",
+            fondo: "#0d1a3a",
+            guias: false,
+            producto: "lata" as const,
+            nombre: "NIMBO",
+            eslogan: "Agua con gas · limón",
+            detalle: "330 ml",
+            logo: "gota",
+            pantalla: "inicio",
+          }}
+          calculateMetadata={productoMetadata}
         />
       </Folder>
 

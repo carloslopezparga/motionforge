@@ -22,6 +22,7 @@
  *   --frames=a,b,c   exact frame numbers instead (negative = from the end)
  *   --guias          draws the Instagram safe zones on top
  *   --props=<file>   JSON file with input props (merged with the script's)
+ *   --prop.<name>=<value>   one input prop, e.g. --prop.producto=caja
  *   --borrador       1080 px instead of final quality
  *   --scale=<n>      explicit output scale (overrides the two above)
  *   --tag=<text>     extra text in the file name
@@ -43,7 +44,7 @@ import {
   run,
   writeProps,
 } from "./lib/cli.mjs";
-import { propsFromGuion, readGuion } from "./lib/guion.mjs";
+import { propValue, propsFromGuion, readGuion } from "./lib/guion.mjs";
 
 const outDir = path.join(root, "out", "stills");
 const horizontal = Boolean(flag("horizontal"));
@@ -65,6 +66,10 @@ if (typeof guionName === "string") {
 const propsFile = flag("props");
 if (typeof propsFile === "string") {
   Object.assign(props, JSON.parse(readFileSync(path.resolve(root, propsFile), "utf8")));
+}
+for (const arg of process.argv.slice(2)) {
+  const single = arg.match(/^--prop\.([\w-]+)=(.*)$/);
+  if (single) props[single[1]] = propValue(single[1], single[2]);
 }
 if (flag("guias")) props.guias = true;
 

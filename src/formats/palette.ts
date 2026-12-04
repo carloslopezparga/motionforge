@@ -133,3 +133,16 @@ export const patchLook = (look: Look, patch: LookPatch | null | undefined): Look
     type: { ...look.type, ...patch.type },
   };
 };
+
+/**
+ * A vignette darkens the corners: on a dark backdrop that reads as depth, on a
+ * light one as dirt. Light palettes keep only a hint of it.
+ */
+export const postFor = (post: Look["post"], palette: Palette): Look["post"] =>
+  palette.light && post.vignette
+    ? { ...post, vignette: { ...post.vignette, darkness: post.vignette.darkness * 0.4 } }
+    : post;
+
+/** White or near-black, whichever reads better on top of `color`. */
+export const inkOn = (color: string): string =>
+  contrast("#ffffff", color) >= contrast(DARK_TEXT, color) ? "#ffffff" : DARK_TEXT;

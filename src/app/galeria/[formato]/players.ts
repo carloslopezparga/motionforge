@@ -17,4 +17,8 @@ export const PLAYERS: Record<FormatId, Loader> = {
     import("../../../remotion/ObjectRevealVideo").then((module) => ({
       default: module.ObjectRevealVideo,
     })),
+  producto: () =>
+    import("../../../remotion/ProductoVideo").then((module) => ({
+      default: module.ProductoVideo,
+    })),
 };

@@ -1,5 +1,6 @@
 import { zColor } from "@remotion/zod-types";
 import { z } from "zod";
+import { PRODUCTOS } from "../formats/producto";
 import type { LookPatch } from "../formats/types";
 import type { VoiceTrack } from "./lib/voice";
 
@@ -46,6 +47,24 @@ export type VideoExtras = { voz?: VoiceTrack | null; ajustes?: LookPatch | null 
 /** Props of the "revelado" format: nothing beyond the common fields. */
 export const reveladoSchema = baseSchema;
 export type ReveladoProps = BaseInput & VideoExtras;
+
+/** Props of the "producto" format. */
+export const productoSchema = z.object({
+  ...baseFields,
+  /** Which object: a can, a box or a phone. */
+  producto: z.enum(PRODUCTOS),
+  /** Brand name, printed on the label or shown on the screen. */
+  nombre: z.string(),
+  /** Small line under the name. */
+  eslogan: z.string(),
+  /** Small print at the foot of the label (quantity, edition…). */
+  detalle: z.string(),
+  /** gota | rayo | hoja | estrella | onda | ninguno, or an image in public/. */
+  logo: z.string(),
+  /** Phones only: inicio | tarjetas | panel, or a screenshot in public/. */
+  pantalla: z.string(),
+});
+export type ProductoProps = z.infer<typeof productoSchema> & VideoExtras;
 
 export const FPS = 30;
 /** Length of a reel that has no voice yet, in seconds. */
