@@ -100,6 +100,10 @@ npm run reel -- <x>            6. out/<x>-<estilo>.mp4
   alguna pausa no se ajusta, mira ese tramo en un still.
 - Una voz rápida acorta el vídeo (dura lo que la locución más el cierre) y
   junta los golpes: comprueba en los stills que el título sigue ≥ 1,5 s quieto.
+- Si al usuario le gusta la entonación de una toma pero va rápida (o lenta),
+  no la regeneres: `--audio=<archivo> --ritmo=0.85` la reproduce un 15 % más
+  lenta con el mismo tono (0.7–1.3). Es gratis y no cambia la interpretación;
+  una toma nueva sí la cambia.
 - No puedes oír el audio: comprueba cada voz nueva transcribiéndola con
   Whisper (que diga el guion entero) y dile al usuario que la escuche. La voz
   `energico` sale aguda aunque se pida grave; avísalo antes de usarla.

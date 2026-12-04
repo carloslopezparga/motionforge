@@ -15,6 +15,8 @@
  *   npm run voz -- demo --audio=C:\ruta\locucion.mp3
  *                                  a narration made elsewhere (another TTS, a
  *                                  recording): copied in and timed, no Modal
+ *   npm run voz -- demo --audio=… --ritmo=0.85
+ *                                  the same, played 15% slower at the same pitch
  *
  * Add --cpu to any of them to run without a GPU (slower, but Modal only rents
  * GPUs to accounts with a payment method):  npm run voz:voces -- --cpu
@@ -113,6 +115,18 @@ const output = path.join(audioDir, `${name}.wav`);
 
 const flagAudio = readFlag("audio");
 
+// --ritmo=0.85 plays an imported narration 15% slower (above 1, faster)
+// without changing its pitch: the same take and intonation at another pace.
+const flagRitmo = readFlag("ritmo");
+let tempo = 1;
+if (flagRitmo !== undefined) {
+  if (flagAudio === undefined) fail("--ritmo solo se aplica a una locución importada con --audio.");
+  tempo = Number.parseFloat(String(flagRitmo).replace(",", "."));
+  if (!(tempo >= 0.7 && tempo <= 1.3)) {
+    fail("--ritmo va de 0.7 (más lento) a 1.3 (más rápido). Por ejemplo:  --ritmo=0.85");
+  }
+}
+
 let voice = narrador;
 if (flagAudio !== undefined) {
   // A narration made elsewhere: any format ffmpeg reads. It must say the
@@ -129,6 +143,7 @@ if (flagAudio !== undefined) {
     "error",
     "-i",
     source,
+    ...(tempo === 1 ? [] : ["-af", `atempo=${tempo}`]),
     "-ac",
     "1",
     "-ar",

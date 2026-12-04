@@ -351,7 +351,9 @@ if (guion && guion.words.length > 0 && heard.length > 0) {
   console.log(`Palabras del guion encontradas en el audio: ${matched} de ${guion.words.length}`);
   console.log(
     `Pausas de la voz ajustadas a su palabra: ${pinned} de ${pauses.length}` +
-      (pinnedShort > 0 ? ` (y ${pinnedShort} pausas cortas en comas y puntos)` : ""),
+      (pinnedShort > 0
+        ? ` (y ${pinnedShort} ${pinnedShort === 1 ? "pausa corta" : "pausas cortas"} en comas y puntos)`
+        : ""),
   );
 } else {
   console.log("Sin guion: uso el texto tal como lo ha entendido Whisper.");

@@ -2,11 +2,11 @@
   "guion": "demo",
   "narrador": "higgsfield-seed-madrid",
   "audio": "audio/demo.wav",
-  "duracionMs": 7583,
+  "duracionMs": 8908,
   "cues": {
-    "forma": 1374,
-    "titulo": 3276,
-    "cierre": 4835
+    "forma": 1596,
+    "titulo": 3843,
+    "cierre": 5682
   },
   "captions": [
     {
@@ -19,169 +19,169 @@
     {
       "text": " empieza",
       "startMs": 240,
-      "endMs": 660,
-      "timestampMs": 450,
+      "endMs": 670,
+      "timestampMs": 455,
       "confidence": null
     },
     {
       "text": " con",
-      "startMs": 660,
-      "endMs": 809,
-      "timestampMs": 735,
+      "startMs": 670,
+      "endMs": 850,
+      "timestampMs": 760,
       "confidence": null
     },
     {
       "text": " una",
-      "startMs": 809,
-      "endMs": 929,
-      "timestampMs": 869,
+      "startMs": 850,
+      "endMs": 1000,
+      "timestampMs": 925,
       "confidence": null
     },
     {
       "text": " chispa.",
-      "startMs": 929,
-      "endMs": 1169,
-      "timestampMs": 1049,
+      "startMs": 1000,
+      "endMs": 1375,
+      "timestampMs": 1188,
       "confidence": null
     },
     {
       "text": " El",
-      "startMs": 1374,
-      "endMs": 1620,
-      "timestampMs": 1497,
+      "startMs": 1596,
+      "endMs": 1710,
+      "timestampMs": 1653,
       "confidence": null
     },
     {
       "text": " metal",
-      "startMs": 1620,
-      "endMs": 1920,
-      "timestampMs": 1770,
+      "startMs": 1710,
+      "endMs": 2090,
+      "timestampMs": 1900,
       "confidence": null
     },
     {
       "text": " toma",
-      "startMs": 1920,
-      "endMs": 2096,
-      "timestampMs": 2008,
+      "startMs": 2090,
+      "endMs": 2390,
+      "timestampMs": 2240,
       "confidence": null
     },
     {
       "text": " forma,",
-      "startMs": 2096,
-      "endMs": 2296,
-      "timestampMs": 2196,
+      "startMs": 2390,
+      "endMs": 2692,
+      "timestampMs": 2541,
       "confidence": null
     },
     {
       "text": " pieza",
-      "startMs": 2415,
-      "endMs": 2768,
-      "timestampMs": 2592,
+      "startMs": 2827,
+      "endMs": 3300,
+      "timestampMs": 3064,
       "confidence": null
     },
     {
       "text": " a",
-      "startMs": 2768,
-      "endMs": 2848,
-      "timestampMs": 2808,
+      "startMs": 3300,
+      "endMs": 3380,
+      "timestampMs": 3340,
       "confidence": null
     },
     {
       "text": " pieza.",
-      "startMs": 2848,
-      "endMs": 3048,
-      "timestampMs": 2948,
+      "startMs": 3380,
+      "endMs": 3612,
+      "timestampMs": 3496,
       "confidence": null
     },
     {
       "text": " Esto",
-      "startMs": 3276,
-      "endMs": 3880,
-      "timestampMs": 3578,
+      "startMs": 3843,
+      "endMs": 4550,
+      "timestampMs": 4197,
       "confidence": null
     },
     {
       "text": " es",
-      "startMs": 3880,
-      "endMs": 3960,
-      "timestampMs": 3920,
+      "startMs": 4550,
+      "endMs": 4630,
+      "timestampMs": 4590,
       "confidence": null
     },
     {
       "text": " MotionForge.",
-      "startMs": 3960,
-      "endMs": 4595,
-      "timestampMs": 4278,
+      "startMs": 4630,
+      "endMs": 5386,
+      "timestampMs": 5008,
       "confidence": null
     },
     {
       "text": " Una",
-      "startMs": 4835,
-      "endMs": 5120,
-      "timestampMs": 4978,
+      "startMs": 5682,
+      "endMs": 6040,
+      "timestampMs": 5861,
       "confidence": null
     },
     {
       "text": " sola",
-      "startMs": 5120,
-      "endMs": 5307,
-      "timestampMs": 5214,
+      "startMs": 6040,
+      "endMs": 6297,
+      "timestampMs": 6169,
       "confidence": null
     },
     {
       "text": " animación,",
-      "startMs": 5307,
-      "endMs": 5667,
-      "timestampMs": 5487,
+      "startMs": 6297,
+      "endMs": 6657,
+      "timestampMs": 6477,
       "confidence": null
     },
     {
       "text": " para",
-      "startMs": 5882,
-      "endMs": 6201,
-      "timestampMs": 6042,
+      "startMs": 6901,
+      "endMs": 7324,
+      "timestampMs": 7113,
       "confidence": null
     },
     {
       "text": " la",
-      "startMs": 6201,
-      "endMs": 6281,
-      "timestampMs": 6241,
+      "startMs": 7324,
+      "endMs": 7404,
+      "timestampMs": 7364,
       "confidence": null
     },
     {
       "text": " web",
-      "startMs": 6281,
-      "endMs": 6401,
-      "timestampMs": 6341,
+      "startMs": 7404,
+      "endMs": 7524,
+      "timestampMs": 7464,
       "confidence": null
     },
     {
       "text": " y",
-      "startMs": 6650,
-      "endMs": 6730,
-      "timestampMs": 6690,
+      "startMs": 7810,
+      "endMs": 7890,
+      "timestampMs": 7850,
       "confidence": null
     },
     {
       "text": " para",
-      "startMs": 6730,
-      "endMs": 6810,
-      "timestampMs": 6770,
+      "startMs": 7890,
+      "endMs": 8060,
+      "timestampMs": 7975,
       "confidence": null
     },
     {
       "text": " tus",
-      "startMs": 6890,
-      "endMs": 6970,
-      "timestampMs": 6930,
+      "startMs": 8060,
+      "endMs": 8260,
+      "timestampMs": 8160,
       "confidence": null
     },
     {
       "text": " vídeos.",
-      "startMs": 7010,
-      "endMs": 7560,
-      "timestampMs": 7285,
+      "startMs": 8260,
+      "endMs": 8880,
+      "timestampMs": 8570,
       "confidence": null
     }
   ]

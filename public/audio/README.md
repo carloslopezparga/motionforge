@@ -13,8 +13,9 @@ proyecto (`voz/voces/`, Qwen3-TTS) se apunta aquí con su origen.
 | `demo.wav` | Higgsfield (higgsfield.ai), modelo Seed Audio 1.5  | Descrita en el prompt: hombre joven de Madrid, enérgico | 2026-12-04 |
 
 - `demo.wav` es **voz sintética generada por IA**, no una persona. Se importó
-  con `npm run voz -- demo --audio=<archivo>`. La receta para repetir esa voz
-  está en `voz/externas/README.md`.
+  con `npm run voz -- demo --audio=<archivo> --ritmo=0.85` (la toma original,
+  un 15 % más lenta y con el mismo tono). La receta para repetir esa voz está
+  en `voz/externas/README.md`.
 - Los Términos de uso de Higgsfield (versión del 23-10-2026, sección 4.4) no
   reclaman la propiedad de lo generado ni restringen su uso comercial. Si
   reutilizas este proyecto y prefieres no redistribuir audio de un servicio de

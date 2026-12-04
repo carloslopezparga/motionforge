@@ -55,6 +55,8 @@ npm run voz -- demo          voz + subtítulos (necesita Modal conectado)
 npm run voz -- demo --prueba lo mismo con la voz de Windows, para probar sin Modal
 npm run voz -- demo --audio=C:\ruta\locucion.mp3
                              usa una locución hecha fuera (otro TTS, tu voz grabada)
+npm run voz -- demo --audio=C:\ruta\locucion.mp3 --ritmo=0.85
+                             la misma, un 15 % más lenta y con el mismo tono
 npm run subtitulos -- demo   solo vuelve a medir las palabras
 npm run stills -- Reel       4 fotogramas clave para revisar
 npm run reel -- demo         out/demo-forja.mp4

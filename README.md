@@ -91,6 +91,7 @@ scripts/          the commands below
 | `npm run voz -- demo`                | Script → voice (Modal) → word timings (Whisper)                     |
 | `npm run voz -- demo --prueba`       | Same with Windows' built-in voice, to test without Modal            |
 | `npm run voz -- demo --audio=x.mp3`  | Uses a narration made elsewhere (another TTS, a recording)          |
+| `… --audio=x.mp3 --ritmo=0.85`       | Same, played 15% slower at the same pitch (0.7–1.3)                 |
 | `npm run voz:voces`                  | Creates the three narrators' reference clips                        |
 | `npm run subtitulos -- demo`         | Re-runs Whisper only                                                |
 | `npm run styles:thumbs`              | Style thumbnails for `/galeria` and the skill                       |
@@ -157,8 +158,9 @@ voice: captions, cues and video length all follow it.
 
 The bundled example was made this way: `public/audio/demo.wav` is AI-generated
 speech from Higgsfield (Seed Audio 1.5, a voice described in the prompt: a
-young man from Madrid, energetic), noted in `public/audio/README.md`. The
-recipe to get that voice again is in `voz/externas/README.md`.
+young man from Madrid, energetic), slowed down 15% with `--ritmo=0.85` and
+noted in `public/audio/README.md`. The recipe to get that voice again is in
+`voz/externas/README.md`.
 `npm run voz -- demo --cpu` replaces it with the Qwen `epico` narrator.
 
 Check the accent before you pick a stock voice: most catalogues are English

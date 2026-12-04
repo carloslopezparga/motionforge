@@ -27,7 +27,12 @@ ritmo de reel. `madrid-energica.mp3` es la toma aprobada (dice el guion
   resultado antes de darlo por bueno.)
 - **Por qué no una voz de catálogo:** las de Higgsfield (ElevenLabs, MiniMax…)
   son todas de habla inglesa y leen el español con acento prestado.
-- **Para montarla:** `npm run voz -- <guion> --audio=<archivo descargado>`.
-  Es una voz rápida (unas 3,3 palabras por segundo): con ella un guion de 25
-  palabras da un vídeo de unos 9 s. Para más aire entre frases, pídelo en la
-  descripción («unhurried, a clear pause after each sentence»).
+- **Para montarla:** `npm run voz -- <guion> --audio=<archivo descargado> --ritmo=0.85`.
+  La toma sale rápida (unas 3,3 palabras por segundo). `--ritmo=0.85` la
+  reproduce un 15 % más lenta sin cambiarle el tono ni la entonación: así
+  está montada en el reel de ejemplo (8,9 s de voz, vídeo de unos 10 s).
+  El reel de ejemplo se rehace tal cual con:
+
+  ```
+  npm run voz -- demo --audio=voz/externas/madrid-energica.mp3 --ritmo=0.85 --narrador=higgsfield-seed-madrid
+  ```
