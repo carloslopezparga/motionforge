@@ -20,19 +20,20 @@ import {
   type DeviceTier,
   type RenderMode,
 } from "../../lib/deviceTier";
+import { resolvePalette } from "../../formats/palette";
+import { revelado } from "../../formats/revelado";
+import type { Look, Palette } from "../../formats/types";
 import { cn } from "../../lib/utils";
 import type { Quality } from "../../scenes/parts/PostFX";
-import { STYLES, type StyleId } from "../../styles";
-import type { SceneStyle } from "../../styles/types";
 import {
   OBJECT_REVEAL_WEB_CUES,
   OBJECT_REVEAL_WEB_SECONDS,
   buildObjectReveal,
   buildObjectRevealIdle,
-  collectObjectRevealDom,
   resolveObjectRevealTiming,
   type ObjectRevealThree,
 } from "../../timelines/objectReveal";
+import { collectSceneDom } from "../../timelines/shared";
 import type { CanvasApi } from "./SceneCanvas";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -41,7 +42,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 const SceneCanvas = dynamic(() => import("./SceneCanvas"), { ssr: false });
 
 /**
- * SceneStage — plays the example scene on the website.
+ * SceneStage — plays the "revelado" scene as a section of the website.
  *
  * It builds the SAME timeline the videos use (`buildObjectReveal`) and lets
  * GSAP's own clock run it, either on its own ("auto") or tied to the scroll
@@ -56,9 +57,10 @@ const SceneCanvas = dynamic(() => import("./SceneCanvas"), { ssr: false });
  * with `data-mf` attributes (see src/scenes/SceneText.tsx).
  */
 type Props = {
-  styleId: StyleId;
-  /** Overrides the registered style (used by the tuner in /galeria). */
-  style?: SceneStyle;
+  /** Colours of the section. Defaults to the format's own. */
+  palette?: Palette;
+  /** Overrides the format's look. */
+  look?: Look;
   /** "auto" plays on load, then idles. "scroll" scrubs with the scrollbar. */
   playback?: "auto" | "scroll";
   /** Shows the timeline ruler along the bottom edge. */
@@ -104,17 +106,17 @@ class CanvasBoundary extends Component<{ onError: () => void; children: ReactNod
   }
 }
 
+const DEFAULT_PALETTE = resolvePalette({}, revelado.colores);
+
 export function SceneStage({
-  styleId,
-  style: styleOverride,
+  palette = DEFAULT_PALETTE,
+  look = revelado.look,
   playback = "auto",
   ruler = true,
   interactive = true,
   className,
   children,
 }: Props) {
-  const style = styleOverride ?? STYLES[styleId];
-
   const root = useRef<HTMLElement>(null);
   const three = useRef<ObjectRevealThree | null>(null);
   const api = useRef<CanvasApi | null>(null);
@@ -213,11 +215,10 @@ export function SceneStage({
   const { cues, duration } = useMemo(
     () =>
       resolveObjectRevealTiming({
-        style,
         cues: OBJECT_REVEAL_WEB_CUES,
         duration: OBJECT_REVEAL_WEB_SECONDS,
       }),
-    [style],
+    [],
   );
   const beats = useMemo(
     () => [
@@ -267,11 +268,16 @@ export function SceneStage({
 
       const refs = {
         three: mode === "3d" ? three.current : null,
-        dom: collectObjectRevealDom(el),
+        dom: collectSceneDom(el),
       };
 
       const main = gsap.timeline({ paused: true });
-      buildObjectReveal(main, refs, { style, cues: OBJECT_REVEAL_WEB_CUES, duration });
+      buildObjectReveal(main, refs, {
+        palette,
+        look,
+        cues: OBJECT_REVEAL_WEB_CUES,
+        duration,
+      });
       main.eventCallback("onUpdate", () => report(main.time()));
 
       if (frozenAt !== null) {
@@ -302,7 +308,7 @@ export function SceneStage({
       }
 
       const idle = gsap.timeline({ paused: true });
-      buildObjectRevealIdle(idle, refs, { style });
+      buildObjectRevealIdle(idle, refs);
       main.eventCallback("onComplete", () => {
         idle.play();
       });
@@ -325,7 +331,7 @@ export function SceneStage({
     },
     {
       scope: root,
-      dependencies: [mode, armed, readyTick, style, playback, duration, report, frozenAt],
+      dependencies: [mode, armed, readyTick, palette, look, playback, duration, report, frozenAt],
       revertOnUpdate: true,
     },
   );
@@ -359,10 +365,10 @@ export function SceneStage({
   const orientation = portrait ? "tall" : "wide";
   const mediaPosition = portrait ? "50% 33%" : "71% 47%";
   const vars = {
-    "--mf-stage-bg": style.palette.background,
-    "--mf-stage-text": style.palette.text,
-    "--mf-stage-muted": style.palette.textMuted,
-    "--mf-stage-accent": style.palette.accent,
+    "--mf-stage-bg": palette.background,
+    "--mf-stage-text": palette.text,
+    "--mf-stage-muted": palette.textMuted,
+    "--mf-stage-accent": palette.primary,
   } as CSSProperties;
 
   return (
@@ -381,7 +387,8 @@ export function SceneStage({
           >
             <CanvasBoundary onError={onCanvasError}>
               <SceneCanvas
-                style={style}
+                palette={palette}
+                look={look}
                 refs={three}
                 onReady={onReady}
                 quality={quality}
@@ -399,7 +406,7 @@ export function SceneStage({
             ref={video}
             className="h-full w-full object-cover"
             style={{ objectPosition: mediaPosition }}
-            src={`/fallback/${styleId}-${orientation}.mp4`}
+            src={`/fallback/hero-${orientation}.mp4`}
             muted
             playsInline
             autoPlay
@@ -415,7 +422,7 @@ export function SceneStage({
           <img
             className="h-full w-full object-cover"
             style={{ objectPosition: mediaPosition }}
-            src={`/fallback/${styleId}-${orientation}.jpg`}
+            src={`/fallback/hero-${orientation}.jpg`}
             alt=""
           />
         ) : null}
@@ -429,7 +436,7 @@ export function SceneStage({
         <img
           className="absolute inset-0 -z-10 h-full w-full object-cover"
           style={{ objectPosition: "71% 47%" }}
-          src={`/fallback/${styleId}-wide.jpg`}
+          src="/fallback/hero-wide.jpg"
           alt=""
         />
       </noscript>

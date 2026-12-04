@@ -2,7 +2,7 @@
 titulo: Esto es MotionForge
 subtitulo: Una sola timeline para la web y para el vídeo.
 narrador: epico
-estilo: forja
+formato: revelado
 ---
 
 <!-- La voz incluida (public/audio/demo.wav) viene de fuera: Higgsfield, voz

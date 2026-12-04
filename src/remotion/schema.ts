@@ -1,16 +1,16 @@
 import { zColor } from "@remotion/zod-types";
 import { z } from "zod";
-import { STYLE_IDS } from "../styles";
+import type { LookPatch } from "../formats/types";
 import type { VoiceTrack } from "./lib/voice";
 
 export const NARRADORES = ["epico", "cercano", "energico"] as const;
 export type Narrador = (typeof NARRADORES)[number];
 
 /**
- * Everything you can change from the Remotion Studio sidebar (or pass with
- * `--props` when rendering).
+ * What every format lets you change from the Remotion Studio sidebar (or pass
+ * with `--props` when rendering). Each format adds its own fields on top.
  */
-export const reelSchema = z.object({
+export const baseFields = {
   /** Big text. Use "\n" to force a line break. */
   titulo: z.string(),
   /** Line under the title. Leave empty to hide it. */
@@ -22,18 +22,30 @@ export const reelSchema = z.object({
   guion: z.string(),
   /** Voice used by `npm run voz`. Changing it here does not re-record. */
   narrador: z.enum(NARRADORES),
-  /** Look of the scene. See /galeria on the website. */
-  estilo: z.enum(STYLE_IDS),
-  /** Main colour. Leave it empty (null) to use the style's own colour. */
-  colorPrincipal: zColor().nullable(),
+  /** Main colour: the hero object, the glow, the caption word being spoken. */
+  colorPrincipal: zColor(),
+  /** Second colour: supporting pieces and lights. */
+  colorSecundario: zColor(),
+  /** Background colour. The text colour is worked out from it. */
+  fondo: zColor(),
   /** Draws Instagram's safe zones on top. For reviewing, not for the final render. */
   guias: z.boolean(),
-});
+};
 
-export type ReelInput = z.infer<typeof reelSchema>;
+export const baseSchema = z.object(baseFields);
+export type BaseInput = z.infer<typeof baseSchema>;
 
-/** `voz` is filled in by calculateMetadata; it is not editable in the Studio. */
-export type ReelProps = ReelInput & { voz?: VoiceTrack | null };
+/**
+ * Not editable in the Studio:
+ *  - `voz` is filled in by calculateMetadata;
+ *  - `ajustes` overrides parts of the format's look (what the live tuner in
+ *    /galeria copies). Pass it with `--props` or in the script header.
+ */
+export type VideoExtras = { voz?: VoiceTrack | null; ajustes?: LookPatch | null };
+
+/** Props of the "revelado" format: nothing beyond the common fields. */
+export const reveladoSchema = baseSchema;
+export type ReveladoProps = BaseInput & VideoExtras;
 
 export const FPS = 30;
 /** Length of a reel that has no voice yet, in seconds. */

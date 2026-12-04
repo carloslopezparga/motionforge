@@ -1,0 +1,105 @@
+# Calidad de salida
+
+La calidad máxima es la que sale por defecto. No se pregunta, no se configura:
+`npm run reel -- <guion>` y `npm run stills -- <Formato>` la usan siempre.
+`--borrador` existe solo para ir rápido mientras se trabaja.
+
+## Qué hace el render final
+
+| Paso                | Cómo                                                                 |
+| ------------------- | -------------------------------------------------------------------- |
+| Fotogramas          | Secuencia **PNG** (sin pérdida), nunca JPEG                           |
+| Resolución          | Se renderiza al **doble** (2160×3840 en vertical, 3840×2160 en 16:9) |
+| Antialiasing 3D     | MSAA 8× en el compositor (`MSAA` en `src/scenes/parts/PostFX.tsx`)   |
+| Bandas              | Dithering de ±1 nivel en el último efecto (`GrainEffect`)            |
+| Grano               | Sutil, del tamaño de un píxel de la entrega, animado por la timeline |
+| Máster              | `out/<x>-master.mp4` · 2160×3840 · H.264 High, ~100 Mbit/s, AAC 320k |
+| Entrega Instagram   | `out/<x>-instagram.mp4` · 1080×1920 · reducido con **Lanczos** desde el máster, H.264 High ~20 Mbit/s, AAC 256k |
+| Color               | bt709 etiquetado en los dos archivos                                 |
+
+`--master=prores` cambia el máster a ProRes 4444 (`.mov`, para montar en un
+editor). `--horizontal` hace lo mismo en 16:9.
+
+En el portátil del proyecto (Intel Iris Xe) un reel de 10 s tarda entre 7 y
+10 minutos: cuenta **un minuto por segundo de vídeo**. El máster de la demo
+pesa 109 MB y la entrega 26 MB. Por eso los borradores:
+
+- **Mientras trabajas:** `npm run stills -- <Formato> --borrador` y
+  `npm run reel -- <guion> --borrador` (1080 px, un solo MP4 `-borrador`).
+- **Calidad máxima solo para:** los stills de revisión, la comparación de
+  nitidez y el render final.
+
+Si un render a calidad final falla por memoria de vídeo (pantalla negra,
+«context lost», el navegador se cierra), baja `MSAA.max` de 8 a 4 en
+`PostFX.tsx` sin preguntar y repite. Con 4× los bordes siguen limpios porque
+la reducción 2:1 ya promedia cuatro píxeles.
+
+## Por qué 1080 y 2160 se ven iguales
+
+Lo que se ajusta en la galería o en Remotion Studio (1080 px) tiene que ser lo
+que sale en el máster (2160 px). Los efectos de `postprocessing` miden en
+píxeles de pantalla, así que al doble de resolución todo salía a la mitad:
+halos más estrechos, menos desenfoque, grano más fino. Está corregido así:
+
+| Efecto     | Qué pasaba a 2×                          | Cómo se resuelve                                              |
+| ---------- | ---------------------------------------- | ------------------------------------------------------------- |
+| Bloom      | El halo llegaba la mitad de lejos        | `ScaledBloomEffect`: la cadena de mipmaps trabaja al tamaño de la composición |
+| Desenfoque | La mitad de bokeh, máscaras descuadradas | `ScaledDepthOfFieldEffect`: todos sus búferes al tamaño de la composición |
+| Grano      | Mitad de tamaño y, al reducir, se promediaba y desaparecía | Celda de grano = 1 píxel de composición (`grain.cell`) y ganancia ×1,22 (`grainGain`) |
+| Dithering  | —                                        | Sigue siendo por píxel real: tiene que romper las bandas de cada archivo |
+
+**Regla para efectos nuevos:** cualquier cosa que se mida en píxeles (un
+radio, un grosor de línea, un tamaño de punto, un desenfoque) se expresa en
+píxeles de composición y se multiplica por la escala de render
+(`state.viewport.dpr` en la escena). Comprueba siempre un still con
+`--borrador` y otro sin él: tienen que parecer la misma imagen.
+
+En la web la escala cambia sola (`AdaptiveDpr`): los efectos reciben la escala
+nueva por su propiedad `renderScale` y **no se vuelven a crear**, porque la
+timeline guarda sus referencias.
+
+## Comprobación de nitidez (4 de diciembre de 2026)
+
+Se comparó a 100 % el vídeo entregado antes del cambio (fotogramas JPEG,
+1080 px, ~13,7 Mbit/s) con la entrega nueva (PNG a 2160 px → Lanczos →
+~20,3 Mbit/s), en los fotogramas 60, 150 y 300 de la demo.
+
+Lo que se ve:
+
+- **Bordes del 3D:** antes, dientes de sierra en los aros y líneas especulares
+  punteadas; ahora, líneas continuas.
+- **Texto:** mismo trazo; desaparece el ruido de compresión alrededor de las
+  letras.
+- **Grano:** antes la compresión lo emborronaba en manchas; ahora se conserva
+  como grano.
+- **Negros:** al mismo nivel (no se levantan).
+- **Halos y desenfoque:** mismo tamaño que en el borrador de 1080 px.
+
+Lo que se midió (fotograma 150, luminancia de 0 a 255):
+
+| Zona                    | Antes        | Después      | Máster       |
+| ----------------------- | ------------ | ------------ | ------------ |
+| Fondo negro: media      | 5,7          | 6,2          | 6,3          |
+| Fondo negro: desviación (grano) | 2,3  | 4,4          | 7,0          |
+| Título: energía de borde | 16,8        | 18,3         | —            |
+
+Un detalle que conviene conocer: Lanczos deja una ondulación de unos ±9
+niveles pegada a los trazos finos del texto. Solo se ve ampliando ×12; es el
+precio de su nitidez y se acepta.
+
+### Cómo repetirla
+
+```
+npm run nitidez -- <antes> <después> [--zonas=x,y,ancho,alto;…] [--zoom=4] [--nombre=…]
+```
+
+`<antes>` y `<después>` son imágenes o fotogramas de un vídeo
+(`out/demo-instagram.mp4@150`). Escribe `out/nitidez/<nombre>.png` con las dos
+versiones al tamaño de entrega y cada píxel ampliado sin suavizar; si no das
+zonas, elige las tres con más detalle. **Ábrela y mírala**: bordes del 3D,
+texto y degradados.
+
+Repítela cuando cambies el pipeline (`scripts/reel.mjs`, `remotion.config.ts`),
+el postprocesado (`src/scenes/parts/`) o la versión de Remotion/postprocessing.
+Guarda antes los fotogramas de partida: una vez cambiado el código ya no se
+pueden volver a sacar.

@@ -1,22 +1,36 @@
 "use client";
 
-import { Bloom, DepthOfField, ToneMapping, Vignette } from "@react-three/postprocessing";
-import {
-  ToneMappingMode,
-  type BloomEffect,
-  type DepthOfFieldEffect,
-} from "postprocessing";
-import { memo, useEffect, useLayoutEffect, useMemo, type RefObject } from "react";
-import type { SceneStyle } from "../../styles/types";
+import { useThree } from "@react-three/fiber";
+import { ToneMapping, Vignette } from "@react-three/postprocessing";
+import { BlendFunction, MaskFunction, ToneMappingMode } from "postprocessing";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
+import { Vector3 } from "three";
+import type { Look } from "../../formats/types";
 import { GrainEffect } from "./GrainEffect";
+import { ScaledBloomEffect } from "./ScaledBloomEffect";
+import { ScaledDepthOfFieldEffect } from "./ScaledDepthOfFieldEffect";
 import { SyncComposer } from "./SyncComposer";
 
-export type Quality = "high" | "medium" | "low";
+/**
+ *  - max:    videos. 8× MSAA, everything on.
+ *  - high:   desktop web. 4× MSAA, everything on.
+ *  - medium: no depth of field, no MSAA.
+ *  - low:    bloom + tone mapping only.
+ */
+export type Quality = "max" | "high" | "medium" | "low";
 
+/** What a timeline may tween. Filled by <PostFX>; null = effect not mounted. */
 export type PostFXRefs = {
-  bloom: RefObject<BloomEffect | null>;
-  dof: RefObject<DepthOfFieldEffect | null>;
-  grain: RefObject<GrainEffect | null>;
+  bloom: RefObject<{ intensity: number } | null>;
+  dof: RefObject<{ bokehScale: number } | null>;
+  grain: RefObject<{ seed: number } | null>;
+};
+
+export const usePostFXRefs = (): PostFXRefs => {
+  const bloom = useRef<{ intensity: number } | null>(null);
+  const dof = useRef<{ bokehScale: number } | null>(null);
+  const grain = useRef<{ seed: number } | null>(null);
+  return useMemo(() => ({ bloom, dof, grain }), []);
 };
 
 const TONE_MAPPING = {
@@ -25,8 +39,17 @@ const TONE_MAPPING = {
   neutral: ToneMappingMode.NEUTRAL,
 } as const;
 
+const MSAA: Record<Quality, number> = { max: 8, high: 4, medium: 0, low: 0 };
+
+/**
+ * A frame rendered at 2× and reduced with Lanczos for delivery loses about a
+ * fifth of its grain contrast (measured on flat backgrounds). This puts it
+ * back, so the DELIVERED picture keeps the grain the look was tuned for.
+ */
+export const grainGain = (pixelRatio: number) => (pixelRatio >= 1.5 ? 1.22 : 1);
+
 type Props = {
-  post: SceneStyle["post"];
+  post: Look["post"];
   quality: Quality;
   /** World-space point the lens focuses on. */
   focusTarget: [number, number, number];
@@ -34,7 +57,7 @@ type Props = {
 };
 
 /**
- * Bloom + depth of field + tone mapping + vignette + grain.
+ * Bloom + depth of field + tone mapping + vignette + grain and dithering.
  *
  * Uses SyncComposer instead of the stock <EffectComposer>, which is not ready
  * on the first drawn frame (black stills in Remotion). See SyncComposer.tsx.
@@ -44,45 +67,81 @@ type Props = {
  * over time (bloom intensity, bokeh, grain seed) is tweened through `fx` refs
  * by the timeline instead of through React props.
  *
- *  - high:   everything (videos, desktop)
- *  - medium: no depth of field, no MSAA
- *  - low:    bloom at half resolution + tone mapping only
+ * Sizes are resolution independent: a look tuned at 1080 px gives the same
+ * picture when the frame is rendered at 2×. Bloom and depth of field work on
+ * buffers sized from the composition, not from the device pixels, and the
+ * grain is one composition pixel wide.
  */
 export const PostFX = memo(function PostFX({ post, quality, focusTarget, fx }: Props) {
+  const pixelRatio = useThree((state) => state.viewport.dpr);
+  const camera = useThree((state) => state.camera);
+
   const grain = useMemo(() => new GrainEffect(), []);
   useEffect(() => () => grain.dispose(), [grain]);
-  useLayoutEffect(() => {
-    grain.amount = post.grain;
-  }, [grain, post.grain]);
 
-  const withDof = quality === "high" && post.dof.bokehScale > 0;
-  const withGrain = quality !== "low" && post.grain > 0;
+  // Bloom works at composition size, so its halo does not shrink at 2×.
+  const { intensity, threshold, smoothing, radius } = post.bloom;
+  const bloom = useMemo(
+    () =>
+      new ScaledBloomEffect({
+        blendFunction: BlendFunction.ADD,
+        mipmapBlur: true,
+        intensity,
+        luminanceThreshold: threshold,
+        luminanceSmoothing: smoothing,
+        radius,
+      }),
+    [intensity, threshold, smoothing, radius],
+  );
+  useEffect(() => () => bloom.dispose(), [bloom]);
+
+  const withDof = (quality === "max" || quality === "high") && post.dof.bokehScale > 0;
+  const withFilm = quality !== "low";
+
+  // Depth of field, also worked out at composition size. It follows a point
+  // in the world (`focusTarget`), so the subject stays sharp as the camera moves.
+  const dof = useMemo(() => {
+    if (!withDof) return null;
+    const effect = new ScaledDepthOfFieldEffect(camera, { resolutionScale: 0.5 });
+    effect.target = new Vector3();
+    effect.maskFunction = MaskFunction.MULTIPLY_RGB_SET_ALPHA;
+    return effect;
+  }, [camera, withDof]);
+  useEffect(() => () => dof?.dispose(), [dof]);
+
+  // Hand the timeline its handles. Runs before the scene publishes its refs
+  // (a child's layout effect runs before its parent's).
+  useLayoutEffect(() => {
+    // The screen's pixel ratio can change while the page is open (the web
+    // lowers it on slow devices): the effects follow without being rebuilt.
+    bloom.renderScale = pixelRatio;
+    if (dof) dof.renderScale = pixelRatio;
+    grain.amount = post.grain * grainGain(pixelRatio);
+    grain.cell = Math.max(1, Math.round(pixelRatio));
+
+    fx.bloom.current = bloom;
+    fx.dof.current = dof;
+    fx.grain.current = withFilm ? grain : null;
+  }, [fx, bloom, dof, grain, pixelRatio, post.grain, withFilm]);
+
+  // Resting values of the lens. The timeline may tween `bokehScale` from here.
+  const [focusX, focusY, focusZ] = focusTarget;
+  useLayoutEffect(() => {
+    if (!dof) return;
+    dof.target?.set(focusX, focusY, focusZ);
+    dof.cocMaterial.focusRange = post.dof.focusRange;
+    dof.bokehScale = post.dof.bokehScale;
+  }, [dof, focusX, focusY, focusZ, post.dof.focusRange, post.dof.bokehScale]);
 
   return (
-    <SyncComposer multisampling={quality === "high" ? 4 : 0}>
-      {withDof ? (
-        <DepthOfField
-          ref={fx.dof}
-          target={focusTarget}
-          focusRange={post.dof.focusRange}
-          bokehScale={post.dof.bokehScale}
-          resolutionScale={0.5}
-        />
-      ) : null}
-      <Bloom
-        ref={fx.bloom}
-        mipmapBlur
-        intensity={post.bloom.intensity}
-        luminanceThreshold={post.bloom.threshold}
-        luminanceSmoothing={post.bloom.smoothing}
-        radius={post.bloom.radius}
-        resolutionScale={quality === "low" ? 0.5 : 1}
-      />
+    <SyncComposer multisampling={MSAA[quality]}>
+      {dof ? <primitive object={dof} dispose={null} /> : null}
+      <primitive object={bloom} dispose={null} />
       <ToneMapping mode={TONE_MAPPING[post.toneMapping]} />
       {post.vignette && quality !== "low" ? (
         <Vignette offset={post.vignette.offset} darkness={post.vignette.darkness} />
       ) : null}
-      {withGrain ? <primitive ref={fx.grain} object={grain} dispose={null} /> : null}
+      {withFilm ? <primitive object={grain} dispose={null} /> : null}
     </SyncComposer>
   );
 });

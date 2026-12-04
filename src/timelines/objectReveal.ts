@@ -1,31 +1,27 @@
-import type { SceneStyle } from "../styles/types";
+import {
+  addGrain,
+  addGrainLoop,
+  addTitle,
+  type BuildOptions,
+  type SceneRefs,
+  type SceneRig,
+  type Transform,
+  type Vec3,
+} from "./shared";
 
 /**
- * ObjectReveal — the shared GSAP timeline of the example scene.
+ * ObjectReveal — the shared GSAP timeline of the "revelado" format.
  *
  * The SAME function builds the animation for:
  *   - the web   (played by `useGSAP`, alone or scrubbed with ScrollTrigger)
  *   - the video (seeked to `frame / fps` on every Remotion frame)
  *
- * Rules for every `buildX(tl, refs, options)` in this folder:
- *   1. Only add tweens to the `tl` you receive. Never call gsap.to() on its own,
- *      never play/seek/kill the timeline — the caller owns the clock.
- *   2. No randomness, no Date, no callbacks with side effects: the state at
- *      time T must depend on T alone.
- *   3. Tolerate missing refs. On slow phones the canvas is replaced by a
- *      poster, so `refs.three` is null and only the text is animated.
- *   4. Position tweens with labels/cues, not with magic numbers, so the voice
- *      track can move them.
+ * The rules every builder follows are at the top of ./shared.ts.
  */
 
 // --- Refs contract ----------------------------------------------------------
-// Structural types on purpose: the timeline only cares that the property it
-// tweens exists, not which three.js class owns it.
 
-type Vec3 = { x: number; y: number; z: number };
-type Transform = { position: Vec3; rotation: Vec3; scale: Vec3 };
-
-export type ObjectRevealThree = {
+export type ObjectRevealThree = SceneRig & {
   /** The whole sculpture. */
   object: Transform;
   coreMaterial: { emissiveIntensity: number };
@@ -33,29 +29,9 @@ export type ObjectRevealThree = {
   /** `precess` turns forever, `tilt` is animated when the ring assembles. */
   rings: { precess: Transform; tilt: Transform }[];
   sparks: Transform;
-  /** Rotating it orbits the camera around the object. */
-  cameraOrbit: Transform;
-  /** Its position.z is ADDED to the camera distance (0 = framed shot). */
-  cameraDolly: Transform;
-  bloom: { intensity: number } | null;
-  dof: { bokehScale: number } | null;
-  /** Film grain. `seed` picks the noise pattern; it is floored in the shader. */
-  grain: { seed: number } | null;
 };
 
-export type ObjectRevealDom = {
-  kicker: Element | null;
-  /** One element per title word; each sits inside an overflow-hidden mask. */
-  words: Element[];
-  subtitle: Element | null;
-  /** Anything else that should arrive after the title (buttons, notes). */
-  extras: Element[];
-};
-
-export type ObjectRevealRefs = {
-  three: ObjectRevealThree | null;
-  dom: ObjectRevealDom;
-};
+export type ObjectRevealRefs = SceneRefs<ObjectRevealThree>;
 
 /** Seconds at which each beat starts. In reels they come from the voice. */
 export type ObjectRevealCues = {
@@ -67,12 +43,7 @@ export type ObjectRevealCues = {
   cierre: number;
 };
 
-export type ObjectRevealOptions = {
-  style: SceneStyle;
-  cues?: Partial<ObjectRevealCues>;
-  /** Total length in seconds. Defaults to cierre + 2.4 */
-  duration?: number;
-};
+export type ObjectRevealOptions = BuildOptions<ObjectRevealCues>;
 
 export const OBJECT_REVEAL_CUES: ObjectRevealCues = {
   forma: 1.5,
@@ -90,22 +61,45 @@ export const OBJECT_REVEAL_WEB_CUES: ObjectRevealCues = {
 /** Length of the web intro in seconds (the fallback MP4s last the same). */
 export const OBJECT_REVEAL_WEB_SECONDS = 6;
 
+/**
+ * Materials of the sculpture. They belong to the format, not to the video:
+ * the glow takes `colorPrincipal` and the rings `colorSecundario`.
+ */
+export const OBJECT_REVEAL_MATERIAL = {
+  core: {
+    color: "#8a6f60",
+    roughness: 0.3,
+    metalness: 1,
+    clearcoat: 0,
+    /** Peak emissive intensity reached when the core is "hot". >1 blooms. */
+    emissivePeak: 5.5,
+    /** Emissive intensity the core settles at. */
+    emissiveRest: 0.75,
+  },
+  rings: { roughness: 0.22, metalness: 1 },
+  /** `intensity` multiplies the main colour; above 1 the sparks bloom. */
+  sparks: { intensity: 5, count: 90 },
+  /** Light emitted by the core onto the rings (three.js units). */
+  innerLight: 26,
+} as const;
+
+/** Bloom multiplier at the "forma" hit. */
+const BLOOM_HIT = 2.4;
+/** Full turns the object makes every 8 seconds. */
+const TURNS = 0.6;
+
 const TAU = Math.PI * 2;
 
-/** New grain pattern this many times per second. */
-const GRAIN_RATE = 30;
-
 /** Constant angular speeds (rad/s) so the intro can hand over to the idle loop. */
-const speeds = (style: SceneStyle) => {
-  const object = (style.motion.turns * TAU) / 8;
-  return {
-    object,
-    rings: [0.34, -0.27, 0.21],
-    sparks: -object * 0.35,
-  };
+const SPEEDS = {
+  object: (TURNS * TAU) / 8,
+  rings: [0.34, -0.27, 0.21],
+  sparks: (-(TURNS * TAU) / 8) * 0.35,
 };
 
-export const resolveObjectRevealTiming = (options: ObjectRevealOptions) => {
+export const resolveObjectRevealTiming = (
+  options: Pick<ObjectRevealOptions, "cues" | "duration">,
+) => {
   const cues = { ...OBJECT_REVEAL_CUES, ...options.cues };
   // Keep the beats in order even if a voice cue lands oddly.
   cues.forma = Math.max(0.2, cues.forma);
@@ -120,9 +114,10 @@ export const buildObjectReveal = (
   refs: ObjectRevealRefs,
   options: ObjectRevealOptions,
 ): void => {
-  const { style } = options;
+  const { look } = options;
   const { cues, duration } = resolveObjectRevealTiming(options);
-  const { motion, material, post } = style;
+  const { motion, post } = look;
+  const material = OBJECT_REVEAL_MATERIAL;
 
   tl.addLabel("intro", 0)
     .addLabel("forma", cues.forma)
@@ -134,7 +129,7 @@ export const buildObjectReveal = (
 
   const three = refs.three;
   if (three) {
-    const w = speeds(style);
+    const w = SPEEDS;
 
     // Life: constant, linear turns for the whole piece.
     tl.to(
@@ -154,16 +149,7 @@ export const buildObjectReveal = (
       { y: `+=${w.sparks * duration}`, duration, ease: "none" },
       0,
     );
-    if (three.grain) {
-      // The grain is driven by the timeline too, so a given time always
-      // produces the same noise pattern (no flicker between render workers).
-      tl.fromTo(
-        three.grain,
-        { seed: 0 },
-        { seed: duration * GRAIN_RATE, duration, ease: "none" },
-        0,
-      );
-    }
+    addGrain(tl, three.grain, duration);
 
     // INTRO — cold, far away and out of focus. The core heats up.
     tl.from(
@@ -237,7 +223,7 @@ export const buildObjectReveal = (
         three.bloom,
         { intensity: post.bloom.intensity * 0.35 },
         {
-          intensity: post.bloom.intensity * motion.bloomHit,
+          intensity: post.bloom.intensity * BLOOM_HIT,
           duration: 0.22,
           ease: "power2.out",
         },
@@ -269,32 +255,7 @@ export const buildObjectReveal = (
     );
   }
 
-  // TEXT — plain DOM, so it stays sharp, selectable and indexable.
-  const { kicker, words, subtitle, extras } = refs.dom;
-  if (kicker) {
-    tl.from(kicker, { autoAlpha: 0, y: 14, duration: 0.6, ease: "power2.out" }, 0.12);
-  }
-  if (words.length) {
-    tl.from(
-      words,
-      { yPercent: 118, duration: 0.95, ease: motion.reveal, stagger: motion.stagger },
-      "titulo",
-    );
-  }
-  if (subtitle) {
-    tl.from(
-      subtitle,
-      { autoAlpha: 0, y: 18, duration: 0.7, ease: "power2.out" },
-      "titulo+=0.5",
-    );
-  }
-  if (extras.length) {
-    tl.from(
-      extras,
-      { autoAlpha: 0, y: 14, duration: 0.6, ease: "power2.out", stagger: 0.08 },
-      "titulo+=0.8",
-    );
-  }
+  addTitle(tl, refs.dom, look, "titulo");
 };
 
 /**
@@ -305,11 +266,10 @@ export const buildObjectReveal = (
 export const buildObjectRevealIdle = (
   tl: gsap.core.Timeline,
   refs: ObjectRevealRefs,
-  options: Pick<ObjectRevealOptions, "style">,
 ): void => {
   const three = refs.three;
   if (!three) return;
-  const w = speeds(options.style);
+  const w = SPEEDS;
   const spin = (target: Vec3, speed: number) => {
     if (speed === 0) return;
     tl.to(
@@ -328,24 +288,5 @@ export const buildObjectRevealIdle = (
     spin(ring.precess.rotation, w.rings[i % w.rings.length]),
   );
   spin(three.sparks.rotation, w.sparks);
-  if (three.grain) {
-    tl.to(
-      three.grain,
-      { seed: `+=${GRAIN_RATE * 60}`, duration: 60, ease: "none", repeat: -1 },
-      0,
-    );
-  }
-};
-
-/** Finds the text targets by their `data-mf` attribute inside a container. */
-export const collectObjectRevealDom = (scope: ParentNode | null): ObjectRevealDom => {
-  if (!scope) {
-    return { kicker: null, words: [], subtitle: null, extras: [] };
-  }
-  return {
-    kicker: scope.querySelector('[data-mf="kicker"]'),
-    words: Array.from(scope.querySelectorAll('[data-mf="word"]')),
-    subtitle: scope.querySelector('[data-mf="subtitle"]'),
-    extras: Array.from(scope.querySelectorAll('[data-mf="extra"]')),
-  };
+  addGrainLoop(tl, three.grain);
 };

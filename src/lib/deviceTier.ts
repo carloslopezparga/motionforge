@@ -65,4 +65,4 @@ export const pickDeviceTier = (): DeviceTier => {
 
 /** One step down when the frame rate drops. `null` = nothing lower left. */
 export const lowerQuality = (quality: Quality): Quality | null =>
-  quality === "high" ? "medium" : quality === "medium" ? "low" : null;
+  quality === "max" || quality === "high" ? "medium" : quality === "medium" ? "low" : null;

@@ -10,7 +10,12 @@ de arquitectura son inviolables; las tres que más se rompen sin querer:
 - Nada se anima en `useFrame`: el movimiento va en `src/timelines/buildX(tl, refs)`.
 - Postprocesado con `<PostFX>` / `<SyncComposer>`, nunca `<EffectComposer>`.
 - Ningún cambio visual se da por terminado sin renderizar y **mirar**
-  fotogramas: `npm run stills -- Reel`.
+  fotogramas: `npm run stills -- <Formato>`.
+
+No hay estilos que elegir: cada **formato** (`src/formats/`, `/galeria`) es una
+escena con su luz y su postprocesado, y cada vídeo lleva sus tres colores
+(`colorPrincipal`, `colorSecundario`, `fondo`). La calidad máxima es la que
+sale por defecto; `--borrador` solo para pruebas intermedias.
 
 ## Comandos
 
@@ -18,12 +23,14 @@ de arquitectura son inviolables; las tres que más se rompen sin querer:
 | -------------------------------- | ----------------------------------------------------- |
 | `npm run dev`                    | Web en http://localhost:3000 (`/` y `/galeria`)       |
 | `npm run studio`                 | Remotion Studio                                       |
-| `npm run stills -- Reel`         | Fotogramas clave en `out/stills/`                     |
-| `npm run reel -- demo`           | `out/demo-forja.mp4` (`--formato=16:9` para horizontal) |
+| `npm run stills -- Revelado`     | Fotogramas clave en `out/stills/` a calidad final. `--guion=demo`, `--horizontal`, `--borrador` (1080 px) |
+| `npm run reel -- demo`           | Calidad final: `out/demo-master.mp4` (2160×3840) y `out/demo-instagram.mp4` (1080×1920). `--horizontal`, `--borrador` |
+| `npm run nitidez -- a.png b.png` | Compara dos fotogramas a 100 % en `out/nitidez/`      |
+| `npm run colores -- references/x.jpg` | Propone los tres colores de un vídeo a partir de una referencia |
 | `npm run voz -- demo --cpu`      | Voz (Modal) + subtítulos (Whisper). `--cpu`: sin GPU (cuenta sin tarjeta). `--prueba`: sin Modal |
 | `npm run voz -- demo --audio=x.mp3` | Usa una locución hecha fuera (otro TTS, una grabación). `--ritmo=0.85`: un 15 % más lenta, mismo tono |
 | `npm run voz:voces`              | Crea los 3 narradores en `voz/voces/`                 |
-| `npm run styles:thumbs`          | Miniaturas de estilos + sincroniza la skill           |
+| `npm run formatos:thumbs`        | Póster y miniatura animada de cada formato + sincroniza la skill |
 | `npm run web:fallback`           | MP4 y póster de reserva para móviles lentos           |
 | `npm run optimize:model -- x.glb`| gltfpack + gltfjsx                                    |
 | `npm run typecheck` / `lint`     | Comprobaciones                                        |

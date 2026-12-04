@@ -35,11 +35,39 @@ export const writeProps = (name, props) => {
   return file;
 };
 
-/** Style ids = the files in src/styles, minus the plumbing. */
-export const styleIds = () =>
-  readdirSync(path.join(root, "src", "styles"))
-    .filter((file) => file.endsWith(".ts") && !["index.ts", "types.ts"].includes(file))
+/** Format ids = the files in src/formats, minus the plumbing. */
+export const formatIds = () =>
+  readdirSync(path.join(root, "src", "formats"))
+    .filter(
+      (file) =>
+        file.endsWith(".ts") &&
+        !["index.ts", "types.ts", "palette.ts", "prompt.ts"].includes(file),
+    )
     .map((file) => file.replace(/\.ts$/, ""));
+
+/** "producto" → "Producto" (9:16) or "ProductoHorizontal" (16:9). */
+export const compositionId = (id, horizontal = false) =>
+  `${id.charAt(0).toUpperCase()}${id.slice(1)}${horizontal ? "Horizontal" : ""}`;
+
+/**
+ * ffmpeg for encoding. The one on the PATH if there is one (the voice scripts
+ * already need it); otherwise the copy that ships with Remotion.
+ */
+let systemFfmpeg;
+export const ffmpeg = (args, options = {}) => {
+  if (systemFfmpeg === undefined) {
+    systemFfmpeg = hasSystemFfmpeg();
+  }
+  if (systemFfmpeg) run("ffmpeg", ["-hide_banner", "-loglevel", "error", ...args], options);
+  else run("npx", ["remotion", "ffmpeg", "-hide_banner", "-loglevel", "error", ...args], options);
+};
+
+/** true when a real ffmpeg (with every filter) is installed. */
+export const hasSystemFfmpeg = () =>
+  spawnSync("ffmpeg -version", { stdio: "ignore", shell: true }).status === 0;
+
+/** Render scale of the final quality: every frame is drawn at twice the size. */
+export const MASTER_SCALE = 2;
 
 /** `--name` → true, `--name=value` → "value", missing → undefined. */
 export const readFlag = (name, args = process.argv.slice(2)) => {

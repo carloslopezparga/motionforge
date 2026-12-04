@@ -8,7 +8,10 @@ import { webpackOverride } from "./src/remotion/webpack-override.mjs";
 
 Config.setEntryPoint("./src/remotion/index.ts");
 Config.setRspack(true);
-Config.setVideoImageFormat("jpeg");
+// Intermediate frames are always lossless: JPEG frames soften edges and band
+// gradients before the video encoder even starts.
+Config.setVideoImageFormat("png");
+Config.setStillImageFormat("png");
 
 // Three.js needs a real WebGL backend in the headless browser.
 // https://www.remotion.dev/docs/three

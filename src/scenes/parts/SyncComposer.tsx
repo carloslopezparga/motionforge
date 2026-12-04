@@ -120,7 +120,8 @@ export function SyncComposer({
     gl.toneMapping = NoToneMapping;
 
     const composer = new ComposerImpl(gl, {
-      multisampling,
+      // Never ask the GPU for more samples than it has.
+      multisampling: Math.min(multisampling, gl.capabilities.maxSamples),
       frameBufferType: HalfFloatType,
     });
     composer.addPass(new RenderPass(scene, camera));

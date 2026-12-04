@@ -7,74 +7,85 @@ import {
   FPS,
   SILENT_SECONDS,
   VOICE_TAIL_SECONDS,
-  reelSchema,
-  type ReelProps,
+  reveladoSchema,
+  type BaseInput,
+  type VideoExtras,
 } from "./schema";
 
 /**
  * Looks for the voice of the chosen script. With voice, the video lasts as
  * long as the narration (plus a short hold); without it, a fixed length.
+ * Shared by every format.
  */
-const calculateMetadata: CalculateMetadataFunction<ReelProps> = async ({
-  props,
-  abortSignal,
-}) => {
-  const voz = await loadVoiceTrack(props.guion, abortSignal);
-  const seconds = voz ? voz.duracionMs / 1000 + VOICE_TAIL_SECONDS : SILENT_SECONDS;
-  return {
-    durationInFrames: Math.ceil(seconds * FPS),
-    props: { ...props, voz },
-    defaultOutName: `${props.guion || "reel"}-${props.estilo}`,
+const withVoice =
+  <Props extends BaseInput & VideoExtras>(
+    silentSeconds: number = SILENT_SECONDS,
+  ): CalculateMetadataFunction<Props> =>
+  async ({ props, abortSignal }) => {
+    const voz = await loadVoiceTrack(props.guion, abortSignal);
+    const seconds = voz ? voz.duracionMs / 1000 + VOICE_TAIL_SECONDS : silentSeconds;
+    return {
+      durationInFrames: Math.ceil(seconds * FPS),
+      props: { ...props, voz },
+    };
   };
-};
 
+const reveladoMetadata = withVoice<React.ComponentProps<typeof ObjectRevealVideo>>();
+
+/**
+ * One composition per format and aspect ratio:
+ *   <Formato>            1080×1920, Instagram / TikTok / Shorts
+ *   <Formato>Horizontal  1920×1080, same scene, same timeline
+ *
+ * defaultProps are written inline (not imported) on purpose: that is what
+ * lets Remotion Studio save the values you edit in its sidebar.
+ */
 export const RemotionRoot: React.FC = () => {
   return (
     <>
-      {/*
-        defaultProps are written inline (not imported) on purpose: that is what
-        lets Remotion Studio save the values you edit in its sidebar.
-      */}
-      <Folder name="Plantillas">
-        {/* Instagram / TikTok / Shorts */}
+      <Folder name="Formatos">
         <Composition
-          id="Reel"
+          id="Revelado"
           component={ObjectRevealVideo}
           width={1080}
           height={1920}
           fps={FPS}
           durationInFrames={SILENT_SECONDS * FPS}
-          schema={reelSchema}
+          schema={reveladoSchema}
           defaultProps={{
             titulo: "Esto es MotionForge",
             subtitulo: "Una sola timeline para la web y para el vídeo.",
             guion: "demo",
             narrador: "epico" as const,
-            estilo: "forja" as const,
-            colorPrincipal: null,
+            colorPrincipal: "#ff5a1f",
+            colorSecundario: "#c9c4bd",
+            fondo: "#0b0a09",
             guias: false,
           }}
-          calculateMetadata={calculateMetadata}
+          calculateMetadata={reveladoMetadata}
         />
-        {/* Same scene, same timeline, 16:9 */}
+      </Folder>
+
+      <Folder name="Horizontal">
         <Composition
-          id="Showcase"
+          id="ReveladoHorizontal"
           component={ObjectRevealVideo}
           width={1920}
           height={1080}
           fps={FPS}
           durationInFrames={SILENT_SECONDS * FPS}
-          schema={reelSchema}
+          schema={reveladoSchema}
           defaultProps={{
             titulo: "Esto es MotionForge",
             subtitulo: "Una sola timeline para la web y para el vídeo.",
             guion: "demo",
             narrador: "epico" as const,
-            estilo: "forja" as const,
-            colorPrincipal: null,
+            colorPrincipal: "#ff5a1f",
+            colorSecundario: "#c9c4bd",
+            fondo: "#0b0a09",
             guias: false,
           }}
-          calculateMetadata={calculateMetadata}
+          calculateMetadata={reveladoMetadata}
         />
       </Folder>
 
@@ -87,7 +98,7 @@ export const RemotionRoot: React.FC = () => {
           fps={FPS}
           durationInFrames={WEB_SECONDS * FPS}
           schema={backdropSchema}
-          defaultProps={{ estilo: "forja" as const, grano: true }}
+          defaultProps={{ grano: true }}
         />
         <Composition
           id="FondoVertical"
@@ -97,7 +108,7 @@ export const RemotionRoot: React.FC = () => {
           fps={FPS}
           durationInFrames={WEB_SECONDS * FPS}
           schema={backdropSchema}
-          defaultProps={{ estilo: "forja" as const, grano: true }}
+          defaultProps={{ grano: true }}
         />
       </Folder>
     </>

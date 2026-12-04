@@ -1,22 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
+import { FORMATS, FORMAT_IDS, type FormatId } from "../formats";
 import { SceneText } from "../scenes/SceneText";
-import { STYLES, STYLE_IDS } from "../styles";
 import { CodeBlock } from "./_components/CodeBlock";
 import { SceneStage } from "./_components/SceneStage";
 import { SiteFooter } from "./_components/SiteFooter";
 import { SiteHeader } from "./_components/SiteHeader";
 
 const BUILDER = `// src/timelines/objectReveal.ts
-export const buildObjectReveal = (tl, refs, { style, cues }) => {
+export const buildObjectReveal = (tl, refs, { look, cues }) => {
   tl.addLabel("forma", cues.forma).addLabel("titulo", cues.titulo);
 
   // 3D: objetos de three.js
-  tl.from(refs.three.cameraDolly.position, { z: 4.4, ease: style.motion.camera }, 0);
-  tl.from(ring.tilt.scale, { x: 0.04, y: 0.04, z: 0.04, ease: style.motion.reveal }, "forma");
+  tl.from(refs.three.cameraDolly.position, { z: 4.4, ease: look.motion.camera }, 0);
+  tl.from(ring.tilt.scale, { x: 0.04, y: 0.04, z: 0.04, ease: look.motion.reveal }, "forma");
 
   // Texto: DOM normal
-  tl.from(refs.dom.words, { yPercent: 118, stagger: style.motion.stagger }, "titulo");
+  tl.from(refs.dom.words, { yPercent: 118, stagger: look.motion.stagger }, "titulo");
 };`;
 
 const WEB = `// Web: el reloj es el de GSAP
@@ -56,29 +56,27 @@ const STEPS = [
   },
   {
     name: "Escena",
-    text: "Título, estilo y color se cambian desde el panel de Remotion Studio, sin tocar código.",
+    text: "Se elige un formato. Textos, colores y datos se cambian desde el panel de Remotion Studio, sin tocar código.",
     command: "npm run studio",
   },
   {
     name: "Revisión",
     text: "Cuatro fotogramas clave para mirarlos con calma antes de gastar tiempo en el render.",
-    command: "npm run stills -- Reel",
+    command: "npm run stills -- Revelado",
   },
   {
     name: "MP4",
-    text: "Reel vertical de 1080 × 1920 a 30 fps, con las zonas seguras de Instagram respetadas.",
+    text: "Dos archivos por reel: un máster de 2160 × 3840 y la entrega para Instagram de 1080 × 1920, con sus zonas seguras respetadas.",
     command: "npm run reel",
   },
 ];
 
 export default function Home() {
-  const [lead, ...rest] = STYLE_IDS;
-
   return (
     <>
       <div className="relative">
         <SiteHeader overlay />
-        <SceneStage styleId="forja" className="flex min-h-svh flex-col justify-end">
+        <SceneStage className="flex min-h-svh flex-col justify-end">
           <SceneText
             as="h1"
             title={"Una timeline.\nWeb y vídeo."}
@@ -91,7 +89,7 @@ export default function Home() {
           >
             <div data-mf="extra" className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2">
               <Link href="/galeria" className="mf-button">
-                Ver los estilos
+                Ver los formatos
               </Link>
               <a href="#flujo" className="mf-link">
                 Cómo se hace un reel
@@ -176,29 +174,32 @@ export default function Home() {
         </section>
 
         <section
-          aria-labelledby="estilos-titulo"
+          aria-labelledby="formatos-titulo"
           className="border-t border-iron px-[var(--mf-gutter)] py-20 lg:py-28"
         >
           <div className="flex flex-wrap items-end justify-between gap-6">
             <h2
-              id="estilos-titulo"
+              id="formatos-titulo"
               className="m-0 font-display text-5xl leading-[0.92] font-extrabold uppercase lg:text-7xl"
             >
-              Tres estilos de serie
+              Formatos de serie
             </h2>
             <Link href="/galeria" className="mf-link">
               Abrir la galería
             </Link>
           </div>
+          <p className="m-0 mt-5 max-w-[38rem] text-lg leading-relaxed text-ash">
+            Cada formato es una escena distinta, con su objeto, su cámara y su animación. Los
+            colores y los textos son de cada vídeo.
+          </p>
 
-          <div className="mt-12 grid gap-6 lg:grid-cols-12">
-            <StyleTile id={lead} className="lg:col-span-8" sizes="(min-width: 64rem) 62vw, 100vw" priority />
-            <div className="grid gap-6 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
-              {rest.map((id) => (
-                <StyleTile key={id} id={id} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 50vw, 100vw" />
-              ))}
-            </div>
-          </div>
+          <ul className="m-0 mt-12 grid list-none gap-x-6 gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            {FORMAT_IDS.map((id, i) => (
+              <li key={id}>
+                <FormatTile id={id} priority={i === 0} />
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
 
@@ -207,34 +208,24 @@ export default function Home() {
   );
 }
 
-function StyleTile({
-  id,
-  className,
-  sizes,
-  priority = false,
-}: {
-  id: (typeof STYLE_IDS)[number];
-  className?: string;
-  sizes: string;
-  priority?: boolean;
-}) {
-  const style = STYLES[id];
+function FormatTile({ id, priority = false }: { id: FormatId; priority?: boolean }) {
+  const format = FORMATS[id];
   return (
-    <Link href={`/galeria/${id}`} className={`group block ${className ?? ""}`}>
+    <Link href={`/galeria/${id}`} className="group block">
       <Image
-        src={`/styles/${id}.jpg`}
-        alt={`Fotograma del estilo ${style.nombre}`}
+        src={`/formatos/${id}.jpg`}
+        alt={`Fotograma del formato ${format.nombre}`}
         width={960}
         height={540}
-        sizes={sizes}
+        sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 100vw"
         priority={priority}
         className="block h-auto w-full border border-iron"
       />
-      <span className="mt-3 flex items-baseline justify-between gap-4">
-        <span className="font-display text-3xl leading-none font-bold uppercase underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover:decoration-ember">
-          {style.nombre}
-        </span>
-        <span className="font-mono text-xs text-ash">narrador {style.narradorSugerido}</span>
+      <span className="mt-3 block font-display text-3xl leading-none font-bold uppercase underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover:decoration-ember">
+        {format.nombre}
+      </span>
+      <span className="mt-2 block max-w-[30rem] text-sm leading-relaxed text-ash">
+        {format.descripcion}
       </span>
     </Link>
   );

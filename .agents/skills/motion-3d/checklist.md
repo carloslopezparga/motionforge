@@ -21,7 +21,7 @@ Valores de partida: `environmentIntensity` 0,9-1,2 · 3-4 `Lightformer`
 - [ ] Si se usa un HDRI: es CC0 (p. ej. Poly Haven), ≤ 2K, está en
       `public/hdri/` y su origen está escrito en `public/hdri/README.md`.
 - [ ] El HDRI no se ve como fondo salvo que se quiera (el fondo es el color
-      del estilo).
+      `fondo` del vídeo).
 
 ## Postprocesado
 
@@ -31,6 +31,14 @@ Valores de partida: `environmentIntensity` 0,9-1,2 · 3-4 `Lightformer`
 - [ ] **Profundidad de campo:** el objeto principal está nítido en el plano
       final; el desenfoque fuerte solo al principio. `bokehScale` 2-4.
 - [ ] **Grano:** 0,035-0,05. A tamaño real se intuye; no vuelve gris el negro.
+      Míralo en la entrega de 1080 px, no en el máster ampliado.
+- [ ] **Bandas:** los degradados suaves (viñeta, halo del bloom, fondos de
+      estudio) no hacen escalones. El dithering va dentro de `GrainEffect`,
+      que tiene que seguir siendo el último efecto.
+- [ ] **Bordes:** sin dientes de sierra ni brillos punteados en aristas finas
+      (`npm run nitidez`, sección «Calidad de salida» de la skill).
+- [ ] **Tilt-shift** (si el formato lo usa): la franja nítida cae sobre el
+      sujeto y el desenfoque crece hacia arriba y hacia abajo, sin corte visible.
 - [ ] **Viñeta:** suave; no oscurece el texto de las esquinas.
 - [ ] **Curva de color:** ACES para escenas oscuras y con brillo, AgX para
       fondos claros.
@@ -59,14 +67,18 @@ Valores de partida: `environmentIntensity` 0,9-1,2 · 3-4 `Lightformer`
       izquierda 64 px, derecha 150 px en la mitad inferior. `--guias` las pinta.
 - [ ] El recorte 4:5 (1080 × 1350 centrado, portada en el perfil) no corta el título.
 - [ ] El objeto no tapa el título ni los subtítulos de voz.
-- [ ] La versión 16:9 (`Showcase`) también está equilibrada: texto a la
-      izquierda, objeto a la derecha.
+- [ ] La versión 16:9 (`<Formato>Horizontal`) también está equilibrada: texto
+      a la izquierda, objeto a la derecha.
+- [ ] Las etiquetas y contadores que acompañan al objeto no se pisan entre
+      sí ni con el título, y siguen dentro de las zonas seguras.
 
 ## Tipografía
 
 - [ ] Título ≥ 120 px sobre 1080 de ancho; 2-3 líneas como mucho.
 - [ ] Contraste AA (4,5:1; 3:1 en texto grande) contra el fondo real, también
-      donde el objeto pasa por detrás.
+      donde el objeto pasa por detrás. El color del texto lo calcula
+      `resolvePalette` a partir de `fondo`: compruébalo con los colores del
+      vídeo, no solo con los del formato.
 - [ ] Acentos y eñes completos (las máscaras del título no los cortan).
 - [ ] Subtítulos de voz ≥ 64 px, con contorno, una idea por página.
 - [ ] Las fuentes son las del proyecto (`public/fonts`), cargadas antes del render.
@@ -75,7 +87,7 @@ Valores de partida: `environmentIntensity` 0,9-1,2 · 3-4 `Lightformer`
 
 - [ ] El HTML llega con el texto; el canvas se descarga aparte (`next/dynamic`).
 - [ ] `PerformanceMonitor` baja la calidad (high → medium → low) y `AdaptiveDpr`
-      el DPR; DPR máximo 1,5.
+      el DPR; DPR máximo 1,5. (`max` es solo para los vídeos.)
 - [ ] Fuera de pantalla o con la pestaña oculta no se renderiza.
 - [ ] Móviles lentos / sin WebGL: MP4 de `public/fallback/`; «reducir
       movimiento» y ahorro de datos: póster. Probar con `?modo=video` y `?modo=poster`.

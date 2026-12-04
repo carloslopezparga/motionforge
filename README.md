@@ -24,8 +24,8 @@ and a [Modal](https://modal.com) account.
 ```bash
 npm install
 npm run dev        # website           → http://localhost:3000
-npm run studio     # Remotion Studio   → edit the reel's title, style, colour
-npm run reel       # render the example reel → out/demo-forja.mp4
+npm run studio     # Remotion Studio   → edit a video's texts, colours and parameters
+npm run reel       # render the example reel → out/demo-master.mp4 + out/demo-instagram.mp4
 ```
 
 ## How it works
@@ -67,9 +67,9 @@ Two details worth knowing if you build your own scenes:
 ```
 src/scenes/       R3F scenes (+ parts/: post-processing, lights, grain)
 src/timelines/    one GSAP timeline builder per scene, shared by web and video
-src/styles/       visual styles as data: forja, estudio, pulso
-src/app/          website: / (hero) and /galeria (styles, live preview, tuner)
-src/remotion/     compositions: Reel, Showcase, web fallbacks
+src/formats/      formats as data: default colours, lighting, post-processing, parameters
+src/app/          website: / (hero) and /galeria (formats, live preview, tuner)
+src/remotion/     one video component per format, zod schemas, compositions, web fallbacks
 guiones/          scripts (.md with front matter and [[cue]] marks)
 voz/              Modal app (Qwen3-TTS) and narrator reference clips
 public/audio/     <script>.wav and <script>.json (word timings + cues)
@@ -85,24 +85,47 @@ scripts/          the commands below
 | ------------------------------------ | ------------------------------------------------------------------- |
 | `npm run dev`                        | Website with hot reload                                             |
 | `npm run studio`                     | Remotion Studio                                                     |
-| `npm run stills -- Reel`             | Renders 4 key frames to `out/stills/` for review                    |
-| `npm run reel -- demo`               | Renders `guiones/demo.md` to `out/demo-forja.mp4` (1080×1920, 30 fps) |
-| `npm run reel -- demo --formato=16:9`| Same scene, 1920×1080                                               |
+| `npm run stills -- Revelado`         | Renders 4 key frames of a format to `out/stills/` at final quality  |
+| `npm run stills -- --guion=demo`     | Same for the video of a script; `--borrador` renders them at 1080 px |
+| `npm run reel -- demo`               | Renders `guiones/demo.md` at final quality: a 2160×3840 master and a 1080×1920 Instagram file |
+| `npm run reel -- demo --borrador`    | Quick 1080 px check (`out/demo-borrador.mp4`); never for publishing  |
+| `npm run reel -- demo --horizontal`  | Same scene in 16:9 (3840×2160 master + 1920×1080)                   |
+| `npm run nitidez -- a.png b.png`     | Sharpness check: two frames side by side at 100%                    |
+| `npm run colores -- references/x.jpg`| Proposes a video's three colours from a reference picture           |
 | `npm run voz -- demo`                | Script → voice (Modal) → word timings (Whisper)                     |
 | `npm run voz -- demo --prueba`       | Same with Windows' built-in voice, to test without Modal            |
 | `npm run voz -- demo --audio=x.mp3`  | Uses a narration made elsewhere (another TTS, a recording)          |
 | `… --audio=x.mp3 --ritmo=0.85`       | Same, played 15% slower at the same pitch (0.7–1.3)                 |
 | `npm run voz:voces`                  | Creates the three narrators' reference clips                        |
 | `npm run subtitulos -- demo`         | Re-runs Whisper only                                                |
-| `npm run styles:thumbs`              | Style thumbnails for `/galeria` and the skill                       |
+| `npm run formatos:thumbs`            | Poster and hover clip of every format, for `/galeria` and the skill |
 | `npm run web:fallback`               | MP4 + poster served to slow devices instead of the live canvas      |
 | `npm run optimize:model -- file.glb` | gltfpack (compress) + gltfjsx (typed component)                     |
 | `npm run typecheck` · `npm run lint` | Checks                                                              |
 
-## The reel template
+## Formats
 
-`Reel` (9:16) and `Showcase` (16:9) share one component and one zod schema, so
-everything is editable from the Remotion Studio sidebar:
+A **format** is a whole scene: its own object, camera and timeline, with its
+own lighting and post-processing. It is not a colour scheme. Each one lives in
+four small files that share an id:
+
+```
+src/formats/<id>.ts        data: name, when to use it, default colours, look, parameters
+src/scenes/<X>.tsx         the R3F scene (resting pose)
+src/timelines/<id>.ts      buildX(tl, refs, options): the motion
+src/remotion/<X>Video.tsx  the video: layout, title, labels, zod schema
+```
+
+Browse them at `/galeria`: hovering a card plays a preview, "Usar este
+formato" copies a ready-made brief (in Spanish) to hand to Claude, and
+`/galeria/<id>` plays the real video component live. Add `?ajustes=1` there
+for a leva panel that edits colours, lighting, bloom, depth of field, grain
+and easing in real time ("Copiar ajustes" copies the result as JSON).
+
+Every format has two Remotion compositions that share one component and one
+zod schema: `<Format>` (1080×1920) and `<Format>Horizontal` (1920×1080), e.g.
+`Revelado` and `ReveladoHorizontal`. A script picks its format in its header
+(`formato: revelado`). Everything is editable from the Remotion Studio sidebar:
 
 | Prop             | Meaning                                                    |
 | ---------------- | ---------------------------------------------------------- |
@@ -110,9 +133,14 @@ everything is editable from the Remotion Studio sidebar:
 | `subtitulo`      | Line under the headline                                     |
 | `guion`          | Script name: loads `public/audio/<guion>.wav` and `.json`   |
 | `narrador`       | `epico`, `cercano` or `energico`                            |
-| `estilo`         | `forja`, `estudio` or `pulso`                               |
-| `colorPrincipal` | Optional accent colour override                             |
+| `colorPrincipal` | Brand colour: the hero object, the glow, the spoken word    |
+| `colorSecundario`| Second colour: supporting pieces and lights                 |
+| `fondo`          | Background; the text colour is derived from it (WCAG AA)    |
 | `guias`          | Draws Instagram's safe zones (review only)                  |
+
+Each format adds its own parameters on top (a product name, a list of
+numbers, layers…). There are no visual styles to choose from: the look belongs
+to the format, the three colours belong to the video.
 
 The 9:16 layout keeps text and subject inside Instagram's safe area (250 px
 top, 440 px bottom, 64 px left, 150 px right in the lower half). With a voice
@@ -179,13 +207,25 @@ description: `energico` comes out high-pitched even when asked for a low male
 voice. Listen to a clip before building on it, and re-create one with
 `npm run voz:voces -- <name> --forzar` after editing `voz/narradores.json`.
 
-## Styles
+## Output quality
 
-A style is a plain data file in `src/styles/`: palette, materials, lighting,
-post-processing and motion feel. Browse them at `/galeria`, open one live at
-`/galeria/<id>`, and add `?ajustes=1` for a leva panel that edits bloom, depth
-of field, grain, colour and easing in real time ("Copiar ajustes" copies the
-result as JSON).
+Final quality is the default; there is nothing to switch on.
+
+- Every frame is rendered at **twice the size** (2160×3840) and saved as
+  **PNG**. The WebGL canvas really draws at that size (its pixel ratio follows
+  the render scale), with 8× MSAA in the effect composer.
+- Two files are encoded from those same frames with ffmpeg: a **master**
+  (`out/<script>-master.mp4`, 2160×3840, H.264 High at 100 Mbit/s;
+  `--master=prores` for ProRes 422 HQ) and a **delivery** file
+  (`out/<script>-instagram.mp4`, 1080×1920, reduced with Lanczos, H.264 High
+  at 20 Mbit/s).
+- Triangular dithering right before the 8-bit conversion removes banding in
+  vignettes and bloom halos; the grain is subtle and sized to survive the
+  reduction.
+- `--borrador` (on `stills` and `reel`) renders at 1080 px for quick checks.
+
+The before/after sharpness check and how to repeat it are documented in
+`.claude/skills/motion-3d/calidad.md`.
 
 ## Web performance
 
@@ -202,7 +242,8 @@ result as JSON).
 `.claude/skills/motion-3d` holds the architecture rules, the
 script → voice → captions → scene → review → MP4 workflow, a quality checklist
 (lighting, HDRI, post-processing, easings, timing, 9:16 framing, typography,
-performance) and a copy of every style with its thumbnail. Its one hard rule:
+performance), the output-quality rules and the list of formats with their
+thumbnails and when to use each. Its one hard rule:
 render 3–4 key frames with `npx remotion still` (`npm run stills`), look at
 them and fix what is off before calling anything done.
 
@@ -223,6 +264,6 @@ The official Remotion agent skills are installed alongside it
 - **Qwen3-TTS:** Apache-2.0. **whisper.cpp:** MIT.
 - **Demo narration:** AI-generated speech made with Higgsfield; source and
   how to swap it for the Qwen voice in `public/audio/README.md`.
-- **3D assets:** none bundled. The example scene is procedural. Only add
+- **3D assets:** none bundled. Every format is generated by code. Only add
   CC0 or self-made models/HDRIs and record their source in
   `public/models/README.md` / `public/hdri/README.md`.

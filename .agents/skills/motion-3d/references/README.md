@@ -10,7 +10,22 @@ Las imágenes de referencia viven en **`references/` en la raíz del proyecto**
    **paleta**, **calidad de la luz**, **cantidad de brillo/desenfoque** o
    **tipografía**. Una referencia casi nunca se copia entera.
 3. Si la carpeta está vacía, pide 2-3 referencias o propón tú una dirección y
-   compárala contra las miniaturas de `styles/`.
+   compárala contra las miniaturas de `formatos/`.
+
+## Colores a partir de una referencia
+
+Los colores de un vídeo son tres (`colorPrincipal`, `colorSecundario`,
+`fondo`). Si el usuario no los da y hay una referencia que marca la paleta:
+
+1. `npm run colores -- references/<imagen>` imprime los tres, listos para la
+   cabecera del guion, y guarda una muestra en `out/colores/<imagen>.png`.
+2. **Abre la muestra y mírala** junto a la referencia: el fondo es el color de
+   los bordes de la imagen, el principal el más vivo que destaca sobre él y el
+   secundario el más distinto de los dos. Si el principal elegido no es el
+   color de la marca (un logo pequeño puede perder contra un fondo llamativo),
+   cámbialo por el de la lista «Paleta completa» que sí lo sea.
+3. Di al usuario qué tres colores vas a usar antes de renderizar a calidad
+   final: son suyos y tiene la última palabra.
 
 ## Al revisar (sección 5 de la skill)
 
@@ -26,8 +41,8 @@ Si una respuesta es «no», se corrige antes de renderizar el vídeo.
 ## Nombres
 
 `<tema>-<qué-se-copia>.jpg`, por ejemplo `reloj-luz.jpg`,
-`cartel-tipografia.png`, `anuncio-encuadre.jpg`. Los archivos con prefijo de
-estilo (`forja-…`, `pulso-…`) se comparan solo con ese estilo.
+`cartel-tipografia.png`, `anuncio-encuadre.jpg`. Los archivos que empiezan por
+el nombre de un guion (`lanzamiento-…`) se comparan solo con ese vídeo.
 
 ## Derechos
 

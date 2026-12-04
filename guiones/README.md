@@ -1,14 +1,18 @@
 # Guiones
 
 Un guion es un archivo `.md` en esta carpeta. Su nombre (sin `.md`) es el nombre
-del vídeo: `guiones/demo.md` → `public/audio/demo.wav` → `out/demo-forja.mp4`.
+del vídeo: `guiones/demo.md` → `public/audio/demo.wav` → `out/demo-master.mp4`
+y `out/demo-instagram.mp4`.
 
 ```md
 ---
 titulo: Esto es MotionForge
 subtitulo: Una sola timeline para la web y para el vídeo.
 narrador: epico
-estilo: forja
+formato: revelado
+colorPrincipal: "#ff5a1f"
+colorSecundario: "#c9c4bd"
+fondo: "#0b0a09"
 ---
 
 Todo empieza con una chispa.
@@ -25,8 +29,19 @@ Todo empieza con una chispa.
 | `titulo`         | Texto grande del vídeo. `\n` fuerza un salto de línea.           |
 | `subtitulo`      | Línea bajo el título. Se puede omitir.                           |
 | `narrador`       | `epico`, `cercano` o `energico` (ver `voz/narradores.json`).     |
-| `estilo`         | `forja`, `estudio` o `pulso` (ver `/galeria` en la web).         |
-| `colorPrincipal` | Opcional. Un color (`#ff5a1f`) que sustituye al del estilo.      |
+| `formato`        | Qué escena se usa (ver `/galeria` en la web). Por defecto, `revelado`. |
+| `colorPrincipal` | El color de la marca: el objeto protagonista, el brillo, la palabra que se está diciendo. |
+| `colorSecundario`| El segundo color: piezas de apoyo y luces.                       |
+| `fondo`          | El color de fondo. El del texto se calcula solo para que se lea. |
+
+Los tres colores son opcionales: lo que falte lo pone el formato. Van entre
+comillas (`"#ff5a1f"`). Si hay una imagen de referencia,
+`npm run colores -- references/<imagen>` propone los tres.
+
+Cada formato añade sus propios campos (el nombre del producto, la lista de
+datos, las capas…): están en su página de `/galeria` y en
+`.claude/skills/motion-3d/formatos/README.md`. Las listas y los objetos se
+escriben como JSON en una sola línea: `datos: [12, 30, 45]`.
 
 ## Texto
 
@@ -37,7 +52,8 @@ Todo empieza con una chispa.
 ## Marcas `[[...]]`
 
 Una marca dice **en qué palabra pasa algo en la animación**: el momento es el
-inicio de la palabra que va justo después. La escena de ejemplo entiende tres:
+inicio de la palabra que va justo después. Cada formato tiene las suyas (están
+en su página de `/galeria`); el formato `revelado` entiende tres:
 
 | Marca        | Qué pasa                                   |
 | ------------ | ------------------------------------------ |
@@ -58,6 +74,8 @@ npm run voz -- demo --audio=C:\ruta\locucion.mp3
 npm run voz -- demo --audio=C:\ruta\locucion.mp3 --ritmo=0.85
                              la misma, un 15 % más lenta y con el mismo tono
 npm run subtitulos -- demo   solo vuelve a medir las palabras
-npm run stills -- Reel       4 fotogramas clave para revisar
-npm run reel -- demo         out/demo-forja.mp4
+npm run stills -- --guion=demo   4 fotogramas clave para revisar
+npm run reel -- demo --borrador  vídeo rápido a 1080 px para comprobar tiempos
+npm run reel -- demo             calidad final: out/demo-master.mp4 (2160×3840)
+                                 y out/demo-instagram.mp4 (1080×1920)
 ```

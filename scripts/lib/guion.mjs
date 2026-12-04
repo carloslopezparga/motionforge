@@ -60,3 +60,42 @@ export const readGuion = (name) => {
 
   return { meta, paragraphs, words, cues };
 };
+
+/** Header fields that are not props of the video. */
+const NOT_PROPS = new Set(["formato"]);
+
+const parseValue = (value) => {
+  const text = value.trim();
+  if (/^[[{]/.test(text)) {
+    try {
+      return JSON.parse(text);
+    } catch {
+      return value;
+    }
+  }
+  if (text === "true") return true;
+  if (text === "false") return false;
+  if (text !== "" && /^-?\d+(\.\d+)?$/.test(text)) return Number(text);
+  return value;
+};
+
+/**
+ * Turns a script header into the input props of its video:
+ *
+ *   formato: producto          -> which composition (default "revelado")
+ *   titulo: Hola               -> props.titulo
+ *   datos: [1, 2.5, 10]        -> lists and objects are written as JSON
+ *   contador: 10               -> numbers and true/false keep their type
+ *
+ * Text fields the formats always expect as text stay text even when they
+ * look like a number.
+ */
+export const propsFromGuion = (name, guion) => {
+  const TEXT = new Set(["titulo", "subtitulo", "narrador", "nombre", "eslogan", "unidad"]);
+  const props = { guion: name };
+  for (const [key, value] of Object.entries(guion.meta)) {
+    if (NOT_PROPS.has(key)) continue;
+    props[key] = TEXT.has(key) ? value : parseValue(value);
+  }
+  return { formato: guion.meta.formato || "revelado", props };
+};

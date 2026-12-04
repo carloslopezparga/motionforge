@@ -5,8 +5,8 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { useEffect, type RefObject } from "react";
 import { ObjectReveal } from "../../scenes/ObjectReveal";
 import { pickWebFraming } from "../../scenes/framing";
+import type { Look, Palette } from "../../formats/types";
 import type { Quality } from "../../scenes/parts/PostFX";
-import type { SceneStyle } from "../../styles/types";
 import type { ObjectRevealThree } from "../../timelines/objectReveal";
 
 /**
@@ -21,7 +21,8 @@ export type CanvasApi = {
 };
 
 type SceneProps = {
-  style: SceneStyle;
+  palette: Palette;
+  look: Look;
   refs: RefObject<ObjectRevealThree | null>;
   onReady: () => void;
   quality: Quality;
@@ -37,9 +38,9 @@ export type SceneCanvasProps = SceneProps & {
 };
 
 /** Sharper is not better past this point: the post-processing is fill-rate bound. */
-const MAX_DPR: Record<Quality, number> = { high: 1.5, medium: 1.25, low: 1 };
+const MAX_DPR: Record<Quality, number> = { max: 2, high: 1.5, medium: 1.25, low: 1 };
 
-function Scene({ style, refs, onReady, quality, interactive, api }: SceneProps) {
+function Scene({ palette, look, refs, onReady, quality, interactive, api }: SceneProps) {
   const size = useThree((state) => state.size);
   const regress = useThree((state) => state.performance.regress);
 
@@ -54,7 +55,8 @@ function Scene({ style, refs, onReady, quality, interactive, api }: SceneProps) 
 
   return (
     <ObjectReveal
-      style={style}
+      palette={palette}
+      look={look}
       refs={refs}
       onReady={onReady}
       placement={framing.placement}

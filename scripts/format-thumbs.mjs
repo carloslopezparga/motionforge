@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+/**
+ * Renders what /galeria and the skill show of every format in src/formats:
+ *
+ *   public/formatos/<id>.jpg        16:9 poster (last frame of the wide video)
+ *   public/formatos/<id>-reel.jpg   9:16 poster (last frame of the reel)
+ *   public/formatos/<id>.mp4        16:9 preview that plays on hover
+ *
+ * Posters are drawn at final quality (2×) and reduced with Lanczos, like the
+ * delivered video. The preview is drawn at 1080 px and reduced to 540 px: a
+ * light MP4 without grain (grain is what makes a video file heavy).
+ *
+ * Nothing is rendered below 1080 px: bloom, blur and grain are measured in
+ * composition pixels and would not look like the real thing.
+ *
+ *   npm run formatos:thumbs               every format
+ *   npm run formatos:thumbs -- producto   only one
+ *   npm run formatos:thumbs -- --sin-video   posters only (much faster)
+ *
+ * It ends by running scripts/sync-skill.mjs, so the skill gets the new images.
+ */
+import { mkdirSync, rmSync } from "node:fs";
+import path from "node:path";
+import {
+  MASTER_SCALE,
+  bundle,
+  bundleDir,
+  compositionId,
+  ffmpeg,
+  formatIds,
+  positional,
+  readFlag,
+  root,
+  run,
+  writeProps,
+} from "./lib/cli.mjs";
+
+const LANCZOS = "lanczos+accurate_rnd+full_chroma_int";
+
+const wanted = positional();
+const ids = formatIds().filter((id) => wanted.length === 0 || wanted.includes(id));
+if (ids.length === 0) {
+  console.error(`No hay ningún formato llamado así. Formatos: ${formatIds().join(", ")}`);
+  process.exit(1);
+}
+
+const outDir = path.join(root, "public", "formatos");
+const work = path.join(root, "node_modules", ".cache", "motionforge", "thumbs");
+mkdirSync(outDir, { recursive: true });
+mkdirSync(work, { recursive: true });
+
+bundle();
+
+for (const id of ids) {
+  // An empty `guion` keeps voice and captions out of the thumbnail.
+  const still = writeProps(`thumb-${id}`, { guion: "" });
+  const video = writeProps(`thumb-${id}-video`, {
+    guion: "",
+    ajustes: { post: { grain: 0 } },
+  });
+
+  const posters = [
+    { composition: compositionId(id, true), file: `${id}.jpg`, size: "1280:720" },
+    { composition: compositionId(id), file: `${id}-reel.jpg`, size: "720:1280" },
+  ];
+  for (const { composition, file, size } of posters) {
+    const full = path.join(work, `${composition}.png`);
+    run("npx", [
+      "remotion",
+      "still",
+      bundleDir,
+      composition,
+      full,
+      "--frame=-1",
+      `--scale=${MASTER_SCALE}`,
+      "--image-format=png",
+      `--props=${still}`,
+      "--log=error",
+    ]);
+    ffmpeg([
+      "-y",
+      "-i",
+      full,
+      "-vf",
+      `scale=${size}:flags=${LANCZOS}`,
+      "-q:v",
+      "3",
+      path.join(outDir, file),
+    ]);
+    console.log(`  public/formatos/${file}`);
+  }
+
+  if (!readFlag("sin-video")) {
+    const full = path.join(work, `${id}.mp4`);
+    run("npx", [
+      "remotion",
+      "render",
+      bundleDir,
+      compositionId(id, true),
+      full,
+      "--image-format=png",
+      "--codec=h264",
+      "--crf=10",
+      "--muted",
+      `--props=${video}`,
+      "--log=error",
+    ]);
+    ffmpeg([
+      "-y",
+      "-i",
+      full,
+      "-vf",
+      `scale=960:540:flags=${LANCZOS}`,
+      "-an",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "slow",
+      "-crf",
+      "25",
+      "-pix_fmt",
+      "yuv420p",
+      "-movflags",
+      "+faststart",
+      path.join(outDir, `${id}.mp4`),
+    ]);
+    console.log(`  public/formatos/${id}.mp4`);
+  }
+}
+
+rmSync(work, { recursive: true, force: true });
+
+// The skill keeps a copy of the posters and a row per format.
+run("node", [path.join("scripts", "sync-skill.mjs")]);

@@ -96,8 +96,8 @@ body {
 
 /* ---------------------------------------------------------------------------
  * Web player (src/app/_components/SceneStage.tsx)
- * The stage takes its colours from the scene style, not from the site theme,
- * so a light style (Estudio) gets dark text without any extra class.
+ * The stage takes its colours from the scene's palette, not from the site
+ * theme, so a light background gets dark text without any extra class.
  * ------------------------------------------------------------------------ */
 .mf-stage {
   background: var(--mf-stage-bg);
