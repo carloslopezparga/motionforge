@@ -67,8 +67,16 @@
     "typecheck": "tsc --noEmit",
     "studio": "remotion studio",
     "stills": "node scripts/stills.mjs",
-    "reel": "remotion render Reel",
-    "showcase": "remotion render Showcase"
+    "reel": "node scripts/reel.mjs",
+    "styles:thumbs": "node scripts/style-thumbs.mjs && node scripts/sync-skill.mjs",
+    "web:fallback": "node scripts/web-fallback.mjs",
+    "voz": "node scripts/voz.mjs",
+    "voz:setup": "node scripts/voz.mjs setup",
+    "voz:login": "node scripts/voz.mjs login",
+    "voz:voces": "node scripts/voz.mjs voces",
+    "subtitulos": "node scripts/subtitulos.mjs",
+    "skills:sync": "node scripts/sync-skill.mjs",
+    "optimize:model": "node scripts/optimize-model.mjs"
   },
   "allowScripts": {
     "esbuild": false

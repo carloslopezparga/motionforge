@@ -1,6 +1,7 @@
 import { Composition, Folder, type CalculateMetadataFunction } from "remotion";
 import { ObjectRevealVideo } from "./ObjectRevealVideo";
 import { SceneBackdrop, backdropSchema } from "./SceneBackdrop";
+import { OBJECT_REVEAL_WEB_SECONDS as WEB_SECONDS } from "../timelines/objectReveal";
 import { loadVoiceTrack } from "./lib/voice";
 import {
   FPS,
@@ -27,9 +28,6 @@ const calculateMetadata: CalculateMetadataFunction<ReelProps> = async ({
     defaultOutName: `${props.guion || "reel"}-${props.estilo}`,
   };
 };
-
-/** Length of the website intro, in seconds (see OBJECT_REVEAL_WEB_CUES). */
-const WEB_SECONDS = 6;
 
 export const RemotionRoot: React.FC = () => {
   return (

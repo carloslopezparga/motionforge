@@ -49,3 +49,7 @@ whisper.cpp/
 build
 # local Claude Code settings
 .claude/settings.local.json
+
+# visual references are for looking at, not for publishing
+references/*
+!references/README.md

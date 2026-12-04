@@ -20,32 +20,17 @@
  *
  * Images land in out/stills/<Composition>[-tag]-f<frame>.png
  */
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { bundle, bundleDir, positional, readFlag as flag, root, run, writeProps } from "./lib/cli.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const bundleDir = path.join(root, "node_modules", ".cache", "motionforge", "bundle");
 const outDir = path.join(root, "out", "stills");
-
-const args = process.argv.slice(2);
-const composition = args.find((arg) => !arg.startsWith("--"));
-const flag = (name) => {
-  const hit = args.find((arg) => arg === `--${name}` || arg.startsWith(`--${name}=`));
-  if (!hit) return undefined;
-  return hit.includes("=") ? hit.slice(hit.indexOf("=") + 1) : true;
-};
+const [composition] = positional();
 
 if (!composition) {
   console.error("Usage: npm run stills -- <Composition> [--at=0.12,0.3,0.55,0.97] [--estilo=forja]");
   process.exit(1);
 }
-
-const run = (command, commandArgs) => {
-  const result = spawnSync(command, commandArgs, { cwd: root, stdio: "inherit", shell: true });
-  if (result.status !== 0) process.exit(result.status ?? 1);
-};
 
 // 1. Input props
 const props = {};
@@ -58,13 +43,10 @@ if (typeof estilo === "string") props.estilo = estilo;
 if (flag("guias")) props.guias = true;
 
 mkdirSync(outDir, { recursive: true });
-const propsPath = path.join(outDir, ".props.json");
-writeFileSync(propsPath, JSON.stringify(props));
+const propsPath = writeProps("stills", props);
 
 // 2. Bundle once, render many
-if (!flag("no-bundle") || !existsSync(path.join(bundleDir, "index.html"))) {
-  run("npx", ["remotion", "bundle", `--out-dir="${bundleDir}"`, "--log=error"]);
-}
+bundle({ reuse: Boolean(flag("no-bundle")) });
 
 // 3. Which frames
 let frames;
@@ -98,11 +80,11 @@ for (const frame of frames) {
   run("npx", [
     "remotion",
     "still",
-    `"${bundleDir}"`,
+    bundleDir,
     composition,
-    `"${output}"`,
+    output,
     `--frame=${frame}`,
-    `--props="${propsPath}"`,
+    `--props=${propsPath}`,
     "--log=error",
     ...(typeof scale === "string" ? [`--scale=${scale}`] : []),
   ]);

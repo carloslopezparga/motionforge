@@ -1,0 +1,17 @@
+{
+  "epico": {
+    "descripcion": "Épico y grave: voz masculina profunda, de tráiler de cine.",
+    "instrucciones": "A mature male voice with a deep, low, resonant timbre, speaking European Spanish from Spain with a clear Castilian accent. Epic, solemn movie-trailer narration: slow, deliberate pacing, weight on every phrase and short dramatic pauses.",
+    "texto_referencia": "Hay historias que no se cuentan: se forjan. Golpe a golpe, hasta que el metal recuerda su forma. Esta es una de ellas."
+  },
+  "cercano": {
+    "descripcion": "Cercano: voz femenina cálida y natural, de tú a tú.",
+    "instrucciones": "A young adult female voice, warm, soft and natural, speaking European Spanish from Spain with a clear Castilian accent. Friendly and conversational, like explaining something to a friend, with a smile in the voice and a relaxed, medium pace.",
+    "texto_referencia": "Mira, te lo cuento rápido, porque es más fácil de lo que parece. Lo abres, eliges lo que te gusta, y en un momento lo tienes listo."
+  },
+  "energico": {
+    "descripcion": "Enérgico: voz masculina joven, brillante y rápida, de locutor de radio musical.",
+    "instrucciones": "A young male voice, bright, punchy and full of energy, speaking European Spanish from Spain with a clear Castilian accent. Enthusiastic music-radio host delivery: fast pace, crisp articulation and rising excitement.",
+    "texto_referencia": "¡Vamos allá! Tres, dos, uno, y esto ya está en marcha. Sube el volumen, porque lo que viene ahora no te lo quieres perder."
+  }
+}

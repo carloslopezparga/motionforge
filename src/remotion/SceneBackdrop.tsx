@@ -3,6 +3,7 @@ import { useCallback, useMemo, useRef } from "react";
 import { AbsoluteFill, staticFile, useVideoConfig } from "remotion";
 import { z } from "zod";
 import { ObjectReveal } from "../scenes/ObjectReveal";
+import { pickWebFraming } from "../scenes/framing";
 import { STYLE_IDS, resolveStyle } from "../styles";
 import {
   OBJECT_REVEAL_WEB_CUES,
@@ -17,14 +18,6 @@ export const backdropSchema = z.object({
 });
 
 const resolveAsset = (path: string) => staticFile(path);
-const TALL: { placement: [number, number]; fill: [number, number] } = {
-  placement: [0, 0.3],
-  fill: [0.78, 0.36],
-};
-const WIDE: { placement: [number, number]; fill: [number, number] } = {
-  placement: [0.42, 0.03],
-  fill: [0.4, 0.62],
-};
 
 /**
  * The scene on its own, without text, with the website's timing and framing.
@@ -36,7 +29,7 @@ export const SceneBackdrop: React.FC<z.infer<typeof backdropSchema>> = ({ estilo
   const style = useMemo(() => resolveStyle(estilo), [estilo]);
   const three = useRef<ObjectRevealThree | null>(null);
   const duration = durationInFrames / fps;
-  const framing = height > width ? TALL : WIDE;
+  const framing = pickWebFraming(width, height);
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {

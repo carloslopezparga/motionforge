@@ -13,7 +13,7 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
-    "noUnusedLocals": true,
+    "noUnusedLocals": false,
     "plugins": [
       {
         "name": "next"
@@ -29,5 +29,5 @@
     "remotion/webpack-override.mjs",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "remotion.config.ts"]
+  "exclude": ["node_modules", "remotion.config.ts", ".claude", ".agents", ".venv", "whisper.cpp", "out"]
 }

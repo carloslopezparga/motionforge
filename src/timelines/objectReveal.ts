@@ -87,6 +87,9 @@ export const OBJECT_REVEAL_WEB_CUES: ObjectRevealCues = {
   cierre: 2.8,
 };
 
+/** Length of the web intro in seconds (the fallback MP4s last the same). */
+export const OBJECT_REVEAL_WEB_SECONDS = 6;
+
 const TAU = Math.PI * 2;
 
 /** New grain pattern this many times per second. */
