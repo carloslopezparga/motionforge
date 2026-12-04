@@ -154,6 +154,11 @@ npm run voz -- demo --audio=C:\path\to\narration.mp3
 It is converted to `public/audio/demo.wav` and timed exactly like a Modal
 voice: captions, cues and video length all follow it.
 
+The bundled example was made this way: `public/audio/demo.wav` is AI-generated
+speech from Higgsfield (ElevenLabs engine, stock voice "Gideon"), noted in
+`public/audio/README.md`. `npm run voz -- demo --cpu` replaces it with the
+Qwen `epico` narrator.
+
 Modal only rents GPUs to accounts with a payment method. Without one, add
 `--cpu` to any voice command (`npm run voz -- demo --cpu`,
 `npm run voz:voces -- --cpu`): slower, but it runs on the free credit. A
@@ -208,6 +213,8 @@ The official Remotion agent skills are installed alongside it
 - **Fonts:** Big Shoulders Display and IBM Plex, SIL Open Font License
   (`public/fonts/LICENSES.md`).
 - **Qwen3-TTS:** Apache-2.0. **whisper.cpp:** MIT.
+- **Demo narration:** AI-generated speech made with Higgsfield; source and
+  how to swap it for the Qwen voice in `public/audio/README.md`.
 - **3D assets:** none bundled. The example scene is procedural. Only add
   CC0 or self-made models/HDRIs and record their source in
   `public/models/README.md` / `public/hdri/README.md`.
