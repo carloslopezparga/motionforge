@@ -1,0 +1,10 @@
+/*
+ * Video-only CSS. On the website next/font defines these variables; in a
+ * Remotion render the fonts are loaded by src/remotion/lib/fonts.ts under
+ * these family names.
+ */
+:root {
+  --font-mf-display: "MF Display";
+  --font-mf-sans: "MF Sans";
+  --font-mf-mono: "MF Mono";
+}
