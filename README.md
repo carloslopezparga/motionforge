@@ -140,7 +140,8 @@ npm run voz -- demo   # clones the narrator's voice over guiones/demo.md
    is spoken. The captions use the words *you wrote*, on Whisper's clock, and
    each `[[cue]]` in the script becomes a timeline label. Whisper drifts by a
    few tenths of a second around pauses, so the pauses are measured from the
-   audio itself and every word next to one is pinned to it.
+   audio itself and every word next to one is pinned to it; inside a phrase,
+   each word keeps at least the time its letters need.
 
 **Bring your own narration.** Qwen3-TTS is free to run and fine for drafts,
 but commercial voices (ElevenLabs and the like) still sound more natural,
@@ -155,9 +156,14 @@ It is converted to `public/audio/demo.wav` and timed exactly like a Modal
 voice: captions, cues and video length all follow it.
 
 The bundled example was made this way: `public/audio/demo.wav` is AI-generated
-speech from Higgsfield (ElevenLabs engine, stock voice "Gideon"), noted in
-`public/audio/README.md`. `npm run voz -- demo --cpu` replaces it with the
-Qwen `epico` narrator.
+speech from Higgsfield (Seed Audio 1.5, a voice described in the prompt: a
+young man from Madrid, energetic), noted in `public/audio/README.md`. The
+recipe to get that voice again is in `voz/externas/README.md`.
+`npm run voz -- demo --cpu` replaces it with the Qwen `epico` narrator.
+
+Check the accent before you pick a stock voice: most catalogues are English
+speakers reading Spanish. A model that takes a description of the voice
+("native Castilian Spanish, from Madrid") gets closer.
 
 Modal only rents GPUs to accounts with a payment method. Without one, add
 `--cpu` to any voice command (`npm run voz -- demo --cpu`,

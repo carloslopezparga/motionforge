@@ -6,9 +6,9 @@ estilo: forja
 ---
 
 <!-- La voz incluida (public/audio/demo.wav) viene de fuera: Higgsfield, voz
-«Gideon», importada con `npm run voz -- demo --audio=…` (ver
-public/audio/README.md). `npm run voz -- demo --cpu` la sustituye por el
-narrador de Qwen de la cabecera. -->
+«madrid-energica» (voz/externas/README.md), importada con
+`npm run voz -- demo --audio=…`. `npm run voz -- demo --cpu` la sustituye por
+el narrador de Qwen de la cabecera. -->
 
 Todo empieza con una chispa.
 

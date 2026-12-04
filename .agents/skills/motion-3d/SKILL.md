@@ -86,9 +86,20 @@ npm run reel -- <x>            6. out/<x>-<estilo>.mp4
   del guion; se convierte a `public/audio/<x>.wav` y se mide igual. Las voces
   comerciales suenan más naturales que Qwen, sobre todo en español: Qwen para
   borradores, la de pago para el vídeo final si el usuario la tiene.
+- Voz en castellano: las voces de catálogo de Higgsfield son todas de habla
+  inglesa y leen el español con acento. Usa su modelo Seed Audio 1.5 con la
+  voz descrita en el prompt; la receta y la muestra de la voz del ejemplo
+  («madrid-energica», la típica de reel: hombre joven, tono medio, enérgica)
+  están en `voz/externas/`. Para repetir una voz, pasa su muestra como
+  referencia de audio. Di el coste en créditos antes de generar.
 - Whisper se desvía unas décimas alrededor de las pausas; `subtitulos` mide
   los silencios del audio y ancla a ellos cada palabra vecina («Pausas de la
-  voz ajustadas: n de n»). Si alguna no se ajusta, mira ese tramo en un still.
+  voz ajustadas: n de n»): primero las pausas claras, después los huecos
+  cortos de una voz rápida, solo donde el guion tiene coma o punto. Dentro de
+  cada frase reparte el tiempo para que ninguna palabra quede aplastada. Si
+  alguna pausa no se ajusta, mira ese tramo en un still.
+- Una voz rápida acorta el vídeo (dura lo que la locución más el cierre) y
+  junta los golpes: comprueba en los stills que el título sigue ≥ 1,5 s quieto.
 - No puedes oír el audio: comprueba cada voz nueva transcribiéndola con
   Whisper (que diga el guion entero) y dile al usuario que la escuche. La voz
   `energico` sale aguda aunque se pida grave; avísalo antes de usarla.

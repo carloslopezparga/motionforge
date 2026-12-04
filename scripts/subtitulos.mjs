@@ -169,22 +169,39 @@ const align = (script, spoken) => {
 // inside it. The pauses themselves can be measured exactly, so each one is
 // pinned to the word boundary it belongs to: the word before ends where the
 // silence starts and the word after starts where it ends.
+//
+// Two passes. Clear pauses first: long and quiet, they can only be a break
+// between words. Then the short gaps of a fast voice, which look just like the
+// closure of a "p" or a "t": those are trusted only right where the script
+// has a comma or a full stop.
 const MIN_WORD_MS = 80;
-const MIN_PAUSE_MS = 200;
-const PAUSE_BELOW_PEAK_DB = 34;
-const SNAP_TOLERANCE_MS = 400;
+// The fastest a voice-over goes: about 25 letters a second.
+const MS_PER_LETTER = 40;
+const CLEAR_PAUSE = { belowPeakDb: 34, minMs: 200, toleranceMs: 400 };
+const SHORT_PAUSE = { belowPeakDb: 28, minMs: 100, toleranceMs: 300 };
 const SENTENCE_END = /[.!?…]["»”)]*$/;
 const CLAUSE_END = /[,;:]["»”)]*$/;
+// Articles, prepositions and conjunctions lean on the word that follows them:
+// a speaker pauses before "y", "para" or "la", not after.
+const LEANS_FORWARD = new Set(
+  (
+    "el la los las un una unos unas de del a al en y e o u ni con por para sin " +
+    "su sus tu tus mi mis que lo le se me te nos the an of to and or in on for"
+  ).split(" "),
+);
 
 const analyse = (filter) =>
   spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", audio, "-af", filter, "-f", "null", "-"], {
     encoding: "utf8",
   }).stderr ?? "";
 
-const detectPauses = () => {
-  const peak = Number.parseFloat(/max_volume: (-?[\d.]+) dB/.exec(analyse("volumedetect"))?.[1]);
-  const floor = Math.round((Number.isFinite(peak) ? peak : 0) - PAUSE_BELOW_PEAK_DB);
-  const log = analyse(`silencedetect=noise=${floor}dB:d=${MIN_PAUSE_MS / 1000}`);
+let peakDb = null;
+const detectPauses = ({ belowPeakDb, minMs }) => {
+  if (peakDb === null) {
+    const peak = Number.parseFloat(/max_volume: (-?[\d.]+) dB/.exec(analyse("volumedetect"))?.[1]);
+    peakDb = Number.isFinite(peak) ? peak : 0;
+  }
+  const log = analyse(`silencedetect=noise=${Math.round(peakDb - belowPeakDb)}dB:d=${minMs / 1000}`);
   const pauses = [];
   let open = null;
   for (const line of log.split(/\r?\n/)) {
@@ -200,26 +217,37 @@ const detectPauses = () => {
   return pauses;
 };
 
-/** Moves word edges onto the measured pauses. Returns how many pauses found their boundary. */
-const snapToPauses = (words, pauses) => {
+/**
+ * Moves word edges onto the measured pauses. `taken` collects the boundaries
+ * already pinned (a boundary is numbered by the word that follows it). With
+ * `punctuationOnly`, a pause may only go to a boundary the script punctuates.
+ * Returns how many pauses found their boundary.
+ */
+const snapToPauses = (words, pauses, { toleranceMs, punctuationOnly = false, taken }) => {
   let pinned = 0;
-  let from = 0; // a boundary is numbered by the word that follows it
+  let from = 0;
   for (const pause of pauses) {
     let best = -1;
     let bestScore = Number.POSITIVE_INFINITY;
     for (let b = from; b <= words.length; b++) {
+      if (taken.has(b)) continue;
       const before = b > 0 ? words[b - 1] : null;
       const after = b < words.length ? words[b] : null;
+      const text = before ? before.text : "";
+      const punctuated = SENTENCE_END.test(text) || CLAUSE_END.test(text);
+      if (punctuationOnly && !(before && after && punctuated)) continue;
       // Where Whisper thinks this boundary is: a point, or a gap between words.
       const edges = [before ? before.endMs : 0, after ? after.startMs : duracionMs];
       const distance = Math.max(0, pause.startMs - Math.max(...edges), Math.min(...edges) - pause.endMs);
-      if (distance > SNAP_TOLERANCE_MS) continue;
+      if (distance > toleranceMs) continue;
       // People pause at punctuation: when two boundaries are about as close,
       // the one after a full stop or a comma wins.
-      const text = before ? before.text : "";
       const likely = !before || !after || SENTENCE_END.test(text) ? 300 : CLAUSE_END.test(text) ? 150 : 0;
-      if (distance - likely < bestScore) {
-        bestScore = distance - likely;
+      // ...and never right after an article or a preposition.
+      const unlikely = before && !punctuated && LEANS_FORWARD.has(normalise(text)) ? 200 : 0;
+      const score = distance - likely + unlikely;
+      if (score < bestScore) {
+        bestScore = score;
         best = b;
       }
     }
@@ -236,6 +264,7 @@ const snapToPauses = (words, pauses) => {
       }
     }
     if (best < words.length) words[best].startMs = pause.endMs;
+    taken.add(best);
     from = best + 1;
     pinned++;
   }
@@ -267,8 +296,44 @@ if (guion && guion.words.length > 0 && heard.length > 0) {
     start = end;
   }
 
-  const pauses = detectPauses();
-  const pinned = snapToPauses(words, pauses);
+  const taken = new Set();
+  const pauses = detectPauses(CLEAR_PAUSE);
+  const pinned = snapToPauses(words, pauses, { toleranceMs: CLEAR_PAUSE.toleranceMs, taken });
+  // A short gap that overlaps a clear pause is that same pause, heard again.
+  const shortGaps = detectPauses(SHORT_PAUSE).filter(
+    (gap) => !pauses.some((pause) => gap.startMs < pause.endMs && pause.startMs < gap.endMs),
+  );
+  const pinnedShort = snapToPauses(words, shortGaps, {
+    toleranceMs: SHORT_PAUSE.toleranceMs,
+    punctuationOnly: true,
+    taken,
+  });
+
+  // Between two pinned pauses the voice runs without a break, and Whisper's
+  // clock, late or early there, crushes the words next to the pause into a few
+  // milliseconds. Nobody says "chispa" in 90 ms: give each word the room its
+  // letters need, taking it from its neighbours inside the same phrase.
+  const edges = [0, ...[...taken].filter((b) => b > 0 && b < words.length).sort((a, b) => a - b), words.length];
+  for (let e = 0; e + 1 < edges.length; e++) {
+    const first = edges[e];
+    const last = edges[e + 1] - 1;
+    const phraseEnd = words[last].endMs;
+    const letters = (k) => Math.max(2, normalise(words[k].text).length);
+    let total = 0;
+    for (let k = first; k <= last; k++) total += letters(k);
+    const rate = Math.min(MS_PER_LETTER, (0.9 * (phraseEnd - words[first].startMs)) / total);
+    const room = (k) => letters(k) * rate;
+    for (let k = first + 1; k <= last; k++) {
+      words[k].startMs = Math.round(Math.max(words[k].startMs, words[k - 1].startMs + room(k - 1)));
+    }
+    for (let k = last; k > first; k--) {
+      const latest = (k === last ? phraseEnd : words[k + 1].startMs) - room(k);
+      words[k].startMs = Math.round(Math.min(words[k].startMs, latest));
+    }
+    for (let k = first; k < last; k++) {
+      words[k].endMs = Math.min(Math.max(words[k].endMs, words[k].startMs + MIN_WORD_MS), words[k + 1].startMs);
+    }
+  }
 
   // Keep the clock monotonic, without overlaps, and give every word at least
   // MIN_WORD_MS on screen (Whisper sometimes squeezes short words to nothing).
@@ -284,7 +349,10 @@ if (guion && guion.words.length > 0 && heard.length > 0) {
 
   const matched = match.filter((index) => index >= 0).length;
   console.log(`Palabras del guion encontradas en el audio: ${matched} de ${guion.words.length}`);
-  console.log(`Pausas de la voz ajustadas a su palabra: ${pinned} de ${pauses.length}`);
+  console.log(
+    `Pausas de la voz ajustadas a su palabra: ${pinned} de ${pauses.length}` +
+      (pinnedShort > 0 ? ` (y ${pinnedShort} pausas cortas en comas y puntos)` : ""),
+  );
 } else {
   console.log("Sin guion: uso el texto tal como lo ha entendido Whisper.");
   words = heard;
