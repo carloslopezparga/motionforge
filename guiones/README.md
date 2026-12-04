@@ -53,6 +53,8 @@ orden y con algo de aire entre ellas (al menos un segundo antes de `cierre`).
 ```
 npm run voz -- demo          voz + subtítulos (necesita Modal conectado)
 npm run voz -- demo --prueba lo mismo con la voz de Windows, para probar sin Modal
+npm run voz -- demo --audio=C:\ruta\locucion.mp3
+                             usa una locución hecha fuera (otro TTS, tu voz grabada)
 npm run subtitulos -- demo   solo vuelve a medir las palabras
 npm run stills -- Reel       4 fotogramas clave para revisar
 npm run reel -- demo         out/demo-forja.mp4

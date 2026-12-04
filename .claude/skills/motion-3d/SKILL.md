@@ -81,6 +81,14 @@ npm run reel -- <x>            6. out/<x>-<estilo>.mp4
 - Modal solo alquila GPU a cuentas con método de pago. Sin él, añade `--cpu`
   (`npm run voz -- <x> --cpu`): unos 3 minutos por guion de 15 s, céntimos del
   crédito gratis. Si Modal responde «Please add a payment method», es esto.
+- Locución hecha fuera (ElevenLabs, Higgsfield, una grabación):
+  `npm run voz -- <x> --audio=C:\ruta\locucion.mp3`. Tiene que decir el texto
+  del guion; se convierte a `public/audio/<x>.wav` y se mide igual. Las voces
+  comerciales suenan más naturales que Qwen, sobre todo en español: Qwen para
+  borradores, la de pago para el vídeo final si el usuario la tiene.
+- Whisper se desvía unas décimas alrededor de las pausas; `subtitulos` mide
+  los silencios del audio y ancla a ellos cada palabra vecina («Pausas de la
+  voz ajustadas: n de n»). Si alguna no se ajusta, mira ese tramo en un still.
 - No puedes oír el audio: comprueba cada voz nueva transcribiéndola con
   Whisper (que diga el guion entero) y dile al usuario que la escuche. La voz
   `energico` sale aguda aunque se pida grave; avísalo antes de usarla.

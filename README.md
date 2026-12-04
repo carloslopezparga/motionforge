@@ -90,6 +90,7 @@ scripts/          the commands below
 | `npm run reel -- demo --formato=16:9`| Same scene, 1920×1080                                               |
 | `npm run voz -- demo`                | Script → voice (Modal) → word timings (Whisper)                     |
 | `npm run voz -- demo --prueba`       | Same with Windows' built-in voice, to test without Modal            |
+| `npm run voz -- demo --audio=x.mp3`  | Uses a narration made elsewhere (another TTS, a recording)          |
 | `npm run voz:voces`                  | Creates the three narrators' reference clips                        |
 | `npm run subtitulos -- demo`         | Re-runs Whisper only                                                |
 | `npm run styles:thumbs`              | Style thumbnails for `/galeria` and the skill                       |
@@ -137,7 +138,21 @@ npm run voz -- demo   # clones the narrator's voice over guiones/demo.md
 2. **Base (voice clone)** reads any script in that voice.
 3. **Whisper.cpp** (`@remotion/install-whisper-cpp`) measures when each word
    is spoken. The captions use the words *you wrote*, on Whisper's clock, and
-   each `[[cue]]` in the script becomes a timeline label.
+   each `[[cue]]` in the script becomes a timeline label. Whisper drifts by a
+   few tenths of a second around pauses, so the pauses are measured from the
+   audio itself and every word next to one is pinned to it.
+
+**Bring your own narration.** Qwen3-TTS is free to run and fine for drafts,
+but commercial voices (ElevenLabs and the like) still sound more natural,
+above all in Spanish. To use one, or your own recording, generate the audio
+from the script's text and hand the file over:
+
+```bash
+npm run voz -- demo --audio=C:\path\to\narration.mp3
+```
+
+It is converted to `public/audio/demo.wav` and timed exactly like a Modal
+voice: captions, cues and video length all follow it.
 
 Modal only rents GPUs to accounts with a payment method. Without one, add
 `--cpu` to any voice command (`npm run voz -- demo --cpu`,

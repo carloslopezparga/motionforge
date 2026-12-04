@@ -12,6 +12,9 @@
  *   npm run voz -- demo --narrador=cercano
  *   npm run voz -- demo --prueba   Windows' built-in voice: test without Modal
  *   npm run voz -- demo --sin-subtitulos
+ *   npm run voz -- demo --audio=C:\ruta\locucion.mp3
+ *                                  a narration made elsewhere (another TTS, a
+ *                                  recording): copied in and timed, no Modal
  *
  * Add --cpu to any of them to run without a GPU (slower, but Modal only rents
  * GPUs to accounts with a payment method):  npm run voz:voces -- --cpu
@@ -108,8 +111,33 @@ const audioDir = path.join(root, "public", "audio");
 mkdirSync(audioDir, { recursive: true });
 const output = path.join(audioDir, `${name}.wav`);
 
+const flagAudio = readFlag("audio");
+
 let voice = narrador;
-if (readFlag("prueba")) {
+if (flagAudio !== undefined) {
+  // A narration made elsewhere: any format ffmpeg reads. It must say the
+  // script's text, because the captions still show the words you wrote.
+  if (typeof flagAudio !== "string") {
+    fail(`Indica el archivo:  npm run voz -- ${name} --audio=C:\\ruta\\locucion.mp3`);
+  }
+  const source = path.resolve(flagAudio);
+  if (!existsSync(source)) fail(`No existe el archivo de audio: ${source}`);
+  voice = typeof flagNarrador === "string" ? flagNarrador : "externa";
+  run("ffmpeg", [
+    "-y",
+    "-loglevel",
+    "error",
+    "-i",
+    source,
+    "-ac",
+    "1",
+    "-ar",
+    "48000",
+    "-c:a",
+    "pcm_s16le",
+    output,
+  ]);
+} else if (readFlag("prueba")) {
   if (!windows) fail("--prueba usa la voz de Windows; en otros sistemas conecta Modal.");
   voice = "prueba";
   run("powershell", [

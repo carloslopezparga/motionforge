@@ -4,23 +4,23 @@
   "audio": "audio/demo.wav",
   "duracionMs": 14280,
   "cues": {
-    "forma": 3640,
-    "titulo": 8000,
-    "cierre": 10140
+    "forma": 3636,
+    "titulo": 7739,
+    "cierre": 9967
   },
   "captions": [
     {
       "text": "Todo",
-      "startMs": 80,
-      "endMs": 600,
-      "timestampMs": 340,
+      "startMs": 587,
+      "endMs": 667,
+      "timestampMs": 627,
       "confidence": null
     },
     {
       "text": " empieza",
-      "startMs": 600,
+      "startMs": 667,
       "endMs": 940,
-      "timestampMs": 770,
+      "timestampMs": 804,
       "confidence": null
     },
     {
@@ -40,15 +40,15 @@
     {
       "text": " chispa.",
       "startMs": 1470,
-      "endMs": 3640,
-      "timestampMs": 2555,
+      "endMs": 2349,
+      "timestampMs": 1910,
       "confidence": null
     },
     {
       "text": " El",
-      "startMs": 3640,
+      "startMs": 3636,
       "endMs": 3770,
-      "timestampMs": 3705,
+      "timestampMs": 3703,
       "confidence": null
     },
     {
@@ -68,36 +68,36 @@
     {
       "text": " forma,",
       "startMs": 4550,
-      "endMs": 5740,
-      "timestampMs": 5145,
+      "endMs": 5122,
+      "timestampMs": 4836,
       "confidence": null
     },
     {
       "text": " pieza",
-      "startMs": 5740,
+      "startMs": 5637,
       "endMs": 6420,
-      "timestampMs": 6080,
+      "timestampMs": 6029,
       "confidence": null
     },
     {
       "text": " a",
       "startMs": 6420,
-      "endMs": 6650,
-      "timestampMs": 6535,
+      "endMs": 6634,
+      "timestampMs": 6527,
       "confidence": null
     },
     {
       "text": " pieza.",
-      "startMs": 6650,
-      "endMs": 8000,
-      "timestampMs": 7325,
+      "startMs": 6634,
+      "endMs": 6714,
+      "timestampMs": 6674,
       "confidence": null
     },
     {
       "text": " Esto",
-      "startMs": 8000,
+      "startMs": 7739,
       "endMs": 8150,
-      "timestampMs": 8075,
+      "timestampMs": 7945,
       "confidence": null
     },
     {
@@ -110,15 +110,15 @@
     {
       "text": " MotionForge.",
       "startMs": 8240,
-      "endMs": 8720,
-      "timestampMs": 8480,
+      "endMs": 9192,
+      "timestampMs": 8716,
       "confidence": null
     },
     {
       "text": " Una",
-      "startMs": 10140,
+      "startMs": 9967,
       "endMs": 10420,
-      "timestampMs": 10280,
+      "timestampMs": 10194,
       "confidence": null
     },
     {
@@ -131,50 +131,50 @@
     {
       "text": " animación,",
       "startMs": 10750,
-      "endMs": 11940,
-      "timestampMs": 11345,
+      "endMs": 11153,
+      "timestampMs": 10952,
       "confidence": null
     },
     {
       "text": " para",
-      "startMs": 11940,
+      "startMs": 11867,
       "endMs": 12320,
-      "timestampMs": 12130,
+      "timestampMs": 12094,
       "confidence": null
     },
     {
       "text": " la",
       "startMs": 12320,
-      "endMs": 12500,
-      "timestampMs": 12410,
+      "endMs": 12446,
+      "timestampMs": 12383,
       "confidence": null
     },
     {
       "text": " web",
-      "startMs": 12500,
-      "endMs": 12790,
-      "timestampMs": 12645,
+      "startMs": 12446,
+      "endMs": 12526,
+      "timestampMs": 12486,
       "confidence": null
     },
     {
       "text": " y",
-      "startMs": 12790,
-      "endMs": 13140,
-      "timestampMs": 12965,
+      "startMs": 13142,
+      "endMs": 13222,
+      "timestampMs": 13182,
       "confidence": null
     },
     {
       "text": " para",
-      "startMs": 13140,
-      "endMs": 13270,
-      "timestampMs": 13205,
+      "startMs": 13222,
+      "endMs": 13302,
+      "timestampMs": 13262,
       "confidence": null
     },
     {
       "text": " tus",
-      "startMs": 13270,
+      "startMs": 13302,
       "endMs": 13540,
-      "timestampMs": 13405,
+      "timestampMs": 13421,
       "confidence": null
     },
     {

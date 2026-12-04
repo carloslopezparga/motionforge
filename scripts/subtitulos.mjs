@@ -163,6 +163,85 @@ const align = (script, spoken) => {
   return match;
 };
 
+// Pauses ------------------------------------------------------------------------
+// Whisper's word clock drifts by a few tenths of a second around pauses: it
+// stretches the word before a pause across the silence, or starts the next one
+// inside it. The pauses themselves can be measured exactly, so each one is
+// pinned to the word boundary it belongs to: the word before ends where the
+// silence starts and the word after starts where it ends.
+const MIN_WORD_MS = 80;
+const MIN_PAUSE_MS = 200;
+const PAUSE_BELOW_PEAK_DB = 34;
+const SNAP_TOLERANCE_MS = 400;
+const SENTENCE_END = /[.!?…]["»”)]*$/;
+const CLAUSE_END = /[,;:]["»”)]*$/;
+
+const analyse = (filter) =>
+  spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", audio, "-af", filter, "-f", "null", "-"], {
+    encoding: "utf8",
+  }).stderr ?? "";
+
+const detectPauses = () => {
+  const peak = Number.parseFloat(/max_volume: (-?[\d.]+) dB/.exec(analyse("volumedetect"))?.[1]);
+  const floor = Math.round((Number.isFinite(peak) ? peak : 0) - PAUSE_BELOW_PEAK_DB);
+  const log = analyse(`silencedetect=noise=${floor}dB:d=${MIN_PAUSE_MS / 1000}`);
+  const pauses = [];
+  let open = null;
+  for (const line of log.split(/\r?\n/)) {
+    const start = /silence_start: (-?[\d.]+)/.exec(line);
+    const end = /silence_end: (-?[\d.]+)/.exec(line);
+    if (start) open = Math.max(0, Math.round(Number.parseFloat(start[1]) * 1000));
+    if (end && open !== null) {
+      pauses.push({ startMs: open, endMs: Math.round(Number.parseFloat(end[1]) * 1000) });
+      open = null;
+    }
+  }
+  if (open !== null) pauses.push({ startMs: open, endMs: duracionMs });
+  return pauses;
+};
+
+/** Moves word edges onto the measured pauses. Returns how many pauses found their boundary. */
+const snapToPauses = (words, pauses) => {
+  let pinned = 0;
+  let from = 0; // a boundary is numbered by the word that follows it
+  for (const pause of pauses) {
+    let best = -1;
+    let bestScore = Number.POSITIVE_INFINITY;
+    for (let b = from; b <= words.length; b++) {
+      const before = b > 0 ? words[b - 1] : null;
+      const after = b < words.length ? words[b] : null;
+      // Where Whisper thinks this boundary is: a point, or a gap between words.
+      const edges = [before ? before.endMs : 0, after ? after.startMs : duracionMs];
+      const distance = Math.max(0, pause.startMs - Math.max(...edges), Math.min(...edges) - pause.endMs);
+      if (distance > SNAP_TOLERANCE_MS) continue;
+      // People pause at punctuation: when two boundaries are about as close,
+      // the one after a full stop or a comma wins.
+      const text = before ? before.text : "";
+      const likely = !before || !after || SENTENCE_END.test(text) ? 300 : CLAUSE_END.test(text) ? 150 : 0;
+      if (distance - likely < bestScore) {
+        bestScore = distance - likely;
+        best = b;
+      }
+    }
+    if (best < 0) continue;
+
+    if (best > 0) {
+      // The words before the pause were all spoken before it.
+      words[best - 1].endMs = pause.startMs;
+      for (let k = best - 1; k >= 0; k--) {
+        const limit = (k === best - 1 ? pause.startMs : words[k + 1].startMs) - MIN_WORD_MS;
+        if (words[k].startMs <= limit) break;
+        words[k].startMs = Math.max(0, limit);
+        if (k > 0) words[k - 1].endMs = Math.min(words[k - 1].endMs, words[k].startMs);
+      }
+    }
+    if (best < words.length) words[best].startMs = pause.endMs;
+    from = best + 1;
+    pinned++;
+  }
+  return pinned;
+};
+
 const guion = readGuion(name);
 let words;
 
@@ -188,9 +267,11 @@ if (guion && guion.words.length > 0 && heard.length > 0) {
     start = end;
   }
 
+  const pauses = detectPauses();
+  const pinned = snapToPauses(words, pauses);
+
   // Keep the clock monotonic, without overlaps, and give every word at least
   // MIN_WORD_MS on screen (Whisper sometimes squeezes short words to nothing).
-  const MIN_WORD_MS = 80;
   for (let k = 0; k < words.length; k++) {
     const word = words[k];
     const previous = k > 0 ? words[k - 1] : null;
@@ -203,6 +284,7 @@ if (guion && guion.words.length > 0 && heard.length > 0) {
 
   const matched = match.filter((index) => index >= 0).length;
   console.log(`Palabras del guion encontradas en el audio: ${matched} de ${guion.words.length}`);
+  console.log(`Pausas de la voz ajustadas a su palabra: ${pinned} de ${pauses.length}`);
 } else {
   console.log("Sin guion: uso el texto tal como lo ha entendido Whisper.");
   words = heard;
