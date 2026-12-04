@@ -22,8 +22,85 @@ type Props = {
   outline: string;
   fontSize: number;
   style?: React.CSSProperties;
-  /** Words closer together than this (ms) share a caption page. */
-  groupWithinMs?: number;
+  /** Longest caption, in characters. Longer phrases are split in balanced halves. */
+  maxChars?: number;
+};
+
+const SENTENCE_END = /[.!?…]["»”)]*$/;
+const CLAUSE_END = /[,;:]["»”)]*$/;
+
+const charCount = (words: Caption[]) =>
+  words.reduce((total, word) => total + word.text.trim().length, 0) + Math.max(0, words.length - 1);
+
+/**
+ * Groups the words into caption pages that follow the phrasing of the script:
+ * a page never runs past a full stop, breaks at commas when the sentence is
+ * long, and anything still too long is cut into pieces of similar length
+ * (never leaving a lone "y" or "de" at the end of a line).
+ */
+export const paginateCaptions = (captions: Caption[], maxChars: number): Caption[][] => {
+  // 1. Sentences, each one a list of clauses.
+  const sentences: Caption[][][] = [];
+  let sentence: Caption[][] = [];
+  let clause: Caption[] = [];
+  for (const caption of captions) {
+    const text = caption.text.trim();
+    if (!text) continue;
+    clause.push(caption);
+    const endsSentence = SENTENCE_END.test(text);
+    if (endsSentence || CLAUSE_END.test(text)) {
+      sentence.push(clause);
+      clause = [];
+    }
+    if (endsSentence) {
+      sentences.push(sentence);
+      sentence = [];
+    }
+  }
+  if (clause.length > 0) sentence.push(clause);
+  if (sentence.length > 0) sentences.push(sentence);
+
+  const pages: Caption[][] = [];
+  for (const clauses of sentences) {
+    // 2. Short neighbouring clauses share a page.
+    const merged: Caption[][] = [];
+    for (const next of clauses) {
+      const last = merged[merged.length - 1];
+      if (last && charCount(last) + 1 + charCount(next) <= maxChars) last.push(...next);
+      else merged.push([...next]);
+    }
+
+    // 3. Whatever is still too long is cut into balanced pieces.
+    for (const group of merged) {
+      const pieces = Math.ceil(charCount(group) / maxChars);
+      if (pieces <= 1) {
+        pages.push(group);
+        continue;
+      }
+      const target = charCount(group) / pieces;
+      let page: Caption[] = [];
+      let made = 0;
+      for (const word of group) {
+        const without = charCount(page);
+        const withWord = charCount([...page, word]);
+        const breakHere =
+          page.length > 0 &&
+          made < pieces - 1 &&
+          Math.abs(withWord - target) > Math.abs(without - target);
+        if (breakHere) {
+          // Do not strand a tiny connecting word at the end of the line.
+          const tail = page[page.length - 1];
+          const carry = page.length > 1 && tail.text.trim().length <= 2 ? [page.pop() as Caption] : [];
+          pages.push(page);
+          made++;
+          page = carry;
+        }
+        page.push(word);
+      }
+      if (page.length > 0) pages.push(page);
+    }
+  }
+  return pages;
 };
 
 export const Captions: React.FC<Props> = ({
@@ -33,15 +110,20 @@ export const Captions: React.FC<Props> = ({
   outline,
   fontSize,
   style,
-  groupWithinMs = 1100,
+  maxChars = 22,
 }) => {
   const pages = useMemo(
     () =>
-      createTikTokStyleCaptions({
-        captions,
-        combineTokensWithinMilliseconds: groupWithinMs,
-      }).pages,
-    [captions, groupWithinMs],
+      // Our own phrasing decides the pages; @remotion/captions turns each one
+      // into timed tokens.
+      paginateCaptions(captions, maxChars).flatMap(
+        (page) =>
+          createTikTokStyleCaptions({
+            captions: page,
+            combineTokensWithinMilliseconds: Number.MAX_SAFE_INTEGER,
+          }).pages,
+      ),
+    [captions, maxChars],
   );
 
   const scope = useGsapTimeline<HTMLDivElement>(

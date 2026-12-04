@@ -188,12 +188,17 @@ if (guion && guion.words.length > 0 && heard.length > 0) {
     start = end;
   }
 
-  // Keep the clock monotonic and without overlaps.
+  // Keep the clock monotonic, without overlaps, and give every word at least
+  // MIN_WORD_MS on screen (Whisper sometimes squeezes short words to nothing).
+  const MIN_WORD_MS = 80;
   for (let k = 0; k < words.length; k++) {
-    const previousEnd = k > 0 ? words[k - 1].endMs : 0;
-    words[k].startMs = Math.max(words[k].startMs, k > 0 ? words[k - 1].startMs : 0);
-    if (k > 0 && previousEnd > words[k].startMs) words[k - 1].endMs = words[k].startMs;
-    words[k].endMs = Math.max(words[k].endMs, words[k].startMs + 60);
+    const word = words[k];
+    const previous = k > 0 ? words[k - 1] : null;
+    if (previous) {
+      word.startMs = Math.max(word.startMs, previous.startMs + MIN_WORD_MS);
+      previous.endMs = Math.min(Math.max(previous.endMs, previous.startMs + MIN_WORD_MS), word.startMs);
+    }
+    word.endMs = Math.max(word.endMs, word.startMs + MIN_WORD_MS);
   }
 
   const matched = match.filter((index) => index >= 0).length;

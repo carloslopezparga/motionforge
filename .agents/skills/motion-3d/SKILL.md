@@ -106,7 +106,9 @@ npm run reel -- <x>            6. out/<x>-<estilo>.mp4
    `npm run stills -- Reel` (por defecto 12 %, 30 %, 55 % y 97 % de la duración).
    Es un envoltorio de `npx remotion still`; a mano sería
    `npx remotion still Reel out/stills/reel.png --frame=90`.
-   Opciones útiles: `--estilo=pulso`, `--guias` (zonas seguras), `--frames=0,45,-1`.
+   Opciones útiles: `--estilo=pulso`, `--guias` (zonas seguras), `--frames=0,45,-1`,
+   `--seg=2.5,5.8,7.9` (segundos: con voz, pide un fotograma justo después de
+   cada `[[marca]]` y otro en mitad de cada frase para leer los subtítulos).
 2. **Abre las imágenes y míralas** (herramienta Read sobre cada PNG). No vale
    suponer que están bien porque el render no dio error.
 3. Compáralas con las de `references/` (si las hay) y con la miniatura del

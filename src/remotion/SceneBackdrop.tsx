@@ -15,6 +15,8 @@ import { FrameTimeline } from "./lib/useFrameTimeline";
 
 export const backdropSchema = z.object({
   estilo: z.enum(STYLE_IDS),
+  /** Film grain. Off for the MP4: noise is what makes a video file heavy. */
+  grano: z.boolean(),
 });
 
 const resolveAsset = (path: string) => staticFile(path);
@@ -24,9 +26,12 @@ const resolveAsset = (path: string) => staticFile(path);
  * Rendered to public/fallback/ as the poster and the MP4 that slow phones get
  * instead of the live canvas (`npm run web:fallback`).
  */
-export const SceneBackdrop: React.FC<z.infer<typeof backdropSchema>> = ({ estilo }) => {
+export const SceneBackdrop: React.FC<z.infer<typeof backdropSchema>> = ({ estilo, grano }) => {
   const { width, height, fps, durationInFrames } = useVideoConfig();
-  const style = useMemo(() => resolveStyle(estilo), [estilo]);
+  const style = useMemo(() => {
+    const base = resolveStyle(estilo);
+    return grano ? base : { ...base, post: { ...base.post, grain: 0 } };
+  }, [estilo, grano]);
   const three = useRef<ObjectRevealThree | null>(null);
   const duration = durationInFrames / fps;
   const framing = pickWebFraming(width, height);

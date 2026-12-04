@@ -8,8 +8,14 @@
  *   npm run reel -- mi-guion
  *   npm run reel -- demo --formato=16:9
  *   npm run reel -- demo --estilo=pulso --guias
+ *   npm run reel -- demo --bitrate=20M     heavier file, finer grain
  *
  * Output: out/<guion>-<estilo>.mp4 (with "-16x9" for the wide version).
+ *
+ * The file is encoded at a fixed 12 Mbit/s (about 1.5 MB per second), plenty
+ * for Instagram, TikTok and YouTube, which re-encode every upload anyway. A
+ * quality-based setting (CRF) would not work here: film grain is noise, and
+ * noise makes those files ten times bigger for no visible gain.
  */
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -40,6 +46,8 @@ mkdirSync(outDir, { recursive: true });
 const file = `${name}-${props.estilo ?? "forja"}${wide ? "-16x9" : ""}.mp4`;
 const output = path.join(outDir, file);
 
+const bitrate = typeof readFlag("bitrate") === "string" ? readFlag("bitrate") : "12M";
+
 run("npx", [
   "remotion",
   "render",
@@ -47,7 +55,9 @@ run("npx", [
   output,
   `--props=${writeProps(`reel-${name}`, props)}`,
   "--codec=h264",
-  "--crf=18",
+  `--video-bitrate=${bitrate}`,
+  // Tags the file as standard HD colour so phones and apps show it as rendered.
+  "--color-space=bt709",
 ]);
 
 console.log(`\nVídeo listo: out/${file}`);

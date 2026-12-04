@@ -23,7 +23,10 @@ mkdirSync(outDir, { recursive: true });
 bundle();
 
 for (const id of ids) {
-  const props = writeProps(`fallback-${id}`, { estilo: id });
+  // Poster with grain, video without: grain cannot be compressed, and this
+  // file is for phones on slow connections (about 1 MB instead of 8).
+  const posterProps = writeProps(`fallback-${id}-poster`, { estilo: id, grano: true });
+  const videoProps = writeProps(`fallback-${id}-video`, { estilo: id, grano: false });
   const formats = [
     { composition: "FondoHorizontal", name: `${id}-wide` },
     { composition: "FondoVertical", name: `${id}-tall` },
@@ -38,7 +41,7 @@ for (const id of ids) {
       "--frame=-1",
       "--image-format=jpeg",
       "--jpeg-quality=80",
-      `--props=${props}`,
+      `--props=${posterProps}`,
       "--log=error",
     ]);
     run("npx", [
@@ -48,9 +51,9 @@ for (const id of ids) {
       composition,
       path.join(outDir, `${name}.mp4`),
       "--codec=h264",
-      "--crf=25",
+      "--crf=27",
       "--muted",
-      `--props=${props}`,
+      `--props=${videoProps}`,
       "--log=error",
     ]);
     console.log(`  public/fallback/${name}.mp4 + .jpg`);

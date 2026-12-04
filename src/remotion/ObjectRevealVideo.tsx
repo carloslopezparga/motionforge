@@ -156,6 +156,7 @@ export const ObjectRevealVideo: React.FC<ReelProps> = ({
             margin: 0,
             marginTop: 28 * k,
             maxWidth: (tall ? 760 : 640) * k,
+            textWrap: "balance",
           }}
         />
       </AbsoluteFill>
@@ -168,6 +169,7 @@ export const ObjectRevealVideo: React.FC<ReelProps> = ({
           color={style.palette.text}
           outline={style.palette.background}
           fontSize={(tall ? 76 : 60) * k}
+          maxChars={tall ? 22 : 34}
           style={
             tall
               ? { left: safe.left, right: safe.right, bottom: safe.bottom + 10 * k, height: 0 }

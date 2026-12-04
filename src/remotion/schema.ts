@@ -35,16 +35,6 @@ export type ReelInput = z.infer<typeof reelSchema>;
 /** `voz` is filled in by calculateMetadata; it is not editable in the Studio. */
 export type ReelProps = ReelInput & { voz?: VoiceTrack | null };
 
-export const reelDefaults: ReelInput = {
-  titulo: "Esto es MotionForge",
-  subtitulo: "Una sola timeline para la web y para el vídeo.",
-  guion: "demo",
-  narrador: "epico",
-  estilo: "forja",
-  colorPrincipal: null,
-  guias: false,
-};
-
 export const FPS = 30;
 /** Length of a reel that has no voice yet, in seconds. */
 export const SILENT_SECONDS = 9;

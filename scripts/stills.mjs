@@ -6,10 +6,12 @@
  *   npm run stills -- Reel
  *   npm run stills -- Showcase --estilo=pulso
  *   npm run stills -- Reel --at=0.1,0.5,0.99 --guias
+ *   npm run stills -- Reel --seg=2.5,5.8,7.9     (seconds: handy to check voice cues)
  *   npm run stills -- Reel --frames=0,45,-1 --scale=0.5
  *
  * Options
  *   --at=a,b,c       moments as a fraction of the duration (default 0.12,0.3,0.55,0.97)
+ *   --seg=a,b,c      moments in seconds instead
  *   --frames=a,b,c   exact frame numbers instead (negative = from the end)
  *   --estilo=<id>    shortcut for the `estilo` prop
  *   --guias          draws the Instagram safe zones on top
@@ -55,17 +57,21 @@ if (typeof explicit === "string") {
   frames = explicit.split(",").map((value) => Number.parseInt(value, 10));
 } else {
   const { selectComposition } = await import("@remotion/renderer");
-  const { durationInFrames } = await selectComposition({
+  const { durationInFrames, fps } = await selectComposition({
     serveUrl: bundleDir,
     id: composition,
     inputProps: props,
     chromiumOptions: { gl: "angle" },
     logLevel: "error",
   });
-  const at = typeof flag("at") === "string" ? flag("at") : "0.12,0.3,0.55,0.97";
-  frames = at
-    .split(",")
-    .map((value) => Math.min(durationInFrames - 1, Math.round(Number(value) * durationInFrames)));
+  const last = durationInFrames - 1;
+  const seconds = flag("seg");
+  if (typeof seconds === "string") {
+    frames = seconds.split(",").map((value) => Math.min(last, Math.round(Number(value) * fps)));
+  } else {
+    const at = typeof flag("at") === "string" ? flag("at") : "0.12,0.3,0.55,0.97";
+    frames = at.split(",").map((value) => Math.min(last, Math.round(Number(value) * durationInFrames)));
+  }
 }
 
 // 4. One `remotion still` per frame

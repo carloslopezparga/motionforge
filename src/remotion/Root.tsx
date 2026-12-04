@@ -7,7 +7,6 @@ import {
   FPS,
   SILENT_SECONDS,
   VOICE_TAIL_SECONDS,
-  reelDefaults,
   reelSchema,
   type ReelProps,
 } from "./schema";
@@ -32,6 +31,10 @@ const calculateMetadata: CalculateMetadataFunction<ReelProps> = async ({
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      {/*
+        defaultProps are written inline (not imported) on purpose: that is what
+        lets Remotion Studio save the values you edit in its sidebar.
+      */}
       <Folder name="Plantillas">
         {/* Instagram / TikTok / Shorts */}
         <Composition
@@ -42,7 +45,15 @@ export const RemotionRoot: React.FC = () => {
           fps={FPS}
           durationInFrames={SILENT_SECONDS * FPS}
           schema={reelSchema}
-          defaultProps={reelDefaults}
+          defaultProps={{
+            titulo: "Esto es MotionForge",
+            subtitulo: "Una sola timeline para la web y para el vídeo.",
+            guion: "demo",
+            narrador: "epico" as const,
+            estilo: "forja" as const,
+            colorPrincipal: null,
+            guias: false,
+          }}
           calculateMetadata={calculateMetadata}
         />
         {/* Same scene, same timeline, 16:9 */}
@@ -54,7 +65,15 @@ export const RemotionRoot: React.FC = () => {
           fps={FPS}
           durationInFrames={SILENT_SECONDS * FPS}
           schema={reelSchema}
-          defaultProps={reelDefaults}
+          defaultProps={{
+            titulo: "Esto es MotionForge",
+            subtitulo: "Una sola timeline para la web y para el vídeo.",
+            guion: "demo",
+            narrador: "epico" as const,
+            estilo: "forja" as const,
+            colorPrincipal: null,
+            guias: false,
+          }}
           calculateMetadata={calculateMetadata}
         />
       </Folder>
@@ -68,7 +87,7 @@ export const RemotionRoot: React.FC = () => {
           fps={FPS}
           durationInFrames={WEB_SECONDS * FPS}
           schema={backdropSchema}
-          defaultProps={{ estilo: "forja" as const }}
+          defaultProps={{ estilo: "forja" as const, grano: true }}
         />
         <Composition
           id="FondoVertical"
@@ -78,7 +97,7 @@ export const RemotionRoot: React.FC = () => {
           fps={FPS}
           durationInFrames={WEB_SECONDS * FPS}
           schema={backdropSchema}
-          defaultProps={{ estilo: "forja" as const }}
+          defaultProps={{ estilo: "forja" as const, grano: true }}
         />
       </Folder>
     </>
