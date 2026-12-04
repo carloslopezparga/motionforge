@@ -1,0 +1,7 @@
+{
+  "nombre": "cercano",
+  "descripcion": "Cercano: voz femenina cálida y natural, de tú a tú.",
+  "instrucciones": "A young adult female voice, warm, soft and natural, speaking European Spanish from Spain with a clear Castilian accent. Friendly and conversational, like explaining something to a friend, with a smile in the voice and a relaxed, medium pace.",
+  "modelo_diseno": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "modelo_clonacion": "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+}

@@ -1,0 +1,7 @@
+{
+  "nombre": "epico",
+  "descripcion": "Épico y grave: voz masculina profunda, de tráiler de cine.",
+  "instrucciones": "A mature male voice with a deep, low, resonant timbre, speaking European Spanish from Spain with a clear Castilian accent. Epic, solemn movie-trailer narration: slow, deliberate pacing, weight on every phrase and short dramatic pauses.",
+  "modelo_diseno": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "modelo_clonacion": "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+}

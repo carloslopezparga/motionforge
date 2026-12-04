@@ -120,13 +120,13 @@ on the words marked in the script.
 ## Voice
 
 Voice generation runs [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) on a
-Modal GPU. Modal's Starter plan includes monthly free credits; a full reel
-costs a few cents of them. Modal may ask for a payment method before it lets
-an account use GPUs.
+Modal GPU. A new Modal account (Starter plan) starts with $1 of free credit;
+adding a payment method unlocks the plan's $30 of free compute per month. A
+full reel costs a few cents.
 
 ```bash
 npm run voz:setup     # installs the Modal client into .venv (once)
-npm run voz:login     # opens the browser to connect your Modal account (once)
+npm run voz:login     # opens modal.com: sign in, then press "Authorize" on "Create token" (once)
 npm run voz:voces     # VoiceDesign → voz/voces/<narrator>/referencia.wav + .txt (once)
 npm run voz -- demo   # clones the narrator's voice over guiones/demo.md
 ```
@@ -139,8 +139,17 @@ npm run voz -- demo   # clones the narrator's voice over guiones/demo.md
    is spoken. The captions use the words *you wrote*, on Whisper's clock, and
    each `[[cue]]` in the script becomes a timeline label.
 
-Set `MF_VOZ_GPU=T4` for a cheaper GPU or `MF_VOZ_GPU=cpu` to avoid GPUs
-altogether (much slower).
+Modal only rents GPUs to accounts with a payment method. Without one, add
+`--cpu` to any voice command (`npm run voz -- demo --cpu`,
+`npm run voz:voces -- --cpu`): slower, but it runs on the free credit. A
+narrator's reference clip takes about two minutes and a 15-second script about
+three, a couple of cents each. `MF_VOZ_GPU=T4` picks a cheaper GPU.
+
+The reference clips of the three narrators are committed in `voz/voces/`, so
+they sound the same on every machine. VoiceDesign does not always obey the
+description: `energico` comes out high-pitched even when asked for a low male
+voice. Listen to a clip before building on it, and re-create one with
+`npm run voz:voces -- <name> --forzar` after editing `voz/narradores.json`.
 
 ## Styles
 

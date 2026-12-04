@@ -1,0 +1,7 @@
+{
+  "nombre": "energico",
+  "descripcion": "Enérgico: voz joven, brillante y rápida, de locutor de radio musical. (Qwen la genera en un registro agudo aunque se le pida grave.)",
+  "instrucciones": "Male, 30 years old, baritone range, low-pitched chest voice. Energetic, upbeat radio presenter speaking Castilian Spanish from Spain: fast pace, crisp articulation, punchy emphasis, confident and smiling.",
+  "modelo_diseno": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "modelo_clonacion": "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+}

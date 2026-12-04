@@ -19,8 +19,10 @@ Direct use, if you prefer:
   modal run voz/modal_app.py::crear_voces
   modal run voz/modal_app.py::narrar --texto guion.txt --narrador epico --salida out.wav
 
-GPU: an L4 by default. Set MF_VOZ_GPU=T4 (cheaper) or MF_VOZ_GPU=cpu (no GPU
-at all: several times slower than real time, but it needs no GPU access).
+GPU: an L4 by default. Modal only rents GPUs to accounts with a payment method
+on file; without one, set MF_VOZ_GPU=cpu (npm run voz -- demo --cpu): no GPU at
+all, several times slower than real time, but it runs on the free credit.
+MF_VOZ_GPU=T4 picks a cheaper GPU.
 """
 
 from __future__ import annotations
@@ -38,6 +40,7 @@ MODEL_CLONE = "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
 
 GPU = os.environ.get("MF_VOZ_GPU", "L4")
 USE_GPU = GPU.lower() not in ("", "cpu", "none")
+CPUS = 8  # cores used when running without a GPU
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -61,12 +64,15 @@ _cls_options: dict = {
     # The container stops 90 s after the last call, so you only pay while it works.
     "scaledown_window": 90,
     "timeout": 30 * 60,
+    # A single machine: narrators are generated one after another in the same
+    # warm container instead of loading the model several times in parallel.
+    "max_containers": 1,
 }
 if USE_GPU:
     _cls_options["gpu"] = GPU
 else:
-    _cls_options["cpu"] = 8
-    _cls_options["memory"] = 24 * 1024
+    _cls_options["cpu"] = CPUS
+    _cls_options["memory"] = 16 * 1024
 
 
 def _wav_bytes(audio, sample_rate: int) -> bytes:
@@ -91,6 +97,9 @@ class Voz:
 
         self.torch = torch
         self.gpu = torch.cuda.is_available()
+        if not self.gpu:
+            # The container sees every core of its host; use only the ones we rent.
+            torch.set_num_threads(CPUS)
         self.modelos = {}
 
     def _modelo(self, nombre: str):
@@ -185,13 +194,10 @@ def crear_voces(solo: str = "", forzar: bool = False):
         return
 
     voz = Voz()
-    nombres = list(pendientes)
-    # All narrators are generated in the same warm container.
-    resultados = voz.disenar.starmap(
-        [(pendientes[n]["texto_referencia"], pendientes[n]["instrucciones"]) for n in nombres]
-    )
-    for nombre, wav in zip(nombres, resultados):
-        datos = pendientes[nombre]
+    # One after another, in the same warm container; each voice is saved as
+    # soon as it arrives, so an interruption never loses the finished ones.
+    for nombre, datos in pendientes.items():
+        wav = voz.disenar.remote(datos["texto_referencia"], datos["instrucciones"])
         carpeta = VOCES / nombre
         carpeta.mkdir(parents=True, exist_ok=True)
         (carpeta / "referencia.wav").write_bytes(wav)

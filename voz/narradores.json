@@ -10,8 +10,8 @@
     "texto_referencia": "Mira, te lo cuento rápido, porque es más fácil de lo que parece. Lo abres, eliges lo que te gusta, y en un momento lo tienes listo."
   },
   "energico": {
-    "descripcion": "Enérgico: voz masculina joven, brillante y rápida, de locutor de radio musical.",
-    "instrucciones": "A young male voice, bright, punchy and full of energy, speaking European Spanish from Spain with a clear Castilian accent. Enthusiastic music-radio host delivery: fast pace, crisp articulation and rising excitement.",
+    "descripcion": "Enérgico: voz joven, brillante y rápida, de locutor de radio musical. (Qwen la genera en un registro agudo aunque se le pida grave.)",
+    "instrucciones": "Male, 30 years old, baritone range, low-pitched chest voice. Energetic, upbeat radio presenter speaking Castilian Spanish from Spain: fast pace, crisp articulation, punchy emphasis, confident and smiling.",
     "texto_referencia": "¡Vamos allá! Tres, dos, uno, y esto ya está en marcha. Sube el volumen, porque lo que viene ahora no te lo quieres perder."
   }
 }

@@ -12,6 +12,9 @@
  *   npm run voz -- demo --narrador=cercano
  *   npm run voz -- demo --prueba   Windows' built-in voice: test without Modal
  *   npm run voz -- demo --sin-subtitulos
+ *
+ * Add --cpu to any of them to run without a GPU (slower, but Modal only rents
+ * GPUs to accounts with a payment method):  npm run voz:voces -- --cpu
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -23,6 +26,7 @@ const windows = process.platform === "win32";
 const venv = path.join(root, ".venv");
 const python = path.join(venv, windows ? "Scripts" : "bin", windows ? "python.exe" : "python");
 const pythonEnv = { ...process.env, PYTHONUTF8: "1", PYTHONIOENCODING: "utf-8" };
+if (readFlag("cpu")) pythonEnv.MF_VOZ_GPU = "cpu";
 
 const [command, ...rest] = positional();
 
@@ -51,7 +55,8 @@ const requireLogin = () => {
       [
         "Modal no está conectado todavía.",
         "  1. Ejecuta:  npm run voz:login",
-        "  2. Se abre el navegador: inicia sesión en modal.com y pulsa «Create token».",
+        "  2. Se abre el navegador: inicia sesión en modal.com y, en la pantalla",
+        "     «Create token», pulsa «Authorize» (caduca a los 20 minutos).",
         "  3. Vuelve a lanzar este comando.",
         "Para probar sin Modal:  npm run voz -- <guion> --prueba",
       ].join("\n"),

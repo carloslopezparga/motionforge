@@ -20,7 +20,7 @@ de arquitectura son inviolables; las tres que más se rompen sin querer:
 | `npm run studio`                 | Remotion Studio                                       |
 | `npm run stills -- Reel`         | Fotogramas clave en `out/stills/`                     |
 | `npm run reel -- demo`           | `out/demo-forja.mp4` (`--formato=16:9` para horizontal) |
-| `npm run voz -- demo`            | Voz (Modal) + subtítulos (Whisper). `--prueba` sin Modal |
+| `npm run voz -- demo --cpu`      | Voz (Modal) + subtítulos (Whisper). `--cpu`: sin GPU (cuenta sin tarjeta). `--prueba`: sin Modal |
 | `npm run voz:voces`              | Crea los 3 narradores en `voz/voces/`                 |
 | `npm run styles:thumbs`          | Miniaturas de estilos + sincroniza la skill           |
 | `npm run web:fallback`           | MP4 y póster de reserva para móviles lentos           |

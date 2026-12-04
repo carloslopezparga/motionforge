@@ -1,0 +1,188 @@
+{
+  "guion": "demo",
+  "narrador": "epico",
+  "audio": "audio/demo.wav",
+  "duracionMs": 14280,
+  "cues": {
+    "forma": 3640,
+    "titulo": 8000,
+    "cierre": 10140
+  },
+  "captions": [
+    {
+      "text": "Todo",
+      "startMs": 80,
+      "endMs": 600,
+      "timestampMs": 340,
+      "confidence": null
+    },
+    {
+      "text": " empieza",
+      "startMs": 600,
+      "endMs": 940,
+      "timestampMs": 770,
+      "confidence": null
+    },
+    {
+      "text": " con",
+      "startMs": 940,
+      "endMs": 1200,
+      "timestampMs": 1070,
+      "confidence": null
+    },
+    {
+      "text": " una",
+      "startMs": 1200,
+      "endMs": 1470,
+      "timestampMs": 1335,
+      "confidence": null
+    },
+    {
+      "text": " chispa.",
+      "startMs": 1470,
+      "endMs": 3640,
+      "timestampMs": 2555,
+      "confidence": null
+    },
+    {
+      "text": " El",
+      "startMs": 3640,
+      "endMs": 3770,
+      "timestampMs": 3705,
+      "confidence": null
+    },
+    {
+      "text": " metal",
+      "startMs": 3770,
+      "endMs": 4300,
+      "timestampMs": 4035,
+      "confidence": null
+    },
+    {
+      "text": " toma",
+      "startMs": 4300,
+      "endMs": 4550,
+      "timestampMs": 4425,
+      "confidence": null
+    },
+    {
+      "text": " forma,",
+      "startMs": 4550,
+      "endMs": 5740,
+      "timestampMs": 5145,
+      "confidence": null
+    },
+    {
+      "text": " pieza",
+      "startMs": 5740,
+      "endMs": 6420,
+      "timestampMs": 6080,
+      "confidence": null
+    },
+    {
+      "text": " a",
+      "startMs": 6420,
+      "endMs": 6650,
+      "timestampMs": 6535,
+      "confidence": null
+    },
+    {
+      "text": " pieza.",
+      "startMs": 6650,
+      "endMs": 8000,
+      "timestampMs": 7325,
+      "confidence": null
+    },
+    {
+      "text": " Esto",
+      "startMs": 8000,
+      "endMs": 8150,
+      "timestampMs": 8075,
+      "confidence": null
+    },
+    {
+      "text": " es",
+      "startMs": 8150,
+      "endMs": 8240,
+      "timestampMs": 8195,
+      "confidence": null
+    },
+    {
+      "text": " MotionForge.",
+      "startMs": 8240,
+      "endMs": 8720,
+      "timestampMs": 8480,
+      "confidence": null
+    },
+    {
+      "text": " Una",
+      "startMs": 10140,
+      "endMs": 10420,
+      "timestampMs": 10280,
+      "confidence": null
+    },
+    {
+      "text": " sola",
+      "startMs": 10420,
+      "endMs": 10750,
+      "timestampMs": 10585,
+      "confidence": null
+    },
+    {
+      "text": " animación,",
+      "startMs": 10750,
+      "endMs": 11940,
+      "timestampMs": 11345,
+      "confidence": null
+    },
+    {
+      "text": " para",
+      "startMs": 11940,
+      "endMs": 12320,
+      "timestampMs": 12130,
+      "confidence": null
+    },
+    {
+      "text": " la",
+      "startMs": 12320,
+      "endMs": 12500,
+      "timestampMs": 12410,
+      "confidence": null
+    },
+    {
+      "text": " web",
+      "startMs": 12500,
+      "endMs": 12790,
+      "timestampMs": 12645,
+      "confidence": null
+    },
+    {
+      "text": " y",
+      "startMs": 12790,
+      "endMs": 13140,
+      "timestampMs": 12965,
+      "confidence": null
+    },
+    {
+      "text": " para",
+      "startMs": 13140,
+      "endMs": 13270,
+      "timestampMs": 13205,
+      "confidence": null
+    },
+    {
+      "text": " tus",
+      "startMs": 13270,
+      "endMs": 13540,
+      "timestampMs": 13405,
+      "confidence": null
+    },
+    {
+      "text": " vídeos.",
+      "startMs": 13540,
+      "endMs": 14240,
+      "timestampMs": 13890,
+      "confidence": null
+    }
+  ]
+}

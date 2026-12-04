@@ -78,6 +78,12 @@ npm run reel -- <x>            6. out/<x>-<estilo>.mp4
 
 - `npm run voz -- <x> --prueba` usa la voz de Windows: sirve para probar todo
   sin Modal. `npm run subtitulos -- <x>` repite solo la medición.
+- Modal solo alquila GPU a cuentas con método de pago. Sin él, añade `--cpu`
+  (`npm run voz -- <x> --cpu`): unos 3 minutos por guion de 15 s, céntimos del
+  crédito gratis. Si Modal responde «Please add a payment method», es esto.
+- No puedes oír el audio: comprueba cada voz nueva transcribiéndola con
+  Whisper (que diga el guion entero) y dile al usuario que la escuche. La voz
+  `energico` sale aguda aunque se pida grave; avísalo antes de usarla.
 - Los cues (`[[forma]]`, `[[titulo]]`, `[[cierre]]`) llegan al builder como
   `options.cues` en segundos. Una marca = inicio de la palabra siguiente.
 - Narradores: `epico`, `cercano`, `energico` (`voz/narradores.json`). Su clip
