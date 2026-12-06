@@ -71,6 +71,7 @@
     "reel": "node scripts/reel.mjs",
     "nitidez": "node scripts/nitidez.mjs",
     "colores": "node scripts/colores.mjs",
+    "medir": "node scripts/medir.mjs",
     "formatos:thumbs": "node scripts/format-thumbs.mjs",
     "web:fallback": "node scripts/web-fallback.mjs",
     "voz": "node scripts/voz.mjs",

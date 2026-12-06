@@ -8,6 +8,10 @@ visual: un encuadre que te gusta, una paleta, un tipo de luz, una tipografía.
   guion: `lanzamiento-paleta.jpg`.
 - `npm run colores -- references/<imagen>` propone los tres colores del vídeo
   (principal, secundario y fondo) a partir de una de ellas.
+- Si la referencia es un vídeo, `npm run medir -- references/<video>.mp4` saca
+  su hoja de contacto y sus medidas (ritmo, luz, paleta) en `out/medir/`, y
+  `npm run medir -- out/<guion>-borrador.mp4 --comparar=references/<video>.mp4`
+  compara con él el vídeo hecho.
 - Antes de dar un vídeo por terminado, los fotogramas de `out/stills/` se
   comparan con lo que haya aquí (`npm run stills -- --guion=<guion>`).
 

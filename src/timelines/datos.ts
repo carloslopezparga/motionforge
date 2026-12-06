@@ -108,7 +108,7 @@ export type DatosTimelineParams = {
 export type DatosOptions = BuildOptions<DatosCues, DatosTimelineParams>;
 
 export const DATOS_CUES: DatosCues = {
-  datos: 0.5,
+  datos: 0.3,
   destaca: 4.4,
   titulo: 6.3,
   cierre: 8.3,
@@ -190,7 +190,8 @@ export const buildDatos = (
     three.lamps.forEach((lamp, index) => {
       tl.fromTo(
         lamp,
-        { level: 0.04 },
+        // Already glowing on the first frame: a reel is judged by it.
+        { level: 0.35 },
         { level: 1, duration: 0.22, ease: "rough({ strength: 2, points: 6, randomize: false })" },
         0.08 + index * 0.11,
       );
@@ -201,7 +202,14 @@ export const buildDatos = (
     // back part of their light for later.
     three.towers.forEach((tower, index) => {
       const at = startOf(index);
-      tl.fromTo(tower.site, { level: 0 }, { level: 1, duration: 0.18, ease: "power2.out" }, Math.max(0, at - 0.18));
+      // The first building site is marked from the first frame: it is what
+      // the opening shot looks at.
+      tl.fromTo(
+        tower.site,
+        { level: index === 0 ? 0.7 : 0 },
+        { level: 1, duration: 0.18, ease: "power2.out" },
+        index === 0 ? 0 : Math.max(0, at - 0.18),
+      );
       tl.to(tower.site, { level: 0, duration: 0.5, ease: "power2.in" }, at + rise * 0.75);
       tl.fromTo(
         tower.burst,

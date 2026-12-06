@@ -52,6 +52,16 @@ The rules that keep both outputs identical:
    at time *T* depends on *T* alone, so Remotion can render frames in any order.
 5. **Beats are labels** (`forma`, `titulo`, `cierre`), so a voice-over can move them.
 
+Scenes come in two kinds. A **studio** scene is one object on a backdrop,
+lit by a procedural environment and filmed by an orbiting camera
+(`<CameraRig>`). A **location** scene is a place the camera travels through
+shot by shot (`<ShotCamera>` + `cameraMove`, with focus pulls), lit by real
+lights (`<SunLight>`, `<Practical>`, `<AreaLight>`), standing on a mirror
+floor with puddles (`<MirrorFloor>`) under a gradient sky, with ambient
+occlusion, a colour grade and instanced traffic and dust driven by a
+timeline-owned clock. All of it lives in `src/scenes/parts/` and none of it
+moves by itself: the timeline does.
+
 Two details worth knowing if you build your own scenes:
 
 - `@remotion/gsap`'s `useGsapTimeline` only accepts DOM/SVG targets. Scenes
@@ -93,6 +103,7 @@ scripts/          the commands below
 | `npm run reel -- demo --horizontal`  | Same scene in 16:9 (3840×2160 master + 1920×1080)                   |
 | `npm run nitidez -- a.png b.png`     | Sharpness check: two frames side by side at 100%                    |
 | `npm run colores -- references/x.jpg`| Proposes a video's three colours from a reference picture           |
+| `npm run medir -- video.mp4`         | Contact sheet + measurements of a video (cuts, movement, pauses, light, palette) in `out/medir/`; `--comparar=ref.mp4` compares two videos |
 | `npm run voz -- demo`                | Script → voice (Modal) → word timings (Whisper)                     |
 | `npm run voz -- demo --prueba`       | Same with Windows' built-in voice, to test without Modal            |
 | `npm run voz -- demo --audio=x.mp3`  | Uses a narration made elsewhere (another TTS, a recording)          |
@@ -233,6 +244,8 @@ Final quality is the default; there is nothing to switch on.
 - Triangular dithering right before the 8-bit conversion removes banding in
   vignettes and bloom halos; the grain is subtle and sized to survive the
   reduction.
+- Final renders get real **motion blur** (every frame is the average of
+  several moments of the timeline), on formats whose look asks for it.
 - `--borrador` (on `stills` and `reel`) renders at 1080 px for quick checks.
 
 The before/after sharpness check and how to repeat it are documented in
@@ -254,7 +267,9 @@ The before/after sharpness check and how to repeat it are documented in
 script → voice → captions → scene → review → MP4 workflow, a quality checklist
 (lighting, HDRI, post-processing, easings, timing, 9:16 framing, typography,
 performance), the output-quality rules and the list of formats with their
-thumbnails and when to use each. Its one hard rule:
+thumbnails and when to use each. It also sets the art-direction bar: six
+areas (light, optics, materials, colour, type, choreography) scored 0–2,
+with at least 10 out of 12 before anything is shown. Its one hard rule:
 render 3–4 key frames with `npx remotion still` (`npm run stills`), look at
 them and fix what is off before calling anything done.
 

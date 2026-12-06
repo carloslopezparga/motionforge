@@ -52,6 +52,62 @@ export const probe = (source) => {
   return { width: Number(size[1]), height: Number(size[2]) };
 };
 
+/** Size, length (seconds) and frame rate of a video. */
+export const probeVideo = (source) => {
+  const { file } = parseSource(source);
+  const text = call(["-i", file]).stderr.toString();
+  const size = text.match(/Stream #.*Video:.*?[ ,](\d{2,5})x(\d{2,5})/);
+  const length = text.match(/Duration:\s*(\d+):(\d+):([\d.]+)/);
+  const rate = text.match(/([\d.]+)\s*fps/);
+  if (!size || !length) throw new Error(`No se pudo leer el vídeo ${source}`);
+  return {
+    width: Number(size[1]),
+    height: Number(size[2]),
+    duration: Number(length[1]) * 3600 + Number(length[2]) * 60 + Number(length[3]),
+    fps: rate ? Number(rate[1]) : 0,
+  };
+};
+
+/**
+ * A whole video as RGB frames: `fps` pictures per second, each resized to
+ * `width` × `height` by averaging (what a measurement wants).
+ * @returns {{ count: number, width: number, height: number, frame: (index: number) => { width: number, height: number, channels: number, data: Buffer } }}
+ */
+export const readFrames = (source, { fps, width, height }) => {
+  const { file } = parseSource(source);
+  const result = call([
+    "-loglevel",
+    "error",
+    "-i",
+    file,
+    "-an",
+    "-vf",
+    `fps=${fps},scale=${width}:${height}:flags=area`,
+    "-f",
+    "rawvideo",
+    "-pix_fmt",
+    "rgb24",
+    "-",
+  ]);
+  const size = width * height * 3;
+  const count = Math.floor(result.stdout.length / size);
+  if (result.status !== 0 || count === 0) {
+    throw new Error(`ffmpeg no pudo leer ${source}: ${result.stderr.toString().trim()}`);
+  }
+  return {
+    count,
+    width,
+    height,
+    data: result.stdout,
+    frame: (index) => ({
+      width,
+      height,
+      channels: 3,
+      data: result.stdout.subarray(index * size, (index + 1) * size),
+    }),
+  };
+};
+
 /**
  * Pixels of a source as RGB (or grey), optionally resized first.
  * @returns {{ width: number, height: number, channels: number, data: Buffer }}

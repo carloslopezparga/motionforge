@@ -1,6 +1,21 @@
 # Checklist de calidad (detalle)
 
-Pásala mirando los fotogramas de `out/stills/`, no de memoria.
+Pásala mirando los fotogramas de `out/stills/`, no de memoria. Va **después**
+de la nota de dirección de arte (sección 7 de la skill): la nota dice si la
+imagen es buena; esta lista, si está bien hecha.
+
+## Nota de dirección de arte
+
+- [ ] Los seis apartados puntuados de 0 a 2 con fotogramas de calidad final,
+      en 9:16 y en 16:9: luz, óptica, materiales y detalle, color, tipografía,
+      coreografía.
+- [ ] Suma ≥ 10 y ningún 0. Si no, se arregla antes de seguir con esta lista.
+- [ ] Ningún «fallo que vale un 0» en ningún fotograma: luces quemadas,
+      cristal o agua en negro, reflejos rectangulares, objetos que flotan,
+      rótulos sobre el protagonista o cortados, cámara dentro de algo, todo
+      nítido, escena vacía o parada.
+- [ ] La coreografía se ha mirado en movimiento: vídeo borrador +
+      `npm run medir` (pausas, primer movimiento, hoja de contacto).
 
 ## Iluminación
 
@@ -10,9 +25,20 @@ Pásala mirando los fotogramas de `out/stills/`, no de memoria.
       sin entorno sale negro.
 - [ ] Ninguna zona importante quemada en blanco ni hundida en negro puro.
 - [ ] La luz propia del objeto (emisivo + `innerLight`) tiñe lo que tiene cerca.
+- [ ] En una localización: hay lámparas en el plano (`<Practical>`) y se ve
+      qué alumbra cada una; una luz cálida contra un ambiente frío (o al
+      revés); el primer fotograma ya tiene algo encendido.
+- [ ] Lo que se apoya en el suelo tiene sombra u oclusión debajo. Compruébalo
+      con un A/B: el mismo fotograma con `ajustes.post.ao: null`.
+- [ ] El suelo espejo refleja luces y fachadas, no un panel de luz entero. Si
+      el suelo entero es un espejo, falta asfalto encima: charcos, no pista
+      de hielo.
 
-Valores de partida: `environmentIntensity` 0,9-1,2 · 3-4 `Lightformer`
-(principal 4-6, contraluz 3, relleno 1-2, tira fina 8-10).
+Valores de partida (estudio): `environmentIntensity` 0,9-1,2 · 3-4
+`Lightformer` (principal 4-6, contraluz 3, relleno 1-2, tira fina 8-10).
+Localización nocturna: `environmentIntensity` 0,4-0,6 · `Practical` 3-6 de
+intensidad con alcance 5-8 · contraluz (`SunLight` sin sombras) 0,6-1 ·
+oclusión 2-2,5 con radio de 3-4 plantas.
 
 ## HDRI / entorno
 
@@ -29,7 +55,16 @@ Valores de partida: `environmentIntensity` 0,9-1,2 · 3-4 `Lightformer`
       Si es una mancha plana, baja `emissiveRest` antes que el bloom.
       Partida: intensidad 0,25 (claro) – 1,5 (oscuro), umbral ≈ 1.
 - [ ] **Profundidad de campo:** el objeto principal está nítido en el plano
-      final; el desenfoque fuerte solo al principio. `bokehScale` 2-4.
+      final; el desenfoque fuerte solo al principio. `bokehScale` 2-4. Con
+      `<ShotCamera>`, cada plano enfoca lo que cuenta en ese momento, y nada
+      pequeño y brillante pasa pegado a la cámara (desenfocado llena el
+      cuadro como una luna).
+- [ ] **Desenfoque de movimiento** (calidad final): se nota en lo que se
+      mueve deprisa y el texto DOM sigue nítido. A/B con
+      `ajustes.post.motionBlur: null`.
+- [ ] **Gradación:** se nota al quitarla, no al mirarla (`grade.mix` ≤ 0,15).
+      La piel de los colores del vídeo sigue siendo la suya.
+- [ ] **Franjas de color:** solo en las esquinas y solo ampliando.
 - [ ] **Grano:** 0,035-0,05. A tamaño real se intuye; no vuelve gris el negro.
       Míralo en la entrega de 1080 px, no en el máster ampliado.
 - [ ] **Bandas:** los degradados suaves (viñeta, halo del bloom, fondos de
@@ -54,7 +89,11 @@ Valores de partida: `environmentIntensity` 0,9-1,2 · 3-4 `Lightformer`
 
 ## Timing
 
-- [ ] Pasa algo en el primer segundo (los reels se deciden ahí).
+- [ ] Pasa algo en el primer segundo (los reels se deciden ahí), y el
+      fotograma 0 ya es una imagen: es la portada que elige Instagram.
+- [ ] La cámara no está clavada más de un segundo ni se mueve tanto que
+      maree: compárala con una referencia (`npm run medir --comparar`), en
+      «cámara en movimiento» e «intensidad del movimiento».
 - [ ] Cada golpe visual coincide con su palabra (`[[marca]]` bien puesta).
 - [ ] El título completo permanece quieto ≥ 1,5 s.
 - [ ] No hay tramos de más de 2 s sin ningún cambio (el empuje final de

@@ -292,14 +292,17 @@ export const Datos = memo(function Datos({
     return {
       sky: light
         ? [mix(background, secondary, 0.3), background, mix(background, "#ffffff", 0.45), mix(background, primary, 0.3)]
-        : [
-            mix(background, "#000000", 0.6),
+        : // Blue hour: night overhead, a band of clear blue lower down and
+          // only a thin warm line where the sun went.
+          [
+            mix(background, "#000000", 0.55),
             background,
-            mix(background, primary, 0.16),
-            mix(background, primary, 0.42),
+            mix(background, secondary, 0.14),
+            mix(background, secondary, 0.3),
+            mix(mix(background, secondary, 0.3), primary, 0.5),
           ],
       ground: mix(background, "#000000", light ? 0.25 : 0.62),
-      fog: mix(background, primary, light ? 0.06 : 0.1),
+      fog: light ? mix(background, primary, 0.06) : mix(background, secondary, 0.12),
       hemisphere: [mix(background, "#8fa2ff", 0.55), mix(background, "#000000", 0.7)],
       moon: light ? "#fff3e0" : "#93a8ff",
       rim: mix(primary, "#ffd9b0", 0.6),
@@ -507,11 +510,11 @@ export const Datos = memo(function Datos({
     // ground level, looking down the row of lamps and trees.
     const open: Shot = frameShot({
       subject: [towers[0].x, PLAZA_TOP + 0.5, 0],
-      at: tall ? [-0.12, -0.16] : [-0.26, -0.12],
-      azimuth: -1.12,
+      at: tall ? [0.04, -0.02] : [-0.06, -0.2],
+      azimuth: tall ? -0.8 : -0.95,
       height: 0.3,
-      distance: tall ? 4.4 : 3.8,
-      fov: tall ? 46 : 38,
+      distance: tall ? 3.3 : 3.4,
+      fov: tall ? 40 : 38,
       aspect,
       focus: [towers[0].x, PLAZA_TOP + 0.3, row.width / 2],
       aperture: 1.3,
@@ -557,11 +560,11 @@ export const Datos = memo(function Datos({
     const wide = tall
       ? frameShot({
           subject: [0, PLAZA_TOP + tallest, 0],
-          at: [0, 0.14],
+          at: [0, 0.05],
           // From the highlighted tower's side: it stands nearest and tallest.
           azimuth: 0.3 * off,
           height: 2.6,
-          distance: distanceForWidth(rowWidth, 0.84, wideFov, aspect),
+          distance: distanceForWidth(rowWidth, 0.8, wideFov, aspect),
           fov: wideFov,
           aspect,
           focus: front(hero, 0.7),
@@ -569,12 +572,14 @@ export const Datos = memo(function Datos({
         })
       : frameShot({
           subject: [0, PLAZA_TOP + tallest * 0.5, 0],
-          at: [0.3, -0.06],
-          azimuth: -0.26,
-          height: 2.5,
+          at: [0.2, -0.16],
+          // From the highlighted tower's side and from the street: it stands
+          // nearest and tallest, and the row runs away under the title.
+          azimuth: 0.16 * off,
+          height: 1.5,
           distance: Math.max(
-            distanceForHeight(tallest, 0.56, wideFov),
-            distanceForWidth(rowWidth, 0.5, wideFov, aspect),
+            distanceForHeight(tallest, 0.5, wideFov),
+            distanceForWidth(rowWidth, 0.52, wideFov, aspect),
           ),
           fov: wideFov,
           aspect,
@@ -640,13 +645,16 @@ export const Datos = memo(function Datos({
     const random = createRandom(91);
     return Array.from({ length: MOTES }, () => ({
       x: (random() - 0.5) * (2 * row.half + 16),
-      y: 0.5 + random() * 6.5,
-      // Around and behind the row, clear of the camera's path.
-      z: -5 + random() * 8.5,
-      size: 0.008 + random() * random() * 0.024,
+      // Low, among the lamps and the trees: dust and insects in their light,
+      // not lanterns in the sky.
+      y: 0.2 + random() * random() * 2.6,
+      // Behind the fronts of the towers: never between them and the camera,
+      // where one out-of-focus mote fills the sky like a moon.
+      z: -5 + random() * 5.2,
+      size: 0.005 + random() * random() * 0.011,
       phase: random() * Math.PI * 2,
       tint: Math.floor(random() * 3),
-      glow: 2 + random() * 3,
+      glow: 1.4 + random() * 1.8,
     }));
   }, [row]);
   const moteColors = useMemo(

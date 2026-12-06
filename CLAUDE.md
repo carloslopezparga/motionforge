@@ -11,6 +11,8 @@ de arquitectura son inviolables; las tres que más se rompen sin querer:
 - Postprocesado con `<PostFX>` / `<SyncComposer>`, nunca `<EffectComposer>`.
 - Ningún cambio visual se da por terminado sin renderizar y **mirar**
   fotogramas: `npm run stills -- <Formato>`.
+- Nada se enseña sin su nota de dirección de arte: seis apartados de 0 a 2,
+  mínimo 10 de 12 y ningún 0 (sección 7 de la skill).
 
 No hay estilos que elegir: cada **formato** (`src/formats/`, `/galeria`) es una
 escena con su luz y su postprocesado, y cada vídeo lleva sus tres colores
@@ -27,6 +29,7 @@ sale por defecto; `--borrador` solo para pruebas intermedias.
 | `npm run reel -- demo`           | Calidad final: `out/demo-master.mp4` (2160×3840) y `out/demo-instagram.mp4` (1080×1920). `--horizontal`, `--borrador` |
 | `npm run nitidez -- a.png b.png` | Compara dos fotogramas a 100 % en `out/nitidez/`      |
 | `npm run colores -- references/x.jpg` | Propone los tres colores de un vídeo a partir de una referencia |
+| `npm run medir -- video.mp4`     | Hoja de contacto y medidas (cortes, movimiento, pausas, brillo, paleta) en `out/medir/`. `--comparar=referencia.mp4` enfrenta los dos vídeos |
 | `npm run voz -- demo --cpu`      | Voz (Modal) + subtítulos (Whisper). `--cpu`: sin GPU (cuenta sin tarjeta). `--prueba`: sin Modal |
 | `npm run voz -- demo --audio=x.mp3` | Usa una locución hecha fuera (otro TTS, una grabación). `--ritmo=0.85`: un 15 % más lenta, mismo tono |
 | `npm run voz:voces`              | Crea los 3 narradores en `voz/voces/`                 |
@@ -42,3 +45,5 @@ sale por defecto; `--borrador` solo para pruebas intermedias.
 - Código y comentarios en inglés; guiones, web y skill en español; README en inglés.
 - Commit con mensaje claro cada vez que algo funcione, y `git push origin main`.
 - Solo assets procedurales, CC0 o propios, anotados en el README de su carpeta.
+- El trabajo de otros se estudia fuera del repo y se reescribe: no se copia
+  código sin licencia (los addons de three.js, MIT, sí valen).
