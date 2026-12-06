@@ -34,9 +34,9 @@ final (ocho instantes, y el espejo la repite), pero en vídeo se nota poco:
 | Fotograma suelto final (`npm run stills`)    | 11–16 s cada uno: casi todo es arrancar la escena (página, shaders, texturas), no dibujarla |
 | Vídeo borrador (1080 px)                     | 2–2,5 min                             |
 | 30 fotogramas seguidos a calidad final       | 81 s con el arranque; 1,4 s por fotograma una vez en marcha |
-| Vídeo final completo                         | **unos 10 minutos** (estimado a partir de la medida anterior: 270 × 1,4 s más las dos codificaciones) |
+| Vídeo final completo (`npm run reel -- datos`) | **10,9 min** (666 s, con las dos codificaciones). Máster de 116 MB, entrega de 23 MB |
 
-Es decir, la regla de un minuto por segundo de vídeo sigue valiendo. Dilo
+Es decir, cuenta algo más de un minuto por segundo de vídeo (1,2 aquí). Dilo
 antes de lanzarlo, y lánzalo en segundo plano.
 
 Bajar `look.post.motionBlur.samples` de 8 a 4 **no** ahorró tiempo en los

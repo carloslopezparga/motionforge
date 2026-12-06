@@ -70,7 +70,7 @@ Un vídeo concreto puede apagar o retocar cualquiera con `ajustes.post`
 
 Medido en el portátil del proyecto (Intel Iris Xe) con `datos`: desenfoque de
 movimiento ×8 + oclusión + espejo + sombras + MSAA 8× dan 1,4 s por fotograma
-final dentro de un vídeo (unos 10 minutos un vídeo de 9 s) y 11–16 s un
+final dentro de un vídeo (11 minutos un vídeo de 9 s) y 11–16 s un
 fotograma suelto, porque ahí casi todo es arrancar la escena. Tabla en
 [calidad.md](calidad.md). En la web cada fotograma tiene 16 ms.
 Por eso:
