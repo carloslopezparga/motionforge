@@ -103,6 +103,11 @@ export type LookPatch = {
     grain?: number;
     vignette?: Look["post"]["vignette"];
     toneMapping?: Look["post"]["toneMapping"];
+    /** `null` switches the effect off for this video. */
+    ao?: Partial<NonNullable<Look["post"]["ao"]>> | null;
+    aberration?: number;
+    grade?: Partial<NonNullable<Look["post"]["grade"]>> | null;
+    motionBlur?: Partial<NonNullable<Look["post"]["motionBlur"]>> | null;
   };
   motion?: Partial<Look["motion"]>;
   type?: Partial<Look["type"]>;

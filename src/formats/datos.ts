@@ -132,7 +132,7 @@ export const datos: FormatMeta = {
       // car lights. Lit windows glow a little; walls never do.
       bloom: { intensity: 0.62, threshold: 1.25, smoothing: 0.3, radius: 0.72 },
       dof: { bokehScale: 3.6, focusRange: 4.2 },
-      ao: { intensity: 1.6, radius: 0.34 },
+      ao: { intensity: 2.3, radius: 0.45 },
       aberration: 1,
       grade: {
         contrast: 1.07,

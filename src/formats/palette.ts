@@ -128,6 +128,22 @@ export const patchLook = (look: Look, patch: LookPatch | null | undefined): Look
           : look.post.tiltShift
             ? { ...look.post.tiltShift, ...post.tiltShift }
             : look.post.tiltShift,
+      // The effects a format may or may not have: a patch can tune the ones
+      // it has or switch them off (null), never add one the look lacks.
+      ao: post.ao === null ? null : look.post.ao ? { ...look.post.ao, ...post.ao } : look.post.ao,
+      grade:
+        post.grade === null
+          ? null
+          : look.post.grade
+            ? { ...look.post.grade, ...post.grade }
+            : look.post.grade,
+      motionBlur:
+        post.motionBlur === null
+          ? null
+          : look.post.motionBlur
+            ? { ...look.post.motionBlur, ...post.motionBlur }
+            : look.post.motionBlur,
+      ...(typeof post.aberration === "number" ? { aberration: post.aberration } : null),
     },
     motion: { ...look.motion, ...patch.motion },
     type: { ...look.type, ...patch.type },
