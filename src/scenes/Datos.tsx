@@ -17,6 +17,7 @@ import type { ContadorKind } from "../formats/datos";
 import { resolveDatos } from "../formats/datos";
 import { mix, postFor } from "../formats/palette";
 import { createRandom } from "../lib/prng";
+import { REEL, REEL_SAFE } from "../remotion/lib/safeZones";
 import type { DatosThree, DatosTower } from "../timelines/datos";
 import type { Shot, ShotCameraHandle } from "../timelines/shared";
 import { Anchor } from "./parts/Anchor";
@@ -27,7 +28,7 @@ import { ShotCamera } from "./parts/ShotCamera";
 import { SkyDome } from "./parts/SkyDome";
 import { StudioLights } from "./parts/StudioLights";
 import { paintSpot, useCanvasTexture } from "./parts/canvasTexture";
-import { distanceForHeight, distanceForWidth, frameShot } from "./parts/framing";
+import { distanceForHeight, distanceForWidth, frameShot, screenOf } from "./parts/framing";
 import { Practical, SunLight, type Dimmer } from "./parts/lights";
 import { disposeMaps, wetAsphalt } from "./parts/textures";
 import { paintFacade, paintFacadeGlow, paintPaving, planWindows } from "./datos/artwork";
@@ -78,6 +79,8 @@ const FLOOR_SIZE = 120;
 const CARS = 28;
 const MOTES = 54;
 const SPARKS = 14;
+/** Air between the row and the edges a reel must keep clear, in px of a 1080 px frame. */
+const ROW_MARGIN = 12;
 /** Seconds the sparks of a tower's building site fly for. */
 const SPARK_LIFE = 0.9;
 /** Tail lights are red whatever the video's colours: it is what they are. */
@@ -85,14 +88,21 @@ const TAIL = "#ff3a26";
 /** Height of a street lamp. */
 const LAMP = 0.7;
 
+/** A colour as the plain numbers a timeline can tween a material's colour to. */
+const rgbOf = (color: string): { r: number; g: number; b: number } => {
+  const { r, g, b } = new Color(color);
+  return { r, g, b };
+};
+
 // --- Small pieces ---------------------------------------------------------------
 
 type FinsProps = {
   width: number;
   height: number;
   color: string;
-  /** Light the fins give off (the highlighted tower's are lit). */
-  glow: string | null;
+  /** Colour of the light the fins give off. */
+  glow: string;
+  /** How much of it at rest: the highlighted tower's stay lit, the others go dark. */
   glowOn: number;
   materialRef: (material: MeshStandardMaterial | null) => void;
 };
@@ -130,10 +140,10 @@ const Fins = memo(function Fins({ width, height, color, glow, glowOn, materialRe
       <meshStandardMaterial
         ref={materialRef}
         color={color}
-        emissive={glow ?? "#000000"}
-        emissiveIntensity={glow ? glowOn : 0}
-        metalness={glow ? 0.2 : 0.6}
-        roughness={glow ? 0.5 : 0.36}
+        emissive={glow}
+        emissiveIntensity={glowOn}
+        metalness={glowOn > 0 ? 0.2 : 0.6}
+        roughness={glowOn > 0 ? 0.5 : 0.36}
       />
     </instancedMesh>
   );
@@ -331,6 +341,8 @@ export const Datos = memo(function Datos({
       windowsOn: light ? 0.2 : 1.5,
       crownOn: light ? 1.2 : 5.5,
       finsOn: light ? 0.3 : 1.7,
+      // Work lights: a tower goes up lit from top to bottom.
+      finsRise: light ? 0.5 : 3,
       night: !light,
     };
   }, [palette, look.lighting.lamp]);
@@ -542,10 +554,11 @@ export const Datos = memo(function Datos({
     const heroFov = tall ? 44 : 36;
     const heroShot = frameShot({
       subject: top(hero),
-      at: tall ? [0.04, 0.36] : [0.34 * off, 0.5],
+      at: tall ? [0.1, 0.36] : [0.3 * off, 0.36],
       azimuth: -0.3 * side,
-      height: 0.62,
-      distance: distanceForHeight(hero.height, tall ? 0.52 : 0.64, heroFov),
+      height: tall ? 0.62 : 0.42,
+      // In 16:9 it comes in under the tower until its foot leaves the frame.
+      distance: distanceForHeight(hero.height, tall ? 0.52 : 0.74, heroFov),
       fov: heroFov,
       aspect,
       focus: front(hero, 0.8),
@@ -557,46 +570,84 @@ export const Datos = memo(function Datos({
     // avenue, where the whole row fits the width).
     const rowWidth = 2 * row.half + row.width;
     const wideFov = tall ? 54 : 34;
-    const wide = tall
-      ? frameShot({
-          subject: [0, PLAZA_TOP + tallest, 0],
-          at: [0, 0.05],
-          // From the highlighted tower's side: it stands nearest and tallest.
-          azimuth: 0.3 * off,
-          height: 2.6,
-          distance: distanceForWidth(rowWidth, 0.8, wideFov, aspect),
-          fov: wideFov,
-          aspect,
-          focus: front(hero, 0.7),
-          aperture: 0.85,
-        })
-      : frameShot({
-          subject: [0, PLAZA_TOP + tallest * 0.5, 0],
-          at: [0.2, -0.16],
-          // From the highlighted tower's side and from the street: it stands
-          // nearest and tallest, and the row runs away under the title.
-          azimuth: 0.16 * off,
-          height: 1.5,
-          distance: Math.max(
-            distanceForHeight(tallest, 0.5, wideFov),
-            distanceForWidth(rowWidth, 0.52, wideFov, aspect),
-          ),
-          fov: wideFov,
-          aspect,
-          focus: front(hero, 0.7),
-          aperture: 0.8,
-        });
 
     // The same shot a step closer: the slow push the video ends on.
-    const close: Shot = {
-      ...wide,
+    const closeOf = (shot: Shot): Shot => ({
+      ...shot,
       position: [
-        wide.position[0] + (wide.target[0] - wide.position[0]) * 0.07,
-        wide.position[1] - 0.12,
-        wide.position[2] + (wide.target[2] - wide.position[2]) * 0.07,
+        shot.position[0] + (shot.target[0] - shot.position[0]) * 0.07,
+        shot.position[1] - 0.12,
+        shot.position[2] + (shot.target[2] - shot.position[2]) * 0.07,
       ],
-      fov: wide.fov - 0.6,
-    };
+      fov: shot.fov - 0.6,
+    });
+
+    const wideTall = (share: number, x: number): Shot =>
+      frameShot({
+        subject: [0, PLAZA_TOP + tallest, 0],
+        at: [x, 0.05],
+        // From the highlighted tower's side: it stands nearest and tallest.
+        azimuth: 0.3 * off,
+        height: 2.6,
+        distance: distanceForWidth(rowWidth, share, wideFov, aspect),
+        fov: wideFov,
+        aspect,
+        focus: front(hero, 0.7),
+        aperture: 0.85,
+      });
+
+    let wide: Shot;
+    if (tall) {
+      // In a reel the row has to end between the left margin and Instagram's
+      // column of buttons, however many towers there are and from whichever
+      // side they are seen. Measured, not estimated: frame it, project every
+      // corner as the final push leaves it, correct, and again.
+      const left = -1 + (2 * (REEL_SAFE.left + ROW_MARGIN)) / REEL.width;
+      const right = 1 - (2 * (REEL_SAFE.right + ROW_MARGIN)) / REEL.width;
+      const floor = -1 + (2 * REEL_SAFE.bottom) / REEL.height;
+      const half = row.width / 2;
+      const corners = towers.flatMap((tower) =>
+        [-half, half].flatMap((dx) =>
+          [-half, half].flatMap((dz) =>
+            [PLAZA_TOP, PLAZA_TOP + tower.height].map((y): [number, number, number] => [tower.x + dx, y, dz]),
+          ),
+        ),
+      );
+      let share = 0.76;
+      let x = (left + right) / 2;
+      wide = wideTall(share, x);
+      for (let step = 0; step < 4; step++) {
+        const end = closeOf(wide);
+        const seen = corners.map((corner) => screenOf(end, aspect, corner));
+        const from = Math.min(...seen.map((point) => point[0]));
+        const to = Math.max(...seen.map((point) => point[0]));
+        const low = Math.min(...seen.map((point) => point[1]));
+        const high = Math.max(...seen.map((point) => point[1]));
+        // Whichever runs out first: the width, or the height down to the
+        // caption (a few tall towers would stand with their feet under it).
+        share *= Math.min((right - left) / (to - from), (high - floor) / (high - low));
+        x += (left + right) / 2 - (from + to) / 2;
+        wide = wideTall(share, x);
+      }
+    } else {
+      wide = frameShot({
+        subject: [0, PLAZA_TOP + tallest * 0.5, 0],
+        at: [0.2, -0.16],
+        // From the highlighted tower's side and from the street: it stands
+        // nearest and tallest, and the row runs away under the title.
+        azimuth: 0.16 * off,
+        height: 1.5,
+        distance: Math.max(
+          distanceForHeight(tallest, 0.5, wideFov),
+          distanceForWidth(rowWidth, 0.52, wideFov, aspect),
+        ),
+        fov: wideFov,
+        aspect,
+        focus: front(hero, 0.7),
+        aperture: 0.8,
+      });
+    }
+    const close = closeOf(wide);
 
     return { open, rise, hero: heroShot, wide, close };
   }, [towers, data.hero, row, count, aspect, tall]);
@@ -789,8 +840,12 @@ export const Datos = memo(function Datos({
         windows: wall,
         windowsOn: tint.windowsOn,
         crown,
-        fins: tower.highlighted ? (fins.current[index] ?? null) : null,
-        finsOn: tint.finsOn,
+        fins: fins.current[index] ?? null,
+        finsOn: tower.highlighted ? tint.finsOn : 0,
+        finsRise: tint.finsRise,
+        finsTint: fins.current[index]?.emissive ?? null,
+        finsWork: rgbOf(tint.lamp),
+        finsOwn: rgbOf(tower.highlighted ? tint.hero : tint.lamp),
         site,
         burst: bursts[index],
         burstLife: SPARK_LIFE,
@@ -954,8 +1009,8 @@ export const Datos = memo(function Datos({
                 width={row.width}
                 height={tower.height}
                 color={tower.highlighted ? tint.heroFin : tint.fin}
-                glow={tower.highlighted ? tint.hero : null}
-                glowOn={tint.finsOn}
+                glow={tower.highlighted ? tint.hero : tint.lamp}
+                glowOn={tower.highlighted ? tint.finsOn : 0}
                 materialRef={(material) => {
                   fins.current[index] = material;
                 }}

@@ -110,6 +110,10 @@ oclusión 2-2,5 con radio de 3-4 plantas.
       a la izquierda, objeto a la derecha.
 - [ ] Las etiquetas y contadores que acompañan al objeto no se pisan entre
       sí ni con el título, y siguen dentro de las zonas seguras.
+- [ ] El plano que se queda quieto al final cabe en las zonas seguras con
+      **otros parámetros**, no solo con el ejemplo: pruébalo con `--guias` y
+      el mínimo y el máximo de elementos. Si el encuadre depende de cuántos
+      hay, se mide (`screenOf`, en [motor.md](motor.md)), no se estima.
 
 ## Tipografía
 

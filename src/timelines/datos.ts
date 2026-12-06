@@ -26,6 +26,7 @@ import {
 
 /** Something with a light the timeline can dim: 0 is off, 1 fully on. */
 type Dimmer = { level: number };
+type Rgb = { r: number; g: number; b: number };
 
 export type DatosTower = {
   /** The tower. Its resting pose: standing on the plaza at full height. */
@@ -40,7 +41,15 @@ export type DatosTower = {
   crown: Dimmer;
   /** Its fins, when they give light: only highlighted towers. */
   fins: { emissiveIntensity: number } | null;
+  /** Light of the fins at rest (0 for the towers that are not highlighted)… */
   finsOn: number;
+  /** …and while the tower is going up. */
+  finsRise: number;
+  /** Colour of that light: every tower goes up under the same work lights… */
+  finsTint: Rgb | null;
+  finsWork: Rgb;
+  /** …and the highlighted one turns to its own colour on "destaca". */
+  finsOwn: Rgb;
   /** The ring of light of the building site at its foot. */
   site: Dimmer;
   /** The sparks of that site: seconds since they started flying. */
@@ -177,7 +186,9 @@ export const buildDatos = (
     // up and away for the title. The focus travels with it.
     const keys: { at: number; shot: Shot }[] = [{ at: 0, shot: shots.open }];
     shots.rise.forEach((shot, index) => {
-      keys.push({ at: startOf(index) + rise * 0.9, shot });
+      // The camera gets there as the tower tops out (its curve is nearly
+      // done half way through), so the roof and its figure are never cut.
+      keys.push({ at: startOf(index) + rise * 0.6, shot });
     });
     keys.push({ at: onHero, shot: shots.hero });
     if (back - onHero > 0.3) keys.push({ at: back, shot: shots.hero });
@@ -240,12 +251,25 @@ export const buildDatos = (
         at + rise * 0.8,
       );
       if (tower.fins) {
+        // It goes up lit by its work lights and cools down once it is
+        // finished; the highlighted one gets its own light back later.
         tl.fromTo(
           tower.fins,
-          { emissiveIntensity: tower.finsOn * 0.12 },
-          { emissiveIntensity: tower.finsOn, duration: 0.5, ease: "power2.out" },
-          "destaca",
+          { emissiveIntensity: tower.finsRise },
+          { emissiveIntensity: tower.finsOn * 0.12, duration: 0.7, ease: "power2.inOut" },
+          at + rise * 0.7,
         );
+        if (tower.highlighted) {
+          tl.to(tower.fins, { emissiveIntensity: tower.finsOn, duration: 0.5, ease: "power2.out" }, "destaca");
+          if (tower.finsTint) {
+            tl.fromTo(
+              tower.finsTint,
+              { ...tower.finsWork },
+              { ...tower.finsOwn, duration: 0.35, ease: "power2.out" },
+              "destaca",
+            );
+          }
+        }
       }
     });
 
@@ -312,6 +336,12 @@ export const buildDatos = (
             { scale: 1.18, duration: 0.16, ease: "power2.out", transformOrigin: "50% 100%" },
             "destaca",
           ).to(tops[index], { scale: 1, duration: 0.6, ease: "power2.inOut" }, "destaca+=0.16");
+          // Once the title block carries the same figure (the counter ends
+          // on it), the tower keeps only its tag: one number, said once.
+          const last = params.steps[params.steps.length - 1];
+          if (values[index] && params.values[index] === last) {
+            tl.to(values[index], { autoAlpha: 0, duration: 0.4, ease: "power1.in" }, back);
+          }
         } else {
           // Only the figure that matters stays for the title.
           tl.to(tops[index], { autoAlpha: 0, duration: 0.4, ease: "power1.in" }, back);

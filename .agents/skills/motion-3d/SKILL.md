@@ -1,6 +1,6 @@
 ---
 name: motion-3d
-description: Reglas y flujo de trabajo de MotionForge para crear o modificar escenas 3D animadas (React Three Fiber + GSAP) que funcionan a la vez en la web (Next.js) y en vídeo (Remotion). Cubre la arquitectura escena + timeline compartida, los formatos de vídeo y cuándo usar cada uno, los tres colores de cada vídeo, el flujo guion → voz → subtítulos → escena → revisión → MP4, la calidad de salida (máster y entrega) y la checklist de calidad. Úsala siempre que se toque src/scenes, src/timelines, src/formats, src/remotion, guiones/ o voz/, o cuando se pida un reel, un vídeo, una animación o una sección 3D para la web.
+description: Reglas y flujo de trabajo de MotionForge para crear o modificar escenas 3D animadas (React Three Fiber + GSAP) que funcionan a la vez en la web (Next.js) y en vídeo (Remotion). Cubre la arquitectura escena + timeline compartida, los formatos de vídeo y cuándo usar cada uno, los tres colores de cada vídeo, el flujo guion → voz → subtítulos → escena → revisión → MP4, la calidad de salida (máster y entrega), la dirección de arte con su nota mínima (10 de 12), cómo medir y seguir un vídeo de referencia y cómo pasar un motion 2D a 3D. Úsala siempre que se toque src/scenes, src/timelines, src/formats, src/remotion, guiones/ o voz/, o cuando se pida un reel, un vídeo, una animación o una sección 3D para la web.
 ---
 
 # Motion 3D (MotionForge)
@@ -43,10 +43,15 @@ Todo lo demás de este documento existe para proteger esa idea.
    `@react-three/postprocessing`: ese se monta en varios pasos y Remotion pinta
    el primer fotograma en negro. Lo que cambie con el tiempo (bloom, bokeh) se
    anima por ref desde la timeline, no por props de React. `GrainEffect`
-   (grano + dithering) va siempre el último de la cadena.
-10. **Cámara:** no uses `<PerspectiveCamera makeDefault>`. Usa `<CameraRig>`
-    (`src/scenes/parts/`), que reutiliza la cámara por defecto de R3F dentro de
-    los grupos `cameraOrbit` / `cameraDolly` que anima la timeline.
+   (grano + dithering) va siempre el último de la cadena. El desenfoque de
+   movimiento también vive ahí: `SyncComposer` dibuja cada fotograma varias
+   veces pidiéndole a la timeline instantes intermedios; no se simula con
+   estelas ni con nada que dependa del fotograma anterior.
+10. **Cámara:** no uses `<PerspectiveCamera makeDefault>`. Las dos cámaras del
+    proyecto reutilizan la cámara por defecto de R3F: `<CameraRig>` cuando la
+    cámara gira alrededor de un objeto (grupos `cameraOrbit` / `cameraDolly`),
+    y `<ShotCamera>` cuando recorre una escena plano a plano (la escena
+    publica sus `Shot` y la timeline los enlaza con `cameraMove`).
 11. **El texto es DOM** (`SceneText` / `ReelTitle` + atributos `data-mf`):
     nítido, seleccionable y legible por buscadores. Etiquetas y contadores
     también. Texto 3D solo si la idea lo exige (la etiqueta impresa en un
@@ -64,8 +69,8 @@ Todo lo demás de este documento existe para proteger esa idea.
 | Carpeta                  | Qué hay                                                              |
 | ------------------------ | -------------------------------------------------------------------- |
 | `src/formats/`           | Un archivo de **datos** por formato: nombre, cuándo usarlo, colores por defecto, `look` (luz, postprocesado, ritmo), marcas y parámetros. Sin three.js. |
-| `src/scenes/`            | Componentes R3F declarativos. `parts/` = piezas compartidas (`CameraRig`, `StudioLights`, `PostFX`, `SyncComposer`, grano). |
-| `src/timelines/`         | Un `buildX(tl, refs, options)` por escena. `shared.ts` = tipos y piezas comunes (`addTitle`, `addGrain`, `cuesFromVoice`). |
+| `src/scenes/`            | Componentes R3F declarativos. `parts/` = el motor compartido: cámaras, luces, suelo espejo, cielo, texturas, partículas, postprocesado. Qué pieza da qué: [motor.md](motor.md). |
+| `src/timelines/`         | Un `buildX(tl, refs, options)` por escena. `shared.ts` = tipos y piezas comunes (`addTitle`, `addGrain`, `cameraMove`, `addCallout`, `addClock`, `cuesFromVoice`). |
 | `src/remotion/`          | Un `<X>Video.tsx` por formato, el esquema zod (`schema.ts`), `Root.tsx` (composiciones) y `lib/ReelShell.tsx` (el marco común). |
 | `src/app/`               | Web (Next.js App Router): `/` y `/galeria` (formatos, en directo, ajustes). |
 | `guiones/`               | Guiones `.md` (formato en `guiones/README.md`).                      |
@@ -129,7 +134,7 @@ formato.
 guiones/<x>.md                    1. Guion: cabecera (formato, textos, colores, parámetros) + texto + [[marcas]]
 npm run voz -- <x>                2+3. Voz (Modal) y subtítulos (Whisper) → public/audio/<x>.wav + .json
 npm run stills -- --guion=<x> --borrador   4. Fotogramas de trabajo (1080 px) mientras ajustas
-npm run stills -- --guion=<x>     5. Fotogramas de revisión a calidad final → MIRARLOS (sección 7)
+npm run stills -- --guion=<x>     5. Fotogramas de revisión a calidad final → MIRARLOS y puntuarlos (secciones 7 y 8)
 npm run reel -- <x>               6. out/<x>-master.mp4 (2160×3840) + out/<x>-instagram.mp4 (1080×1920)
 ```
 
@@ -224,9 +229,19 @@ Un formato son estas piezas. Copia las de uno que se parezca.
    `addTitle` y `addGrain` de `shared.ts`. Las reglas están en la cabecera de
    ese archivo.
 3. `src/scenes/<X>.tsx`: pose final, `memo`, props `SceneProps<Three, Params>`;
-   publica refs en un `useLayoutEffect` y llama a `onReady`. Usa
-   `<CameraRig>`, `<StudioLights>` y `<PostFX>`. Los colores salen de
-   `palette`, nunca escritos a mano.
+   publica refs en un `useLayoutEffect` y llama a `onReady`. Los colores salen
+   de `palette`, nunca escritos a mano. Hay dos maneras de montarla, y se
+   elige por lo que se enseña:
+   - **Estudio** (un objeto sobre fondo: `revelado`, `producto`):
+     `<CameraRig>` + `<StudioLights>` + `<PostFX>`.
+   - **Localización** (un sitio que se recorre: `datos`): `<ShotCamera>` +
+     luces reales (`<SunLight>`, `<Practical>`, `<AreaLight>`) + suelo
+     (`<MirrorFloor>`) + cielo (`<SkyDome>`, niebla) + vida (`<Field>`) +
+     `<PostFX>`. Las piezas y sus costes: [motor.md](motor.md).
+
+   En los dos casos la escena tiene que pasar la nota de la sección 7: si lo
+   que estás montando son cajas lisas sobre un fondo vacío, para y mira antes
+   el formato que más se le parezca.
 4. `src/remotion/<X>Video.tsx`: `resolvePalette` + `patchLook` + `<ReelShell>`
    con `<ReelTitle>`. Su esquema zod en `src/remotion/schema.ts` amplía
    `baseFields` con los parámetros del formato. Dos composiciones en
@@ -236,8 +251,10 @@ Un formato son estas piezas. Copia las de uno que se parezca.
    directo.
 6. Texto que acompaña al 3D (etiquetas, contadores): DOM dentro de
    `<ReelShell>`, con `data-mf="…"`, animado por la timeline. Un contador se
-   anima con un tween de GSAP sobre `textContent` con `snap`; una etiqueta
-   anclada a un punto 3D se coloca desde la timeline, no en `useFrame`.
+   anima con un tween de GSAP sobre `textContent` con `snap`. Una etiqueta
+   pegada a un punto del 3D es un `<div data-mf-anchor="nombre">` que la
+   escena mueve con `<Anchor name="nombre">`; si explica algo, es un
+   `<Callout>` (punto + línea guía + texto fino) animado con `addCallout`.
 7. Parámetros con listas (datos, capas): valida en zod los límites que la
    escena aguanta (mínimo, máximo de elementos, longitud de los textos) y haz
    que el encuadre se adapte al número de elementos.
@@ -255,14 +272,127 @@ Un formato son estas piezas. Copia las de uno que se parezca.
     (la escena lo publica en sus refs y lo deja a cero al desmontarse).
     Distancias de cámara: relativas a `framedDistance(...)`, que la escena
     publica como `cameraDistance`, para que el mismo movimiento valga en 9:16
-    y en 16:9.
+    y en 16:9. Con `<ShotCamera>`, cada plano se compone con `frameShot`
+    («la azotea a un tercio del borde de arriba, vista desde la izquierda a la
+    altura de la rodilla»): la misma receta da la cámara buena en los dos
+    formatos de pantalla.
 11. `guiones/<id>.md`: guion de ejemplo con todas sus marcas y parámetros.
-12. Revisión de la sección 7 en 9:16 **y** en 16:9, con el ejemplo y con al
-    menos otro juego de parámetros y de colores (uno de fondo claro).
+12. Nota de la sección 7 y revisión de la sección 8 en 9:16 **y** en 16:9, con
+    el ejemplo y con al menos otro juego de parámetros y de colores (uno de
+    fondo claro).
 13. `npm run formatos:thumbs -- <id>`: póster, miniatura animada y ficha de la
     skill.
 
-## 7. Revisión obligatoria antes de dar nada por terminado
+## 7. Dirección de arte: seis apartados y una nota
+
+La arquitectura garantiza que el vídeo sale igual en todas partes; no
+garantiza que sea bueno. Una escena correcta pero plana (vista aérea, fondo
+vacío, cajas iguales, todo nítido, luz sin origen) se ve antigua por muy bien
+que esté animada. Estos seis apartados son lo que separa un render de un plano
+de anuncio, y cada uno se puntúa de 0 a 2 **mirando fotogramas**.
+
+**1. Luz: la escena se alumbra con lo que sale en la imagen.**
+
+- Hay fuentes de luz a la vista: farolas, ventanas, pantallas, tiras LED
+  (`<Practical>`, emisivos por encima del umbral del bloom). El entorno
+  (`lightformers`) queda para dar algo que reflejar.
+- Un contraluz recorta al protagonista contra el fondo.
+- Hay contraste de temperatura: lo cálido contra lo frío. Nunca todo del
+  mismo tono.
+- Lo que toca el suelo lo oscurece: sombra de `<SunLight>` y oclusión
+  (`look.post.ao`). Sin sombra de contacto, flota.
+- Brilla lo que emite, no las paredes: nada quemado en blanco, y ningún
+  cristal, charco o metal negro sobre un fondo oscuro.
+
+**2. Óptica: se rueda con una cámara, no con una vista de CAD.**
+
+- Profundidad de campo siempre, con el foco donde está la historia. Cuando la
+  historia cambia de sitio, el foco va detrás (cada `Shot` lleva su `focus` y
+  su `aperture`; el cambio de foco sale solo al pasar de un plano a otro).
+- Planos con punto de vista: a ras de suelo, en contrapicado, pegados al
+  objeto. El plano general llega al final, cuando ya se sabe qué se mira.
+- La cámara no se queda clavada más de un segundo: entre plano y plano sigue
+  derivando (`cameraMove(..., { drift })`).
+- Lo que se mueve deprisa deja desenfoque de movimiento
+  (`look.post.motionBlur`; solo en calidad final).
+- La cámara nunca atraviesa un objeto ni se queda detrás de uno.
+
+**3. Materiales y detalle: nada liso, nada solo.**
+
+- Ninguna superficie grande es un color plano: textura procedural
+  (`textures.ts`), mapa de normales o rugosidad que varía.
+- Las aristas tienen bisel: una arista viva no recoge luz.
+- Conviven materiales distintos (vidrio, metal, algo mate), no uno para todo.
+- El cuadro está ocupado: fondo, laterales y sobre todo el tercio de abajo
+  (suelo con reflejo, `<MirrorFloor>`; mobiliario; ciudad). Un tercio vacío es
+  un fallo, no un respiro.
+- Hay vida secundaria: coches, motas, parpadeos (`<Field>` y un reloj de la
+  timeline). Acompaña; no compite con el protagonista.
+
+**4. Color: una paleta cerrada y una imagen revelada.**
+
+- Los tres colores del vídeo más un acento (la luz cálida,
+  `look.lighting.lamp`). El principal se guarda para el protagonista.
+- El fondo es un degradado con profundidad (`<SkyDome>`, niebla), nunca un
+  color plano ni un negro vacío.
+- Curva de película (`toneMapping`) y gradación ligera: sombras hacia el
+  frío, luces hacia el cálido (`look.post.grade`).
+- Grano y viñeta que se intuyen. Ningún primario puro de pantalla.
+
+**5. Tipografía: poca, fina y en su sitio.**
+
+- Jerarquía clara: antetítulo pequeño → título → subtítulo. Un solo tamaño
+  grande en pantalla.
+- Lo que se rotula sobre el 3D es fino, con su punto y su línea guía
+  (`<Callout>`), y no más de dos o tres rótulos a la vez.
+- Ningún texto encima del protagonista, cortado por el borde o fuera de las
+  zonas seguras. Sobre imagen, halo suave; nunca una caja.
+- Cada texto dura lo que tarda en leerse (el título, ≥ 1,5 s quieto).
+
+**6. Coreografía: siempre pasa algo, y pasa por orden.**
+
+- El protagonista se ve en el primer medio segundo. Nada de fundidos lentos
+  desde negro.
+- Nada está quieto más de un segundo: si no se mueve el objeto, se mueve la
+  cámara o cambia la luz.
+- Lo que entra toma impulso y se pasa un poco (`back.out`); los grupos entran
+  escalonados, nunca todos a la vez.
+- Cada golpe cae en su palabra (marcas del guion).
+- El cierre es un plano de anuncio de 2–3 s: empuje lento de cámara, título
+  quieto, todo encendido.
+
+### La nota: mínimo 10 de 12
+
+| Nota | Qué significa                                                             |
+| ---- | ------------------------------------------------------------------------- |
+| 0    | Falta, o tiene uno de los fallos de la lista de abajo.                     |
+| 1    | Está, pero flojo: se nota un defecto en algún fotograma.                   |
+| 2    | Aguanta al lado del plano equivalente de la referencia.                    |
+
+- Puntúa con fotogramas de **calidad final**, en 9:16 y en 16:9. La
+  coreografía no se ve en un fotograma: mídela en un vídeo borrador
+  (`npm run medir`, sección 10) y mira su hoja de contacto.
+- **Con menos de 10, o con cualquier 0, no se enseña nada.** Se arregla el
+  apartado más bajo y se vuelve a puntuar.
+- Lo que se enseña va con su nota, apartado por apartado y con una frase de
+  por qué, y con el fotograma equivalente de la referencia al lado cuando la
+  hay. Después se espera el visto bueno.
+- Puntúa como lo haría alguien que no ha hecho el trabajo. Si dudas entre dos
+  notas, es la baja.
+
+### Fallos que valen un 0
+
+- Luces quemadas: una mancha blanca sin forma donde debería verse un objeto.
+- Cristal, agua o metal en negro porque no tiene nada que reflejar.
+- Reflejos con forma de rectángulo: un panel de luz retratado entero en el
+  suelo o en un cristal.
+- Algo que flota: sin sombra ni oscurecimiento donde se apoya.
+- Un rótulo encima del protagonista, o cortado por el borde.
+- La cámara dentro de un objeto, o con uno delante que tapa el plano.
+- Todo nítido, o el foco en lo que no importa.
+- Una escena vacía (fondo sin nada, tercio inferior desierto) o parada.
+
+## 8. Revisión obligatoria antes de dar nada por terminado
 
 **No se da por terminado ningún cambio visual sin mirar fotogramas reales.**
 
@@ -281,8 +411,9 @@ Un formato son estas piezas. Copia las de uno que se parezca.
    suponer que están bien porque el render no dio error.
 4. Compáralas con las de `references/` (si las hay) y con la miniatura del
    formato en `formatos/`: encuadre, contraste, color, cantidad de brillo.
-5. Repasa la checklist de la sección 8. Corrige y vuelve al paso 1 hasta que
-   no quede nada que arreglar.
+5. Pon la nota de la sección 7 y repasa la checklist de la sección 9. Corrige
+   y vuelve al paso 1 hasta llegar a 10/12 sin ningún 0 y sin nada que
+   arreglar en la checklist.
 6. Repite con `--horizontal`. Si tocaste un formato, regenera sus miniaturas:
    `npm run formatos:thumbs`.
 7. Web: `npm run dev` y abre `/galeria` y `/galeria/<formato>` en escritorio y
@@ -291,9 +422,11 @@ Un formato son estas piezas. Copia las de uno que se parezca.
 8. Solo entonces: `npm run reel -- <guion>` y revisa fotogramas del MP4 de
    entrega (`npm run nitidez` acepta `out/<x>-instagram.mp4@<fotograma>`).
 
-## 8. Checklist de calidad
+## 9. Checklist de calidad
 
-Detalle y valores de partida en [checklist.md](checklist.md).
+La nota de la sección 7 dice si la imagen es buena; esta lista, si está bien
+hecha. Hacen falta las dos. Detalle y valores de partida en
+[checklist.md](checklist.md).
 
 - **Iluminación:** una luz principal clara, un contraluz que separe el objeto
   del fondo y un relleno suave. Ninguna cara importante en negro puro.
@@ -317,14 +450,83 @@ Detalle y valores de partida en [checklist.md](checklist.md).
   `AdaptiveDpr`, DPR ≤ 1,5, pausa fuera de pantalla, vídeo/póster de reserva
   generados (`npm run web:fallback`), `prefers-reduced-motion` respetado.
 
-## 9. Referencias
+## 10. Referencias
 
 Antes de diseñar una escena o un formato nuevo, mira `references/` en la raíz
 del proyecto. Cómo recogerlas, cómo comparar y cómo sacar de ellas los colores:
 [references/README.md](references/README.md).
 
-## 10. Git
+### Cuando la referencia es un vídeo
+
+Si el usuario da un vídeo («que se parezca a este», «con este ritmo»), no se
+mira por encima: se mide.
+
+1. `npm run medir -- <video.mp4>` → `out/medir/<nombre>/`:
+   - `hoja.png`: un fotograma cada medio segundo con su tiempo, una marca
+     roja en los cortes y una barra con cuánto se mueve (azul: la cámara;
+     verde: algo dentro del plano). **Ábrela.**
+   - `planos/`: un fotograma de cada plano.
+   - `medidas.json`: planos y cortes por segundo, % del tiempo con movimiento
+     y con la cámara moviéndose, pausas, picos, cuándo empieza a moverse algo;
+     brillo, contraste, % quemado y % en negro; saturación, temperatura y
+     paleta; y el brillo y el detalle de cada tercio del cuadro (un tercio
+     inferior con poco detalle es un tercio vacío).
+2. De la referencia se toma **el método**, y se le dice al usuario cuál es:
+   cada cuánto corta, cuánto dura lo quieto, cómo de oscura y saturada es,
+   dónde pone el detalle, qué hace la cámara en cada tramo. **No se toman su
+   marca, sus textos ni sus colores exactos**: los colores salen del usuario
+   o de `npm run colores`.
+3. Se elige el formato que mejor lleva ese método (sección 3) y se hace el
+   vídeo con el flujo de siempre.
+4. Se mide lo hecho contra ella:
+   `npm run medir -- out/<x>-borrador.mp4 --comparar=<video.mp4>`. Sale la
+   tabla de las dos medidas, marcado lo que se aleja más de un 25 %, y
+   `comparacion.png` con las dos hojas, una encima de otra.
+5. Se corrigen los desvíos que son del método (ritmo, pausas, luz, densidad)
+   y se dejan los que son decisión del vídeo (su duración, sus colores). Lo
+   que no se corrija se le explica al usuario.
+
+Los vídeos de referencia, sus fotogramas y sus medidas no se suben al
+repositorio (`references/` y `out/` están fuera de git).
+
+## 11. Pasar un motion 2D a 3D
+
+Cuando el usuario ya tiene un vídeo en 2D (un motion plano, unas diapositivas
+animadas) y lo quiere «en 3D», el encargo no es inventar otro vídeo: es **el
+mismo, con volumen**.
+
+1. **Mide el original**: `npm run medir -- <original.mp4>` y abre su hoja.
+   Apunta el guion (qué se dice y en qué orden), los textos de pantalla tal
+   cual, y en qué segundo entra cada cosa.
+2. **Se conservan** el guion, los textos, el orden, el ritmo y la composición
+   (qué va arriba, qué va abajo, hacia dónde mira). **Cambia** de qué están
+   hechas las cosas: cada forma plana pasa a ser un objeto con volumen, bisel
+   y material; las sombras pintadas, luces de verdad; el fondo plano, un
+   espacio con profundidad; el zoom, un movimiento de cámara con foco.
+3. **Reutiliza el audio original.** Escribe `guiones/<nombre>.md` con el
+   texto que dice la locución y las `[[marcas]]` en las palabras donde pasan
+   las cosas, saca el audio del vídeo y pásalo como voz:
+
+   ```
+   ffmpeg -i original.mp4 -vn out/<nombre>-voz.wav
+   npm run voz -- <nombre> --audio=out/<nombre>-voz.wav
+   ```
+
+   Así los cues salen de la voz real y el 3D cae en los mismos golpes que el
+   2D sin tocar un solo número. Si el original lleva música pero no voz, los
+   tiempos se toman de la hoja de contacto y van como cues por defecto del
+   formato.
+4. Elige el formato (sección 3) cuyo objeto sea el del original; si ninguno
+   lo es, crea uno (sección 6).
+5. Antes del render final: fotogramas de los mismos segundos que la hoja del
+   original, puestos al lado, con la nota de la sección 7, y
+   `npm run medir -- out/<nombre>-borrador.mp4 --comparar=<original.mp4>`
+   para comprobar que el ritmo es el mismo (aquí la luz y el color sí pueden
+   alejarse: es lo que se ha venido a cambiar). Y se espera el visto bueno.
+
+## 12. Git
 
 Un commit con mensaje claro cada vez que algo funcione (y esté revisado), y
 `git push origin main`. No se suben `out/`, `whisper.cpp/`, `.venv/` ni
-`node_modules/`.
+`node_modules/`, ni nada que venga de una referencia ajena: de ella se
+aprende el método y se escribe el código de nuevo.

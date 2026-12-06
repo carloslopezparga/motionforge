@@ -178,7 +178,7 @@ export const DatosVideo: React.FC<DatosProps> = ({
           accent={palette.highlight}
           backdrop={palette.background}
           k={k}
-          reach={tall ? 96 : 170}
+          reach={tall ? 70 : 170}
           climb={tall ? 86 : 64}
           width={tall ? 330 : 460}
         />

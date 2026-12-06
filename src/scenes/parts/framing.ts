@@ -21,6 +21,24 @@ export const distanceForWidth = (span: number, share: number, fov: number, aspec
 const probe = new PerspectiveCamera();
 const seen = new Vector3();
 
+/**
+ * Where a point of the world lands on screen in a shot: [-1, 1] across and
+ * [-1, 1] up. For checking a framing instead of trusting it: project the
+ * corners of what must stay inside a margin and correct the shot.
+ */
+export const screenOf = (shot: Shot, aspect: number, point: Point): [number, number] => {
+  probe.fov = shot.fov;
+  probe.aspect = aspect;
+  probe.near = 0.1;
+  probe.far = 1000;
+  probe.updateProjectionMatrix();
+  probe.position.set(shot.position[0], shot.position[1], shot.position[2]);
+  probe.lookAt(shot.target[0], shot.target[1], shot.target[2]);
+  probe.updateMatrixWorld();
+  seen.set(point[0], point[1], point[2]).project(probe);
+  return [seen.x, seen.y];
+};
+
 export type Framing = {
   /** The point being placed: the top of the subject, its centre... */
   subject: Point;

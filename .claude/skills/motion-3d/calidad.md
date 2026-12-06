@@ -20,9 +20,30 @@ La calidad máxima es la que sale por defecto. No se pregunta, no se configura:
 `--master=prores` cambia el máster a ProRes 4444 (`.mov`, para montar en un
 editor). `--horizontal` hace lo mismo en 16:9.
 
-En el portátil del proyecto (Intel Iris Xe) un reel de 10 s tarda entre 7 y
-10 minutos: cuenta **un minuto por segundo de vídeo**. El máster de la demo
-pesa 109 MB y la entrega 26 MB. Por eso los borradores:
+En el portátil del proyecto (Intel Iris Xe) un reel de 10 s de un formato de
+**estudio** (`revelado`, `producto`) tarda entre 7 y 10 minutos: cuenta **un
+minuto por segundo de vídeo**. El máster de la demo pesa 109 MB y la entrega
+26 MB.
+
+Un formato de **localización** (`datos`: espejo, sombras, oclusión y
+desenfoque de movimiento ×8) dibuja la escena dieciséis veces por fotograma
+final (ocho instantes, y el espejo la repite), pero en vídeo se nota poco:
+
+| Qué (formato `datos`, 9 s, 270 fotogramas)   | Tiempo medido                         |
+| -------------------------------------------- | ------------------------------------- |
+| Fotograma suelto final (`npm run stills`)    | 11–16 s cada uno: casi todo es arrancar la escena (página, shaders, texturas), no dibujarla |
+| Vídeo borrador (1080 px)                     | 2–2,5 min                             |
+| 30 fotogramas seguidos a calidad final       | 81 s con el arranque; 1,4 s por fotograma una vez en marcha |
+| Vídeo final completo                         | **unos 10 minutos** (estimado a partir de la medida anterior: 270 × 1,4 s más las dos codificaciones) |
+
+Es decir, la regla de un minuto por segundo de vídeo sigue valiendo. Dilo
+antes de lanzarlo, y lánzalo en segundo plano.
+
+Bajar `look.post.motionBlur.samples` de 8 a 4 **no** ahorró tiempo en los
+fotogramas sueltos (61 s frente a 64 s los cuatro): no merece la pena tocarlo
+para ir más rápido.
+
+Por eso los borradores:
 
 - **Mientras trabajas:** `npm run stills -- <Formato> --borrador` y
   `npm run reel -- <guion> --borrador` (1080 px, un solo MP4 `-borrador`).
@@ -86,6 +107,34 @@ Lo que se midió (fotograma 150, luminancia de 0 a 255):
 Un detalle que conviene conocer: Lanczos deja una ondulación de unos ±9
 niveles pegada a los trazos finos del texto. Solo se ve ampliando ×12; es el
 precio de su nitidez y se acepta.
+
+## Efectos del motor de localización (6 de diciembre de 2026)
+
+`<PostFX>` ganó oclusión ambiental, desenfoque de movimiento, franjas de
+color y gradación, y `<SyncComposer>` el dibujado por instantes. Cada uno
+sigue la regla de arriba:
+
+| Efecto                    | En qué se mide                                   | Dónde se dibuja                                  |
+| ------------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| Oclusión (`ao`)           | `radius` en unidades de mundo: no depende de la resolución | Calidad `high` y `max`; a 2× trabaja a media resolución (16 muestras) |
+| Desenfoque de movimiento  | `shutter` en fracción de fotograma, `samples` instantes | Solo render final (`max` con escala ≥ 1,5); nunca en borradores ni en la web |
+| Franjas (`aberration`)    | Píxeles de un cuadro de 1080, convertidos a fracción del cuadro | Con la curva de película (`high` y `max`) |
+| Gradación (`grade`)       | Color por píxel: no depende de la resolución     | Con la curva de película                          |
+| Espejo (`<MirrorFloor>`)  | Refleja la escena de verdad                      | Siempre; duplica el coste de la escena            |
+
+Un formato que no pide estos efectos en su `look` no los paga ni cambia.
+Comprobado con `producto`, fotograma 150 a calidad final, antes y después del
+cambio de motor (`out/nitidez/motor-producto-f0150.png`): diferencia media
+0,000 niveles y máxima 2 sobre 255 en todo el cuadro, es decir, el dithering.
+Bordes del 3D, texto y grano, iguales.
+
+Y el render es repetible. Dos renders finales del mismo fotograma de `datos`
+(con desenfoque de movimiento, espejo y oclusión):
+
+- fotograma 78, sin título en pantalla: el mismo archivo, byte a byte;
+- fotograma 258, con el título: 210 píxeles distintos de 8,3 millones, por 2
+  niveles como mucho y todos dentro del título. Es el suavizado del texto de
+  Chrome, no el 3D.
 
 ### Cómo repetirla
 

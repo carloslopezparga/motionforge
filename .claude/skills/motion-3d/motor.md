@@ -13,10 +13,11 @@ la mueve. Ejemplo completo de casi todas: `src/scenes/Datos.tsx` +
 | `<CameraRig>` | Cámara que gira alrededor de un objeto. | La timeline anima `cameraOrbit.rotation` y `cameraDolly.position.z`. |
 | `<ShotCamera>` | Cámara que recorre un sitio plano a plano. | La escena calcula sus `Shot` (posición, a qué mira, `fov`, `focus`, `aperture`) y los publica; la timeline los enlaza. |
 | `frameShot(...)` (`parts/framing.ts`) | Componer un plano por **dónde cae el sujeto en pantalla**, no por coordenadas de cámara. | `subject`, `at: [x, y]` (−1…1), `azimuth`, `height`, `distance`, `fov`, `aspect`. Con `distanceForHeight` / `distanceForWidth` el sujeto ocupa la parte del cuadro que se pida, en 9:16 y en 16:9. |
+| `screenOf(shot, aspect, punto)` (`parts/framing.ts`) | **Comprobar** un encuadre en vez de fiarse de él: dónde cae en pantalla (−1…1) un punto del mundo. | Para que algo quepa en un margen pase lo que pase con los parámetros: se encuadra, se proyectan sus esquinas, se corrige distancia y posición, y otra vez (3–4 vueltas). Ejemplo: el plano final de `datos` en 9:16, que mete la fila entre el margen izquierdo, los botones de Instagram y el pie, con 2 torres o con 8. |
 | `cameraMove(camera, keys, { drift })` | El recorrido entre planos: curva suave que no se pasa de largo, pausas (dos planos iguales seguidos) y **cambios de foco** (el foco y la apertura viajan con el plano). `drift` es el pulso de cámara en mano. | `const move = cameraMove(three.camera, [{ at, shot }, …]); tl.fromTo(move, { time: 0 }, { time: duration, duration, ease: "none" }, 0)`. |
 | `look.post.dof` | Profundidad de campo. `bokehScale` es el desenfoque del formato; la `aperture` de cada plano lo multiplica. | En el `look`. Solo en calidad `high` y `max`. |
-| `look.post.motionBlur` | Desenfoque de movimiento real: cada fotograma es la media de `samples` instantes repartidos en `shutter` de fotograma (0,5 = obturador de 180°). | En el `look`. Solo en el render final (no en borradores ni en la web). Multiplica el tiempo de render por `samples`. |
-| `look.post.tiltShift` | Aspecto de maqueta: todo borroso salvo una franja. | En el `look`. |
+| `look.post.motionBlur` | Desenfoque de movimiento real: cada fotograma es la media de `samples` instantes repartidos en `shutter` de fotograma (0,5 = obturador de 180°). | En el `look`. Solo en el render final (no en borradores ni en la web). Dibuja la escena `samples` veces por fotograma; tiempos medidos en [calidad.md](calidad.md). |
+| `look.post.tiltShift` | Aspecto de maqueta: todo borroso salvo una franja. | **Aún no se dibuja:** el campo existe en el tipo, pero `<PostFX>` no lo lee todavía. Llega con el formato `maqueta`; hasta entonces no lo uses. |
 
 ## Luz
 
@@ -67,9 +68,12 @@ Un vídeo concreto puede apagar o retocar cualquiera con `ajustes.post`
 
 ## Lo que cuesta
 
-Medido en el portátil del proyecto (Intel Iris Xe), fotograma final de
-3840×2160: desenfoque de movimiento ×8 + oclusión + espejo + MSAA 8× ≈ 16 s
-por fotograma. Por eso:
+Medido en el portátil del proyecto (Intel Iris Xe) con `datos`: desenfoque de
+movimiento ×8 + oclusión + espejo + sombras + MSAA 8× dan 1,4 s por fotograma
+final dentro de un vídeo (unos 10 minutos un vídeo de 9 s) y 11–16 s un
+fotograma suelto, porque ahí casi todo es arrancar la escena. Tabla en
+[calidad.md](calidad.md). En la web cada fotograma tiene 16 ms.
+Por eso:
 
 - los borradores no llevan desenfoque de movimiento (y van a 1080 px);
 - la web usa calidad `high` o menos: sin desenfoque de movimiento, y por
