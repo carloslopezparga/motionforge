@@ -26,6 +26,11 @@ export type SceneProps<Three, Params = undefined> = {
   interactive?: boolean;
   /** Turns "models/x.glb" into a URL (differs between Next.js and Remotion). */
   resolveAsset?: (path: string) => string;
+  /**
+   * The DOM layer drawn over the canvas. Scenes with labels pinned to 3D
+   * points (<Anchor>) move its `data-mf-anchor` elements; the rest ignore it.
+   */
+  anchors?: RefObject<HTMLElement | null>;
 } & (Params extends undefined ? { params?: undefined } : { params: Params });
 
 export const defaultResolveAsset = (path: string) => `/${path}`;

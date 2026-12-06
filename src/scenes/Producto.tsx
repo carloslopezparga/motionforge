@@ -24,11 +24,12 @@ import { PostFX, usePostFXRefs } from "./parts/PostFX";
 import { StudioLights } from "./parts/StudioLights";
 import {
   canvasFont,
+  paintSpot,
   useCanvasFonts,
   useCanvasImage,
   useCanvasTexture,
 } from "./parts/canvasTexture";
-import { isFile, paintSpot, type Brand, type Fonts } from "./producto/artwork";
+import { isFile, type Brand, type Fonts } from "./producto/artwork";
 import { Caja, Lata, Movil } from "./producto/models";
 import { defaultResolveAsset, type SceneProps } from "./types";
 

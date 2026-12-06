@@ -140,6 +140,8 @@ type TitleProps = {
   size?: number;
   /** Overrides the box (position, width) of the text block. */
   style?: CSSProperties;
+  /** Goes above the title: a counter, a badge. */
+  lead?: ReactNode;
   children?: ReactNode;
 };
 
@@ -163,6 +165,7 @@ export const ReelTitle: React.FC<TitleProps> = ({
   layout,
   size,
   style,
+  lead,
   children,
 }) => {
   const { tall, k, safe } = layout;
@@ -194,6 +197,7 @@ export const ReelTitle: React.FC<TitleProps> = ({
       uppercase={look.type.uppercase}
       weight={look.type.weight}
       tracking={look.type.tracking}
+      lead={lead}
       style={{ ...box, ...style }}
       kickerStyle={{
         fontFamily: "var(--font-mf-mono), monospace",

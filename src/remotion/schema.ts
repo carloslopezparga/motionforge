@@ -1,5 +1,6 @@
 import { zColor } from "@remotion/zod-types";
 import { z } from "zod";
+import { CONTADORES, DATOS_MAX, DATOS_MIN, ETIQUETA_MAX, UNIDAD_MAX } from "../formats/datos";
 import { PRODUCTOS } from "../formats/producto";
 import type { LookPatch } from "../formats/types";
 import type { VoiceTrack } from "./lib/voice";
@@ -65,6 +66,20 @@ export const productoSchema = z.object({
   pantalla: z.string(),
 });
 export type ProductoProps = z.infer<typeof productoSchema> & VideoExtras;
+
+/** Props of the "datos" format. */
+export const datosSchema = z.object({
+  ...baseFields,
+  /** One number per tower, left to right. The tallest tower is the biggest number. */
+  datos: z.array(z.number().min(0)).min(DATOS_MIN).max(DATOS_MAX),
+  /** A short text at the foot of each tower (years, names). May be empty. */
+  etiquetas: z.array(z.string().max(ETIQUETA_MAX)).max(DATOS_MAX),
+  /** What follows the counter: %, €, k, or a word ("clientes"). */
+  unidad: z.string().max(UNIDAD_MAX),
+  /** The figure the counter ends on, and the tower that is highlighted. */
+  contador: z.enum(CONTADORES),
+});
+export type DatosProps = z.infer<typeof datosSchema> & VideoExtras;
 
 export const FPS = 30;
 /** Length of a reel that has no voice yet, in seconds. */

@@ -113,3 +113,23 @@ export const useCanvasTexture = (
   useEffect(() => () => texture.dispose(), [texture]);
   return texture;
 };
+
+/** A soft round spot, white in the middle: the mask of shadows and glows. */
+export const paintSpot: Paint = (context, width, height) => {
+  context.fillStyle = "#000000";
+  context.fillRect(0, 0, width, height);
+  const spot = context.createRadialGradient(
+    width / 2,
+    height / 2,
+    0,
+    width / 2,
+    height / 2,
+    width / 2,
+  );
+  spot.addColorStop(0, "#ffffff");
+  spot.addColorStop(0.35, "#b4b4b4");
+  spot.addColorStop(0.7, "#383838");
+  spot.addColorStop(1, "#000000");
+  context.fillStyle = spot;
+  context.fillRect(0, 0, width, height);
+};

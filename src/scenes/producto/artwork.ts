@@ -640,16 +640,3 @@ export const paintScreen = (
   else if (pantalla === "panel") paintPanel(ctx, w, h, brand);
   else paintInicio(ctx, w, h, brand);
 };
-
-/** A soft round spot, white in the middle: the mask of shadows and glows. */
-export const paintSpot = (ctx: Ctx, w: number, h: number) => {
-  ctx.fillStyle = "#000000";
-  ctx.fillRect(0, 0, w, h);
-  const spot = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-  spot.addColorStop(0, "#ffffff");
-  spot.addColorStop(0.35, "#b4b4b4");
-  spot.addColorStop(0.7, "#383838");
-  spot.addColorStop(1, "#000000");
-  ctx.fillStyle = spot;
-  ctx.fillRect(0, 0, w, h);
-};

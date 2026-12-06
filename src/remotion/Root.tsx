@@ -1,4 +1,5 @@
 import { Composition, Folder, type CalculateMetadataFunction } from "remotion";
+import { DatosVideo } from "./DatosVideo";
 import { ObjectRevealVideo } from "./ObjectRevealVideo";
 import { ProductoVideo } from "./ProductoVideo";
 import { SceneBackdrop, backdropSchema } from "./SceneBackdrop";
@@ -8,6 +9,7 @@ import {
   FPS,
   SILENT_SECONDS,
   VOICE_TAIL_SECONDS,
+  datosSchema,
   productoSchema,
   reveladoSchema,
   type BaseInput,
@@ -34,6 +36,7 @@ const withVoice =
 
 const reveladoMetadata = withVoice<React.ComponentProps<typeof ObjectRevealVideo>>();
 const productoMetadata = withVoice<React.ComponentProps<typeof ProductoVideo>>();
+const datosMetadata = withVoice<React.ComponentProps<typeof DatosVideo>>();
 
 /**
  * One composition per format and aspect ratio:
@@ -93,6 +96,30 @@ export const RemotionRoot: React.FC = () => {
           }}
           calculateMetadata={productoMetadata}
         />
+        <Composition
+          id="Datos"
+          component={DatosVideo}
+          width={1080}
+          height={1920}
+          fps={FPS}
+          durationInFrames={SILENT_SECONDS * FPS}
+          schema={datosSchema}
+          defaultProps={{
+            titulo: "Cada año,\nmás alto",
+            subtitulo: "De 2021 a 2025, sin dejar de crecer.",
+            guion: "",
+            narrador: "cercano" as const,
+            colorPrincipal: "#d6ff3f",
+            colorSecundario: "#2c8c74",
+            fondo: "#07120e",
+            guias: false,
+            datos: [1200, 1900, 3400, 6100, 12800],
+            etiquetas: ["2021", "2022", "2023", "2024", "2025"],
+            unidad: "clientes",
+            contador: "ultimo" as const,
+          }}
+          calculateMetadata={datosMetadata}
+        />
       </Folder>
 
       <Folder name="Horizontal">
@@ -141,6 +168,30 @@ export const RemotionRoot: React.FC = () => {
             pantalla: "inicio",
           }}
           calculateMetadata={productoMetadata}
+        />
+        <Composition
+          id="DatosHorizontal"
+          component={DatosVideo}
+          width={1920}
+          height={1080}
+          fps={FPS}
+          durationInFrames={SILENT_SECONDS * FPS}
+          schema={datosSchema}
+          defaultProps={{
+            titulo: "Cada año,\nmás alto",
+            subtitulo: "De 2021 a 2025, sin dejar de crecer.",
+            guion: "",
+            narrador: "cercano" as const,
+            colorPrincipal: "#d6ff3f",
+            colorSecundario: "#2c8c74",
+            fondo: "#07120e",
+            guias: false,
+            datos: [1200, 1900, 3400, 6100, 12800],
+            etiquetas: ["2021", "2022", "2023", "2024", "2025"],
+            unidad: "clientes",
+            contador: "ultimo" as const,
+          }}
+          calculateMetadata={datosMetadata}
         />
       </Folder>
 

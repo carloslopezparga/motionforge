@@ -10,8 +10,11 @@ type Props = {
   /** The timeline moves this group's z to dolly in and out (0 = framed shot). */
   dolly: RefObject<Group | null>;
   fov: number;
-  /** Radius of the sphere, centred on `target`, that must stay in frame. */
-  bounds: number;
+  /**
+   * What must stay in frame, centred on `target`: the radius of a sphere, or
+   * [half width, half height] for a subject that is clearly wider or taller.
+   */
+  bounds: number | [number, number];
   /** Point the camera looks at and orbits around. */
   target?: [number, number, number];
   /**
@@ -38,18 +41,22 @@ const LEVEL: [number, number] = [0, 0];
 const DEFAULT_FILL: [number, number] = [0.76, 0.5];
 
 /**
- * Distance at which a sphere of radius `bounds` fills `fill` of the view.
- * Scenes that publish it let their timeline dolly by a fraction of it, so a
- * close-up is the same close-up in a reel and in 16:9.
+ * Distance at which `bounds` (a sphere's radius, or [half width, half height])
+ * fills `fill` of the view. Scenes that publish it let their timeline dolly by
+ * a fraction of it, so a close-up is the same close-up in a reel and in 16:9.
  */
 export const framedDistance = (
   fov: number,
-  bounds: number,
+  bounds: number | [number, number],
   fill: [number, number],
   aspect: number,
 ): number => {
+  const [halfWidth, halfHeight] = typeof bounds === "number" ? [bounds, bounds] : bounds;
   const tanHalfFov = Math.tan(((fov * Math.PI) / 180) / 2);
-  const visibleHeight = Math.max((2 * bounds) / fill[1], (2 * bounds) / fill[0] / aspect);
+  const visibleHeight = Math.max(
+    (2 * halfHeight) / fill[1],
+    (2 * halfWidth) / fill[0] / aspect,
+  );
   return visibleHeight / (2 * tanHalfFov);
 };
 

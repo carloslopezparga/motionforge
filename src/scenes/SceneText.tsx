@@ -30,6 +30,8 @@ type Props = {
   titleStyle?: CSSProperties;
   subtitleClassName?: string;
   subtitleStyle?: CSSProperties;
+  /** Goes above the title (a counter, a badge). The caller marks and animates it. */
+  lead?: ReactNode;
   children?: ReactNode;
 };
 
@@ -49,6 +51,7 @@ export const SceneText: React.FC<Props> = ({
   titleStyle,
   subtitleClassName,
   subtitleStyle,
+  lead,
   children,
 }) => {
   // A line break in the title ("\n") forces a new line; otherwise words wrap.
@@ -64,6 +67,8 @@ export const SceneText: React.FC<Props> = ({
           {kicker}
         </p>
       ) : null}
+
+      {lead}
 
       <Heading
         aria-label={title.replace(/\n/g, " ")}

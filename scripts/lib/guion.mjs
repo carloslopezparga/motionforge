@@ -93,8 +93,15 @@ const TEXT = new Set([
   "unidad",
 ]);
 
+/** Lists of texts: `etiquetas: [2021, 2022]` means "2021", "2022". */
+const TEXT_LISTS = new Set(["etiquetas"]);
+
 /** A value written as text (script header, command line) with its real type. */
-export const propValue = (key, value) => (TEXT.has(key) ? value : parseValue(value));
+export const propValue = (key, value) => {
+  if (TEXT.has(key)) return value;
+  const parsed = parseValue(value);
+  return TEXT_LISTS.has(key) && Array.isArray(parsed) ? parsed.map(String) : parsed;
+};
 
 /**
  * Turns a script header into the input props of its video:

@@ -112,6 +112,90 @@ export const addGrainLoop = (
 };
 
 /**
+ * A number written in an element, for counters. Tween its `value` from the
+ * timeline and the text follows:
+ *
+ *   const counter = counterOf(element, (value) => formatNumber(value), 128);
+ *   tl.set(counter, { value: 0 }, 0).to(counter, { value: 128, duration: 2 }, "datos");
+ *
+ * The text depends on the tweened value alone (no callbacks), so any frame
+ * can be rendered on its own. `rest` is what the element shows when no
+ * timeline is in charge: its final figure.
+ */
+export const counterOf = (
+  element: Element,
+  format: (value: number) => string,
+  rest: number,
+): { value: number } => {
+  let current = rest;
+  return {
+    get value() {
+      return current;
+    },
+    set value(next: number) {
+      current = next;
+      const text = format(next);
+      // Keep React's own text node when there is one, instead of replacing it.
+      const node = element.firstChild;
+      if (node && node.nodeType === 3 && !node.nextSibling) {
+        if (node.nodeValue !== text) node.nodeValue = text;
+      } else {
+        element.textContent = text;
+      }
+    },
+  };
+};
+
+/**
+ * A travel along a list of poses, for a camera that follows something through
+ * several shots in one move. Tween its `at` from the timeline: 0 is the first
+ * pose, 1 the second, and fractions pass smoothly from one to the next
+ * (Catmull-Rom, so the move never turns a corner):
+ *
+ *   const travel = pathOf(shots, (shot) => {
+ *     rig.position.x = shot.x;
+ *     dolly.position.z = shot.dolly;
+ *   });
+ *   tl.fromTo(travel, { at: 0 }, { at: shots.length - 1, duration: 3 }, "datos");
+ *
+ * Like counterOf, the pose depends on the tweened value alone (no callbacks).
+ */
+export const pathOf = <Pose extends Record<string, number>>(
+  poses: readonly Pose[],
+  apply: (pose: Pose) => void,
+): { at: number } => {
+  const last = poses.length - 1;
+  const keys = Object.keys(poses[0] ?? {}) as (keyof Pose)[];
+  let current = 0;
+  return {
+    get at() {
+      return current;
+    },
+    set at(next: number) {
+      current = next;
+      if (last < 0) return;
+      const index = Math.min(Math.max(0, last - 1), Math.max(0, Math.floor(next)));
+      const t = Math.min(1, Math.max(0, next - index));
+      const before = poses[Math.max(0, index - 1)];
+      const from = poses[index];
+      const to = poses[Math.min(last, index + 1)];
+      const after = poses[Math.min(last, index + 2)];
+      const pose = {} as Record<keyof Pose, number>;
+      for (const key of keys) {
+        const [a, b, c, d] = [before[key], from[key], to[key], after[key]];
+        pose[key] =
+          0.5 *
+          (2 * b +
+            (c - a) * t +
+            (2 * a - 5 * b + 4 * c - d) * t * t +
+            (3 * b - a - 3 * c + d) * t * t * t);
+      }
+      apply(pose as Pose);
+    },
+  };
+};
+
+/**
  * The standard text entrance: kicker first, then the title word by word from
  * behind its mask, the subtitle and whatever is marked `data-mf="extra"`.
  * Plain DOM, so it stays sharp, selectable and indexable.
