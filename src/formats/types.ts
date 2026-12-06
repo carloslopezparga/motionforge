@@ -24,6 +24,11 @@ export type Look = {
     /** Optional equirectangular file in /public/hdri. Overrides lightformers. */
     hdri?: string;
     lightformers: Lightformer[];
+    /**
+     * Colour of the lamps that are IN the picture (street lamps, lit windows,
+     * a desk lamp). Warm by default: it is what makes a night scene inviting.
+     */
+    lamp?: string;
   };
 
   post: {
@@ -40,6 +45,35 @@ export type Look = {
     grain: number;
     vignette: { offset: number; darkness: number } | null;
     toneMapping: "aces" | "agx" | "neutral";
+    /**
+     * Ambient occlusion: the soft darkening where two surfaces meet. `radius`
+     * is in world units (how far a surface shades its neighbours).
+     */
+    ao?: { intensity: number; radius: number } | null;
+    /**
+     * Colour fringes towards the corners, like a real lens: how far red and
+     * blue drift apart at the corner, in pixels of a 1080 px frame. 0 = off.
+     */
+    aberration?: number;
+    /**
+     * Colour grade, after tone mapping. `temperature` < 0 cools the picture;
+     * `shadows` / `highlights` are the tints of the split toning and `mix`
+     * how much of them goes in (0.1 is already visible).
+     */
+    grade?: {
+      contrast: number;
+      saturation: number;
+      temperature: number;
+      shadows: string;
+      highlights: string;
+      mix: number;
+    } | null;
+    /**
+     * Motion blur of final renders: each frame is the average of `samples`
+     * moments spread over `shutter` of a frame (0.5 = a 180° shutter).
+     * Drafts and the web skip it.
+     */
+    motionBlur?: { samples: number; shutter: number } | null;
   };
 
   motion: {

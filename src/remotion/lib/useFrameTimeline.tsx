@@ -1,6 +1,7 @@
 import gsap from "gsap";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
+import { SubFrameClock, type SubFrameSeek } from "../../scenes/parts/SubFrameRenderPass";
 
 /**
  * useFrameTimeline — drives a GSAP timeline from the Remotion frame.
@@ -55,15 +56,15 @@ const renderAt = (timeline: gsap.core.Timeline, seconds: number) => {
   timeline.totalTime(Math.max(0, seconds), true);
 };
 
-export const useFrameTimeline = (build: Build, deps: readonly unknown[]): void => {
+export const useFrameTimeline = (build: Build, deps: readonly unknown[]): SubFrameSeek => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const seconds = frame / fps;
 
   const timeline = useRef<gsap.core.Timeline | null>(null);
-  const latest = useRef({ build, seconds });
+  const latest = useRef({ build, seconds, fps });
   useLayoutEffect(() => {
-    latest.current = { build, seconds };
+    latest.current = { build, seconds, fps };
   });
 
   useLayoutEffect(() => {
@@ -89,6 +90,15 @@ export const useFrameTimeline = (build: Build, deps: readonly unknown[]): void =
       renderAt(timeline.current, seconds);
     }
   }, [seconds]);
+
+  // Motion blur draws each frame several times, a fraction of a frame apart:
+  // this is how the composer asks for those moments. An offset of 0 is the
+  // frame itself, and it is always the last one asked for.
+  return useCallback((offsetInFrames: number) => {
+    if (timeline.current) {
+      renderAt(timeline.current, latest.current.seconds + offsetInFrames / latest.current.fps);
+    }
+  }, []);
 };
 
 /**
@@ -101,6 +111,6 @@ export const FrameTimeline: React.FC<{
   deps: readonly unknown[];
   children?: ReactNode;
 }> = ({ build, deps, children }) => {
-  useFrameTimeline(build, deps);
-  return <>{children}</>;
+  const seek = useFrameTimeline(build, deps);
+  return <SubFrameClock value={seek}>{children}</SubFrameClock>;
 };

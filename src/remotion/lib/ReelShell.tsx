@@ -99,6 +99,8 @@ export const ReelShell: React.FC<ShellProps> = ({
         dpr={scale}
         // Antialiasing happens in the composer's multisampled buffer (PostFX).
         gl={{ antialias: false, powerPreference: "high-performance" }}
+        // Soft shadows for the scenes that have a light casting them (<SunLight>).
+        shadows="percentage"
       >
         <FrameTimeline build={build} deps={deps}>
           {scene}

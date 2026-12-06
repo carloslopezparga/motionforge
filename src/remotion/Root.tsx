@@ -109,14 +109,15 @@ export const RemotionRoot: React.FC = () => {
             subtitulo: "De 2021 a 2025, sin dejar de crecer.",
             guion: "",
             narrador: "cercano" as const,
-            colorPrincipal: "#d6ff3f",
-            colorSecundario: "#2c8c74",
-            fondo: "#07120e",
+            colorPrincipal: "#ff6a4a",
+            colorSecundario: "#4fd6ff",
+            fondo: "#0d1440",
             guias: false,
             datos: [1200, 1900, 3400, 6100, 12800],
             etiquetas: ["2021", "2022", "2023", "2024", "2025"],
             unidad: "clientes",
             contador: "ultimo" as const,
+            nota: "×10 en cuatro años",
           }}
           calculateMetadata={datosMetadata}
         />
@@ -182,14 +183,15 @@ export const RemotionRoot: React.FC = () => {
             subtitulo: "De 2021 a 2025, sin dejar de crecer.",
             guion: "",
             narrador: "cercano" as const,
-            colorPrincipal: "#d6ff3f",
-            colorSecundario: "#2c8c74",
-            fondo: "#07120e",
+            colorPrincipal: "#ff6a4a",
+            colorSecundario: "#4fd6ff",
+            fondo: "#0d1440",
             guias: false,
             datos: [1200, 1900, 3400, 6100, 12800],
             etiquetas: ["2021", "2022", "2023", "2024", "2025"],
             unidad: "clientes",
             contador: "ultimo" as const,
+            nota: "×10 en cuatro años",
           }}
           calculateMetadata={datosMetadata}
         />

@@ -1,62 +1,81 @@
 import {
+  addCallout,
+  addClock,
   addGrain,
   addTitle,
+  cameraMove,
   counterOf,
-  pathOf,
   type BuildOptions,
+  type SceneLens,
   type SceneRefs,
-  type SceneRig,
+  type Shot,
+  type ShotCameraHandle,
   type Transform,
 } from "./shared";
 
 /**
  * Datos — the shared GSAP timeline of the "datos" format: a row of towers
- * rises one by one to the height of its number while a counter keeps the
- * score, the tower that matters lights up, and the camera pulls back for the
- * title.
+ * rises one by one out of a plaza to the height of its number, seen from the
+ * street; the one that matters lights up, the city answers, and the camera
+ * cranes back for the title.
  *
  * The rules every builder follows are at the top of ./shared.ts.
  */
 
 // --- Refs contract ----------------------------------------------------------
 
+/** Something with a light the timeline can dim: 0 is off, 1 fully on. */
+type Dimmer = { level: number };
+
 export type DatosTower = {
-  /** The tower. Its resting pose: standing on the ground at full height. */
+  /** The tower. Its resting pose: standing on the plaza at full height. */
   group: Transform;
-  /** How far under the ground it waits before it rises. */
+  /** How far under the plaza it waits before it rises. */
   depth: number;
   /** The material of its walls: its windows are the emissive part. */
   windows: { emissiveIntensity: number };
   /** Brightness of its windows once they are fully on. */
   windowsOn: number;
-  /** The patch of shade at its feet. */
-  shadow: { opacity: number };
-  /** The lit band on its roof; only highlighted towers have one. */
-  crown: { emissiveIntensity: number } | null;
+  /** The line of LEDs round its roof. */
+  crown: Dimmer;
+  /** Its fins, when they give light: only highlighted towers. */
+  fins: { emissiveIntensity: number } | null;
+  finsOn: number;
+  /** The ring of light of the building site at its foot. */
+  site: Dimmer;
+  /** The sparks of that site: seconds since they started flying. */
+  burst: { time: number };
+  /** How long those sparks fly. */
+  burstLife: number;
   highlighted: boolean;
 };
 
-/**
- * A place for the camera: where its rig stands (`cameraOrbit.position`, 0 = on
- * the framed shot's target) and how far it has come in (`cameraDolly.position.z`,
- * 0 = the framed shot's distance, negative = closer).
- */
-export type CameraShot = { x: number; y: number; z: number; dolly: number };
-
-export type DatosThree = SceneRig & {
+export type DatosThree = SceneLens & {
+  camera: ShotCameraHandle;
+  /** Where the camera stands at each beat, worked out for the frame's shape. */
+  shots: {
+    /** Before anything rises. */
+    open: Shot;
+    /** One per tower: where the camera is when that tower tops out. */
+    rise: Shot[];
+    /** Low and close on the highlighted tower. */
+    hero: Shot;
+    /** The whole row, with room for the title. */
+    wide: Shot;
+    /** The same a step closer: where the video ends. */
+    close: Shot;
+  };
   /** One per number, left to right. */
   towers: DatosTower[];
-  /** Brightness of a crown once it is on. */
-  crownOn: number;
-  /** Camera distance of the framed shot: dolly moves are fractions of it. */
-  cameraDistance: number;
-  /**
-   * One shot per tower: the one that holds everything risen once that tower
-   * is up. The camera travels through them as the row grows.
-   */
-  shots: CameraShot[];
-  /** The shot the highlight is seen from. */
-  heroShot: CameraShot;
+  /** The windows of the city around, in groups from left to right. */
+  city: { emissiveIntensity: number }[];
+  cityOn: number;
+  /** The street lamps. */
+  lamps: Dimmer[];
+  /** The light the highlighted tower throws around it. */
+  beam: Dimmer | null;
+  /** Traffic, the lights adrift in the air, the beacon: seconds of the video. */
+  clock: { time: number };
 };
 
 export type DatosRefs = SceneRefs<DatosThree>;
@@ -79,7 +98,7 @@ export type DatosTimelineParams = {
   values: number[];
   /** Which towers are the highlighted ones. */
   highlighted: boolean[];
-  /** What the big counter shows once each tower has risen. */
+  /** What the counter shows once each tower has risen. */
   steps: number[];
   /** How the counter and the tower labels write a number. */
   format: (value: number) => string;
@@ -90,24 +109,26 @@ export type DatosOptions = BuildOptions<DatosCues, DatosTimelineParams>;
 
 export const DATOS_CUES: DatosCues = {
   datos: 0.5,
-  destaca: 3.5,
-  titulo: 5,
-  cierre: 6.9,
+  destaca: 4.4,
+  titulo: 6.3,
+  cierre: 8.3,
 };
 
 /** Longest a tower takes to rise, in seconds. */
-const RISE = 0.9;
+const RISE = 1.15;
 /** Every tower is up this long before the highlight. */
-const SETTLE = 0.25;
+const SETTLE = 0.3;
+/** A tower shoots a little past its height and settles back. */
+const RISE_EASE = "back.out(1.15)";
 
 export const resolveDatosTiming = (options: Pick<DatosOptions, "cues" | "duration">) => {
   const cues = { ...DATOS_CUES, ...options.cues };
   // Keep the beats in order even if a voice cue lands oddly.
   cues.datos = Math.max(0.1, cues.datos);
-  cues.destaca = Math.max(cues.datos + 1.6, cues.destaca);
-  cues.titulo = Math.max(cues.destaca + 1, cues.titulo);
+  cues.destaca = Math.max(cues.datos + 1.8, cues.destaca);
+  cues.titulo = Math.max(cues.destaca + 1.2, cues.titulo);
   cues.cierre = Math.max(cues.titulo + 1, cues.cierre);
-  const duration = Math.max(options.duration ?? cues.cierre + 2.1, cues.cierre + 1);
+  const duration = Math.max(options.duration ?? cues.cierre + 2.2, cues.cierre + 1);
   return { cues, duration };
 };
 
@@ -121,7 +142,7 @@ export const buildDatos = (
 ): void => {
   const { look, params } = options;
   const { cues, duration } = resolveDatosTiming(options);
-  const { motion, post } = look;
+  const { post } = look;
 
   tl.addLabel("intro", 0)
     .addLabel("datos", cues.datos)
@@ -137,120 +158,118 @@ export const buildDatos = (
 
   // The towers rise one after another and are all up a moment before `destaca`.
   const span = cues.destaca - cues.datos - SETTLE;
-  const rise = Math.min(RISE, span * 0.6);
+  const rise = Math.min(RISE, span * 0.55);
   const gap = count > 1 ? (span - rise) / (count - 1) : 0;
   const startOf = (index: number) => cues.datos + index * gap;
-  // The camera starts back for the framed shot before the title comes in, so
-  // the labels of the towers are out of its way; and each camera move ends
-  // before the next one starts, whatever the cues.
-  const back = Math.max(cues.destaca + 0.7, cues.titulo - 0.6);
+  // The camera leaves the highlighted tower in time to be back for the title.
+  const onHero = cues.destaca + Math.min(1, (cues.titulo - cues.destaca) * 0.5);
+  const back = Math.max(onHero + 0.2, cues.titulo - 0.55);
+  const onWide = Math.min(cues.cierre, back + 1.6);
 
   if (three) {
-    const distance = three.cameraDistance;
-    const shots = three.shots;
-    const first = shots[0];
-    const hero = three.heroShot;
-    const toHero = Math.min(1.2, back - cues.destaca);
-    const toFrame = Math.min(1.4, cues.cierre - back);
+    const { shots } = three;
 
     addGrain(tl, three.grain, duration);
+    addClock(tl, three.clock, duration);
 
-    // DATOS (camera) — one move through a shot per tower: close on the first
-    // lot, pulling back and along the row as it grows, and already holding the
-    // last tower before it tops out.
-    const travel = pathOf(shots, (shot) => {
-      three.cameraOrbit.position.x = shot.x;
-      three.cameraOrbit.position.y = shot.y;
-      three.cameraOrbit.position.z = shot.z;
-      three.cameraDolly.position.z = shot.dolly;
+    // CAMERA — one unbroken move: along the kerb as the row grows, pulling
+    // back as the towers get taller, in close under the one that matters and
+    // up and away for the title. The focus travels with it.
+    const keys: { at: number; shot: Shot }[] = [{ at: 0, shot: shots.open }];
+    shots.rise.forEach((shot, index) => {
+      keys.push({ at: startOf(index) + rise * 0.9, shot });
     });
-    tl.fromTo(
-      travel,
-      { at: 0 },
-      {
-        at: shots.length - 1,
-        duration: startOf(count - 1) + rise * 0.6 - cues.datos,
-        ease: "sine.inOut",
-      },
-      "datos",
-    );
+    keys.push({ at: onHero, shot: shots.hero });
+    if (back - onHero > 0.3) keys.push({ at: back, shot: shots.hero });
+    keys.push({ at: onWide, shot: shots.wide });
+    keys.push({ at: Math.max(duration, onWide + 0.5), shot: shots.close });
+    const move = cameraMove(three.camera, keys, { drift: 0.045 });
+    tl.fromTo(move, { time: 0 }, { time: duration, duration, ease: "none" }, 0);
 
-    // INTRO — the camera settles on the empty lots, and keeps drifting round
-    // the row for as long as the towers rise.
-    tl.fromTo(
-      three.cameraDolly.position,
-      { z: first.dolly + distance * 0.07 },
-      { z: first.dolly, duration: cues.datos, ease: "power2.out" },
-      0,
-    );
-    tl.fromTo(
-      three.cameraOrbit.rotation,
-      { y: -0.16, x: 0.03 },
-      { y: 0.05, x: 0, duration: cues.destaca, ease: "sine.inOut" },
-      0,
-    );
-    if (three.dof) {
+    // INTRO — the street lamps come on one after another.
+    three.lamps.forEach((lamp, index) => {
       tl.fromTo(
-        three.dof,
-        { bokehScale: post.dof.bokehScale * 2.4 },
-        { bokehScale: post.dof.bokehScale, duration: cues.datos + 1, ease: "power2.out" },
-        0,
+        lamp,
+        { level: 0.04 },
+        { level: 1, duration: 0.22, ease: "rough({ strength: 2, points: 6, randomize: false })" },
+        0.08 + index * 0.11,
       );
-    }
+    });
 
-    // DATOS — each tower comes out of the ground; its windows come on as it
-    // tops out. The highlighted ones hold back half their light for later.
+    // DATOS — each tower comes out of its building site; its crown lights
+    // when it tops out and its windows follow. The highlighted ones hold
+    // back part of their light for later.
     three.towers.forEach((tower, index) => {
       const at = startOf(index);
+      tl.fromTo(tower.site, { level: 0 }, { level: 1, duration: 0.18, ease: "power2.out" }, Math.max(0, at - 0.18));
+      tl.to(tower.site, { level: 0, duration: 0.5, ease: "power2.in" }, at + rise * 0.75);
+      tl.fromTo(
+        tower.burst,
+        { time: 0 },
+        { time: tower.burstLife, duration: tower.burstLife, ease: "none" },
+        at,
+      );
       tl.fromTo(
         tower.group.position,
         { y: -tower.depth },
-        { y: 0, duration: rise, ease: motion.reveal },
+        { y: 0, duration: rise, ease: RISE_EASE },
         at,
       );
-      tl.from(tower.shadow, { opacity: 0, duration: rise, ease: "power2.out" }, at);
       tl.fromTo(
         tower.windows,
-        { emissiveIntensity: 0 },
+        { emissiveIntensity: tower.windowsOn * 0.08 },
         {
-          emissiveIntensity: tower.windowsOn * (tower.highlighted ? 0.5 : 1),
-          duration: 0.6,
+          emissiveIntensity: tower.windowsOn * (tower.highlighted ? 0.5 : 0.85),
+          duration: 0.7,
           ease: "power2.out",
         },
-        at + rise * 0.45,
+        at + rise * 0.55,
       );
+      tl.fromTo(
+        tower.crown,
+        { level: 0 },
+        { level: 1, duration: 0.3, ease: "back.out(3)" },
+        at + rise * 0.8,
+      );
+      if (tower.fins) {
+        tl.fromTo(
+          tower.fins,
+          { emissiveIntensity: tower.finsOn * 0.12 },
+          { emissiveIntensity: tower.finsOn, duration: 0.5, ease: "power2.out" },
+          "destaca",
+        );
+      }
     });
 
-    // DESTACA — the tower that matters lights up, the rest step back, and the
-    // camera leans towards it.
+    // DESTACA — the tower that matters lights up, the rest step back, and
+    // the city switches its windows on from one side to the other.
     for (const tower of three.towers) {
-      if (tower.highlighted) {
-        tl.to(
-          tower.windows,
-          { emissiveIntensity: tower.windowsOn, duration: 0.45, ease: "power2.out" },
-          "destaca",
-        );
-      } else {
-        tl.to(
-          tower.windows,
-          { emissiveIntensity: tower.windowsOn * 0.55, duration: 0.8, ease: "power2.inOut" },
-          "destaca",
-        );
-      }
-      if (tower.crown) {
-        tl.fromTo(
-          tower.crown,
-          { emissiveIntensity: 0 },
-          { emissiveIntensity: three.crownOn, duration: 0.35, ease: "power2.out" },
-          "destaca",
-        );
-      }
+      tl.to(
+        tower.windows,
+        {
+          emissiveIntensity: tower.windowsOn * (tower.highlighted ? 1 : 0.6),
+          duration: tower.highlighted ? 0.45 : 0.8,
+          ease: tower.highlighted ? "power2.out" : "power2.inOut",
+        },
+        "destaca",
+      );
     }
+    if (three.beam) {
+      tl.fromTo(three.beam, { level: 0 }, { level: 1, duration: 0.5, ease: "power2.out" }, "destaca");
+    }
+    three.city.forEach((group, index) => {
+      tl.fromTo(
+        group,
+        { emissiveIntensity: three.cityOn * 0.38 },
+        { emissiveIntensity: three.cityOn, duration: 0.7, ease: "power1.inOut" },
+        `destaca+=${0.25 + index * 0.28}`,
+      );
+    });
     if (three.bloom) {
       tl.fromTo(
         three.bloom,
         { intensity: post.bloom.intensity },
-        { intensity: post.bloom.intensity * 2.4, duration: 0.16, ease: "power2.out" },
+        { intensity: post.bloom.intensity * 2, duration: 0.16, ease: "power2.out" },
         "destaca",
       ).to(
         three.bloom,
@@ -258,83 +277,36 @@ export const buildDatos = (
         "destaca+=0.16",
       );
     }
-    tl.to(
-      three.cameraDolly.position,
-      { z: hero.dolly, duration: toHero, ease: motion.camera },
-      "destaca",
-    );
-    tl.to(
-      three.cameraOrbit.position,
-      { x: hero.x, y: hero.y, z: hero.z, duration: toHero, ease: motion.camera },
-      "destaca",
-    );
-    tl.to(
-      three.cameraOrbit.rotation,
-      { y: 0.12, duration: toHero, ease: motion.camera },
-      "destaca",
-    );
-
-    // TITULO — pull back to the framed shot, which leaves room for the title.
-    tl.to(three.cameraDolly.position, { z: 0, duration: toFrame, ease: motion.camera }, back);
-    tl.to(
-      three.cameraOrbit.position,
-      { x: 0, y: 0, z: 0, duration: toFrame, ease: motion.camera },
-      back,
-    );
-    tl.to(
-      three.cameraOrbit.rotation,
-      { y: 0, x: 0, duration: toFrame, ease: motion.camera },
-      back,
-    );
-
-    // CIERRE — a last, slow push-in so the final hold never goes dead.
-    tl.to(
-      three.cameraDolly.position,
-      { z: -0.05 * distance, duration: duration - cues.cierre, ease: "sine.out" },
-      "cierre",
-    );
-    tl.to(
-      three.cameraOrbit.rotation,
-      { y: 0.06, duration: duration - cues.cierre, ease: "sine.inOut" },
-      "cierre",
-    );
   }
 
-  // Tower labels: plain DOM, pinned to the towers by the scene (<Anchor>).
+  // Tower labels: plain DOM, pinned to the roofs by the scene (<Anchor>).
   const scope = refs.dom.scope;
   const tops = all(scope, "tower-top");
   const values = all(scope, "tower-value");
-  const bases = all(scope, "tower-base");
-  const labels = [...tops, ...bases];
 
   if (!three) {
     // No canvas, nothing to pin them to.
-    if (labels.length) tl.set(labels, { autoAlpha: 0 }, 0);
+    if (tops.length) tl.set(tops, { autoAlpha: 0 }, 0);
   } else {
     for (let index = 0; index < count; index++) {
       const at = startOf(index);
-      if (bases[index]) {
-        tl.fromTo(
-          bases[index],
-          { autoAlpha: 0, y: -8 },
-          { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" },
-          at,
-        );
-      }
       if (tops[index]) {
         tl.fromTo(
           tops[index],
-          { autoAlpha: 0 },
-          { autoAlpha: 1, duration: 0.3, ease: "power2.out" },
-          at + rise * 0.12,
+          { autoAlpha: 0, y: 10 },
+          { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" },
+          at + rise * 0.2,
         );
         if (params?.highlighted[index]) {
           tl.fromTo(
             tops[index],
             { scale: 1 },
-            { scale: 1.22, duration: 0.16, ease: "power2.out", transformOrigin: "50% 100%" },
+            { scale: 1.18, duration: 0.16, ease: "power2.out", transformOrigin: "50% 100%" },
             "destaca",
           ).to(tops[index], { scale: 1, duration: 0.6, ease: "power2.inOut" }, "destaca+=0.16");
+        } else {
+          // Only the figure that matters stays for the title.
+          tl.to(tops[index], { autoAlpha: 0, duration: 0.4, ease: "power1.in" }, back);
         }
       }
       // The label counts up with its tower, on the same curve.
@@ -343,35 +315,32 @@ export const buildDatos = (
         tl.fromTo(
           figure,
           { value: 0 },
-          { value: params.values[index] ?? 0, duration: rise, ease: motion.reveal },
+          { value: params.values[index] ?? 0, duration: rise, ease: "power3.out" },
           at,
         );
       }
     }
   }
 
-  // The big counter: it steps from one tower's figure to the next.
+  // The fine label that says what the highlight means.
+  addCallout(tl, scope?.querySelector('[data-mf="callout"]'), "destaca+=0.55", back - 0.1);
+
+  // The counter: a fine line that keeps the score from the first tower on.
   const counterBox = scope?.querySelector('[data-mf="counter"]') ?? null;
   const counterValue = scope?.querySelector('[data-mf="counter-value"]') ?? null;
   if (counterBox) {
     tl.fromTo(
       counterBox,
-      { autoAlpha: 0, y: 28 },
-      { autoAlpha: 1, y: 0, duration: 0.55, ease: "power3.out" },
-      "datos",
+      { autoAlpha: 0, y: 14 },
+      { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" },
+      0.15,
     );
-    tl.fromTo(
-      counterBox,
-      { scale: 1 },
-      { scale: 1.06, duration: 0.16, ease: "power2.out", transformOrigin: "0% 70%" },
-      "destaca",
-    ).to(counterBox, { scale: 1, duration: 0.6, ease: "power2.inOut" }, "destaca+=0.16");
   }
   if (counterValue && params && params.steps.length > 0) {
     const counter = counterOf(counterValue, params.format, params.steps[params.steps.length - 1]);
     tl.set(counter, { value: 0 }, 0);
     params.steps.forEach((value, index) => {
-      tl.to(counter, { value, duration: rise, ease: motion.reveal }, startOf(index));
+      tl.to(counter, { value, duration: rise, ease: "power3.out" }, startOf(index));
     });
   }
 

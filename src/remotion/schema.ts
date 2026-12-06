@@ -1,6 +1,13 @@
 import { zColor } from "@remotion/zod-types";
 import { z } from "zod";
-import { CONTADORES, DATOS_MAX, DATOS_MIN, ETIQUETA_MAX, UNIDAD_MAX } from "../formats/datos";
+import {
+  CONTADORES,
+  DATOS_MAX,
+  DATOS_MIN,
+  ETIQUETA_MAX,
+  NOTA_MAX,
+  UNIDAD_MAX,
+} from "../formats/datos";
 import { PRODUCTOS } from "../formats/producto";
 import type { LookPatch } from "../formats/types";
 import type { VoiceTrack } from "./lib/voice";
@@ -78,6 +85,8 @@ export const datosSchema = z.object({
   unidad: z.string().max(UNIDAD_MAX),
   /** The figure the counter ends on, and the tower that is highlighted. */
   contador: z.enum(CONTADORES),
+  /** A short line next to the highlighted tower, with a leader line. May be empty. */
+  nota: z.string().max(NOTA_MAX),
 });
 export type DatosProps = z.infer<typeof datosSchema> & VideoExtras;
 

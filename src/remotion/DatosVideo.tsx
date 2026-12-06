@@ -4,6 +4,7 @@ import { patchLook, resolvePalette } from "../formats/palette";
 import { Datos, type DatosParams } from "../scenes/Datos";
 import { DATOS_CUES, buildDatos, type DatosThree, type DatosTimelineParams } from "../timelines/datos";
 import { collectSceneDom, cuesFromVoice } from "../timelines/shared";
+import { Callout } from "./lib/Callout";
 import { ReelShell, ReelTitle, resolveAsset, useReelLayout } from "./lib/ReelShell";
 import type { DatosProps } from "./schema";
 
@@ -11,15 +12,15 @@ import type { DatosProps } from "./schema";
 const PIN: CSSProperties = { position: "absolute", left: 0, top: 0, width: 0, height: 0 };
 
 /** Size of the figures over the towers (px of a 1080 px frame), by how many towers share the row. */
-const LABEL_SIZE = [34, 34, 34, 34, 34, 32, 29, 26, 23];
+const LABEL_SIZE = [46, 46, 46, 46, 44, 42, 38, 34, 30];
 
 /**
  * The "datos" format as a video. One component, two framings:
- *   - tall (9:16 reel): counter and title on top, the city underneath;
- *   - wide (16:9): counter and title on the left, the city on the right.
+ *   - tall (9:16 reel): counter and title on top, the avenue underneath;
+ *   - wide (16:9): counter and title on the left, the row of towers on the right.
  *
- * All the text is DOM: the counter sits above the title, and the labels of
- * the towers are pinned to them by the scene.
+ * All the text is DOM: the figure over each tower and the note next to the
+ * highlighted one are pinned to the scene; the counter sits above the title.
  */
 export const DatosVideo: React.FC<DatosProps> = ({
   titulo,
@@ -34,9 +35,10 @@ export const DatosVideo: React.FC<DatosProps> = ({
   etiquetas,
   unidad,
   contador,
+  nota,
 }) => {
   const layout = useReelLayout();
-  const { tall, k, duration, width, safe } = layout;
+  const { tall, k, duration, safe } = layout;
 
   const palette = useMemo(
     () => resolvePalette({ colorPrincipal, colorSecundario, fondo }, format.colores),
@@ -54,16 +56,7 @@ export const DatosVideo: React.FC<DatosProps> = ({
     [data, labelsKey],
   );
 
-  const params = useMemo<DatosParams>(
-    () => ({
-      datos: data.values,
-      contador,
-      closeUp: tall
-        ? { zoom: 2.2, width: 0.82, height: 0.4, lift: 0.18 }
-        : { zoom: 2, width: 0.46, height: 0.62, lift: 0.16 },
-    }),
-    [data, contador, tall],
-  );
+  const params = useMemo<DatosParams>(() => ({ datos: data.values, contador }), [data, contador]);
 
   const timelineParams = useMemo<DatosTimelineParams>(
     () => ({
@@ -92,23 +85,19 @@ export const DatosVideo: React.FC<DatosProps> = ({
     [palette, look, cues, duration, timelineParams],
   );
 
-  const placement = useMemo<[number, number]>(() => (tall ? [0, -0.11] : [0.44, -0.08]), [tall]);
-  const fill = useMemo<[number, number]>(() => (tall ? [0.78, 0.26] : [0.4, 0.5]), [tall]);
-
-  // --- Counter -------------------------------------------------------------------
   const unit = unidad.trim();
   // A symbol (%, €, k) reads as part of the figure; a word is its caption.
   const symbol = unit.length > 0 && unit.length <= 2;
   const total = formatNumber(data.steps[data.steps.length - 1] ?? 0, data.decimals);
-  const room = tall ? width - safe.left - safe.right : 820 * k;
-  // Widths in em of the display face, on the generous side.
-  const ems = total.length * 0.5 + (symbol ? 0.1 + unit.length * 0.42 : unit ? 0.14 + unit.length * 0.19 : 0);
-  const counterSize = Math.min((tall ? 190 : 216) * k, room / Math.max(1, ems));
+  const note = nota.trim();
+  // The note leaves the tower towards the rest of the row, where there is room.
+  const side = data.hero >= (data.values.length - 1) / 2 ? -1 : 1;
 
   // --- Tower labels --------------------------------------------------------------
   const longest = Math.max(...data.values.map((value) => formatCompact(value, data.decimals).length));
-  const valueSize = LABEL_SIZE[data.values.length] * Math.min(1, 6 / longest) * k;
-  const halo = `0 0 ${6 * k}px ${palette.background}, 0 0 ${2 * k}px ${palette.background}`;
+  const valueSize = LABEL_SIZE[data.values.length] * Math.min(1, 6 / longest) * (tall ? 0.86 : 1) * k;
+  // Text over a picture: a soft dark halo, never a box.
+  const halo = `0 ${2 * k}px ${14 * k}px ${palette.background}, 0 0 ${4 * k}px ${palette.background}`;
 
   return (
     <ReelShell
@@ -116,15 +105,13 @@ export const DatosVideo: React.FC<DatosProps> = ({
       voz={voz}
       guias={guias}
       build={build}
-      deps={[build, titulo, subtitulo, unit, labels]}
+      deps={[build, titulo, subtitulo, unit, labels, note, side]}
       overlay={overlay}
       scene={
         <Datos
           palette={palette}
           look={look}
           refs={three}
-          placement={placement}
-          fill={fill}
           quality="max"
           resolveAsset={resolveAsset}
           anchors={overlay}
@@ -132,67 +119,70 @@ export const DatosVideo: React.FC<DatosProps> = ({
         />
       }
     >
-      {data.values.map((value, index) => (
-        <div key={`top-${index}`} data-mf-anchor={`top-${index}`} style={PIN}>
-          <div
-            style={{
-              position: "absolute",
-              left: 0,
-              bottom: 0,
-              transform: "translateX(-50%)",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <div
-              data-mf="tower-top"
-              style={{
-                fontFamily: "var(--font-mf-sans), sans-serif",
-                fontSize: valueSize * (data.highlighted[index] ? 1.14 : 1),
-                fontWeight: 600,
-                lineHeight: 1,
-                fontVariantNumeric: "tabular-nums",
-                color: data.highlighted[index] ? palette.highlight : palette.text,
-                textShadow: halo,
-              }}
-            >
-              <span data-mf="tower-value">{formatCompact(value, data.decimals)}</span>
-            </div>
-          </div>
-        </div>
-      ))}
-
-      {labels.map((label, index) =>
-        label ? (
-          <div key={`base-${index}`} data-mf-anchor={`base-${index}`} style={PIN}>
+      {data.values.map((value, index) => {
+        const highlighted = data.highlighted[index];
+        const size = valueSize * (highlighted && contador !== "total" ? 1.5 : 1);
+        return (
+          <div key={`top-${index}`} data-mf-anchor={`top-${index}`} style={PIN}>
             <div
               style={{
                 position: "absolute",
                 left: 0,
-                top: 0,
+                bottom: 0,
                 transform: "translateX(-50%)",
                 whiteSpace: "nowrap",
+                textAlign: "center",
               }}
             >
-              <div
-                data-mf="tower-base"
-                style={{
-                  fontFamily: "var(--font-mf-mono), monospace",
-                  fontSize: Math.min(24 * k, valueSize * 0.82),
-                  lineHeight: 1,
-                  textTransform: "uppercase",
-                  color: palette.textMuted,
-                  textShadow: halo,
-                }}
-              >
-                {label}
+              <div data-mf="tower-top" style={{ textShadow: halo }}>
+                <div
+                  style={{
+                    fontFamily: "var(--font-mf-display), sans-serif",
+                    fontSize: size,
+                    fontWeight: 800,
+                    lineHeight: 1,
+                    letterSpacing: "-0.01em",
+                    fontVariantNumeric: "tabular-nums",
+                    color: palette.text,
+                  }}
+                >
+                  <span data-mf="tower-value">{formatCompact(value, data.decimals)}</span>
+                </div>
+                {labels[index] ? (
+                  <div
+                    style={{
+                      marginTop: 7 * k,
+                      fontFamily: "var(--font-mf-mono), monospace",
+                      fontSize: Math.max(17 * k, valueSize * 0.46),
+                      lineHeight: 1,
+                      letterSpacing: "0.12em",
+                      textTransform: "uppercase",
+                      color: highlighted ? palette.highlight : palette.textMuted,
+                    }}
+                  >
+                    {labels[index]}
+                  </div>
+                ) : null}
               </div>
             </div>
           </div>
-        ) : (
-          // Keeps the labels in step with their towers when one has no text.
-          <div key={`base-${index}`} data-mf="tower-base" hidden />
-        ),
-      )}
+        );
+      })}
+
+      {note ? (
+        <Callout
+          anchor="note"
+          text={note}
+          side={side}
+          color={palette.text}
+          accent={palette.highlight}
+          backdrop={palette.background}
+          k={k}
+          reach={tall ? 96 : 170}
+          climb={tall ? 86 : 64}
+          width={tall ? 330 : 460}
+        />
+      ) : null}
 
       <ReelTitle
         titulo={titulo}
@@ -200,38 +190,56 @@ export const DatosVideo: React.FC<DatosProps> = ({
         palette={palette}
         look={look}
         layout={layout}
-        size={tall ? 112 : 124}
+        size={tall ? 112 : 116}
+        style={{
+          textShadow: `0 ${4 * k}px ${40 * k}px ${palette.background}, 0 0 ${8 * k}px ${palette.background}`,
+          // In 16:9 the block hangs from the top, over the sky: the counter is
+          // there from the first second and the title lands under it.
+          ...(tall ? null : { justifyContent: "flex-start", paddingTop: safe.top + 56 * k }),
+        }}
         lead={
           <p
             data-mf="counter"
             style={{
               margin: 0,
-              marginBottom: 18 * k,
-              fontFamily: "var(--font-mf-display), sans-serif",
-              fontSize: counterSize,
-              fontWeight: 800,
-              lineHeight: 0.86,
-              letterSpacing: "-0.01em",
-              fontVariantNumeric: "tabular-nums",
+              marginBottom: 20 * k,
+              display: "flex",
+              alignItems: "baseline",
+              gap: 14 * k,
               whiteSpace: "nowrap",
               color: palette.highlight,
             }}
           >
-            <span data-mf="counter-value">{total}</span>
-            {unit ? (
+            <span
+              aria-hidden
+              style={{
+                alignSelf: "center",
+                width: 40 * k,
+                height: Math.max(2, 3 * k),
+                background: palette.highlight,
+              }}
+            />
+            <span
+              style={{
+                fontFamily: "var(--font-mf-display), sans-serif",
+                fontSize: 58 * k,
+                fontWeight: 800,
+                lineHeight: 1,
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              <span data-mf="counter-value">{total}</span>
+              {symbol ? <span style={{ marginLeft: "0.06em" }}>{unit}</span> : null}
+            </span>
+            {unit && !symbol ? (
               <span
-                style={
-                  symbol
-                    ? { fontSize: "0.62em", marginLeft: "0.08em" }
-                    : {
-                        fontSize: "0.3em",
-                        marginLeft: "0.42em",
-                        fontWeight: 700,
-                        letterSpacing: "0.02em",
-                        textTransform: "uppercase",
-                        color: palette.text,
-                      }
-                }
+                style={{
+                  fontFamily: "var(--font-mf-mono), monospace",
+                  fontSize: 26 * k,
+                  letterSpacing: "0.14em",
+                  textTransform: "uppercase",
+                  color: palette.text,
+                }}
               >
                 {unit}
               </span>

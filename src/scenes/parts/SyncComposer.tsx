@@ -12,10 +12,10 @@ import {
   EffectComposer as ComposerImpl,
   EffectPass,
   Pass,
-  RenderPass,
 } from "postprocessing";
-import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { use, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { HalfFloatType, NoToneMapping, Vector2, type Camera, type Group } from "three";
+import { SubFrameClock, SubFrameRenderPass } from "./SubFrameRenderPass";
 
 /**
  * Synchronous replacement for <EffectComposer> from @react-three/postprocessing.
@@ -29,10 +29,15 @@ import { HalfFloatType, NoToneMapping, Vector2, type Camera, type Group } from "
  * This one builds the composer and its passes in layout effects of the same
  * commit that mounts the scene, so the very first draw already has the full
  * chain. It keeps using the library's effect components (<Bloom>,
- * <DepthOfField>, <ToneMapping>, <Vignette>...) as children.
+ * <DepthOfField>, <ToneMapping>, <Vignette>...) as children, and it also
+ * takes whole passes (the ambient occlusion of n8ao, for one).
  *
  * Not supported (they need the stock composer's normal pass or selection
- * plumbing): SSAO, N8AO, Outline, SelectiveBloom.
+ * plumbing): SSAO, Outline, SelectiveBloom.
+ *
+ * Motion blur lives here too, because it is a way of DRAWING the scene: with
+ * `motionBlur` and a clock to ask (Remotion's <FrameTimeline>), every frame is
+ * the average of several moments. See SubFrameRenderPass.ts.
  *
  * Architecture note: this is the only useFrame in the project and it only
  * DRAWS. It never animates anything; all motion comes from the GSAP timeline.
@@ -50,8 +55,10 @@ const readsMainUv = (effect: Effect) => /mainUv/.test(effect.getFragmentShader()
 
 /**
  * Merge consecutive effects into as few EffectPass instances as possible.
- * Two convolution effects (blur, depth of field...) cannot share a pass, and
- * a convolution cannot share one with an effect that offsets the UVs.
+ * A convolution effect (blur, depth of field, lens fringes...) reads the
+ * picture its pass was handed, not what the effects before it made of it, so
+ * it always opens a new pass; and it cannot share one with an effect that
+ * offsets the UVs.
  */
 const buildPasses = (nodes: Node[], camera: Camera) => {
   const passes: { pass: Pass; generated: boolean }[] = [];
@@ -71,11 +78,7 @@ const buildPasses = (nodes: Node[], camera: Camera) => {
     for (let next = nodes[i + 1]; next instanceof Effect; next = nodes[i + 1]) {
       const nextConvolution = isConvolution(next);
       const nextMainUv = readsMainUv(next);
-      if (
-        (convolution && nextConvolution) ||
-        (convolution && nextMainUv) ||
-        (mainUv && nextConvolution)
-      ) {
+      if (nextConvolution || (convolution && nextMainUv)) {
         break;
       }
       effects.push(next);
@@ -102,10 +105,16 @@ const glSize = new Vector2();
 export function SyncComposer({
   children,
   multisampling = 4,
+  motionBlur = null,
 }: {
   children: ReactNode;
   multisampling?: number;
+  /** Sub-frames per frame and how long the shutter is open. null = off. */
+  motionBlur?: { samples: number; shutter: number } | null;
 }) {
+  const seek = use(SubFrameClock);
+  const samples = motionBlur && seek ? motionBlur.samples : 1;
+  const shutter = motionBlur?.shutter ?? 0.5;
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
@@ -124,7 +133,11 @@ export function SyncComposer({
       multisampling: Math.min(multisampling, gl.capabilities.maxSamples),
       frameBufferType: HalfFloatType,
     });
-    composer.addPass(new RenderPass(scene, camera));
+    const render = new SubFrameRenderPass(scene, camera);
+    render.samples = samples;
+    render.shutter = shutter;
+    render.seek = seek;
+    composer.addPass(render);
 
     const state: Live = {
       composer,
@@ -144,7 +157,7 @@ export function SyncComposer({
       gl.toneMapping = previousToneMapping;
       gl.autoClear = previousAutoClear;
     };
-  }, [gl, scene, camera, multisampling]);
+  }, [gl, scene, camera, multisampling, samples, shutter, seek]);
 
   // 2. Effect passes. Runs on every commit but only rebuilds when the effect
   //    instances under the group actually changed.

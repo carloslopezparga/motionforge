@@ -9,6 +9,7 @@ export const DATOS_MIN = 2;
 export const DATOS_MAX = 8;
 export const ETIQUETA_MAX = 8;
 export const UNIDAD_MAX = 14;
+export const NOTA_MAX = 26;
 
 const decimalsOf = (value: number): number => {
   const text = String(value);
@@ -89,44 +90,61 @@ export const formatCompact = (value: number, decimals = 0): string => {
 };
 
 /**
- * Datos en edificios — a district at night where a row of towers is a bar
- * chart: each tower rises to its number, a counter keeps the score and the
- * tower that matters lights up.
+ * Datos en edificios — an avenue at blue hour, seen from the pavement, where
+ * a row of towers is a bar chart you look up at: each tower rises to its
+ * number, a counter keeps the score and the tower that matters lights up.
  */
 export const datos: FormatMeta = {
   id: "datos",
   nombre: "Datos en edificios",
   descripcion:
-    "Una ciudad donde cada torre es un dato: suben una a una hasta su altura mientras un contador lleva la cuenta, y la que importa se enciende.",
+    "Una avenida al anochecer, vista desde la acera: cada torre es un dato y sube hasta su altura mientras un contador lleva la cuenta. La que importa se enciende y la ciudad le responde.",
   cuando:
     "Contar una cifra o una evolución: crecimiento por años, comparativas, resultados, hitos. De 2 a 8 números.",
   narradorSugerido: "cercano",
 
   colores: {
-    colorPrincipal: "#d6ff3f",
-    colorSecundario: "#2c8c74",
-    fondo: "#07120e",
+    colorPrincipal: "#ff6a4a",
+    colorSecundario: "#4fd6ff",
+    fondo: "#0d1440",
   },
 
   look: {
     lighting: {
-      environmentIntensity: 1,
+      // A street is lit by its own lamps and windows (real lights in the
+      // scene); the environment only gives glass and wet ground something to
+      // reflect.
+      environmentIntensity: 0.55,
       lightformers: [
-        // Key: a big soft box above the camera's side of the row
-        { form: "rect", color: "#ffffff", intensity: 3, position: [5, 6, 5], scale: [8, 6] },
-        // Cool fill from the other side, so the side walls are not flat
-        { form: "rect", color: "#dfe9ff", intensity: 1.1, position: [-6, 3, 4], scale: [5, 6] },
-        // Rim from behind in the main colour: the edge of every roof
-        { form: "rect", color: "@principal", intensity: 2.2, position: [-2, 3, -7], scale: [10, 3] },
-        // Top light: roofs read lighter than walls
-        { form: "circle", color: "#ffffff", intensity: 1.6, position: [0, 8, 0], scale: 7 },
+        // What is left of the sunset, low behind the row: the warm edge of every tower
+        { form: "rect", color: "@principal", intensity: 1.3, position: [-6, 1.5, -9], scale: [16, 3] },
+        // The sky overhead: a cool wash, so no roof is black
+        { form: "rect", color: "#6f86ff", intensity: 1.1, position: [0, 9, 2], scale: [14, 10] },
+        // A cool strip on the camera's side: the long highlight down the glass
+        { form: "rect", color: "@secundario", intensity: 1.6, position: [7, 4, 6], scale: [1.2, 9] },
+        // And a warm one opposite, as if from a lit avenue
+        { form: "rect", color: "#ffc98a", intensity: 1.2, position: [-8, 2.5, 5], scale: [1.4, 6] },
       ],
+      lamp: "#ffc98a",
     },
     post: {
-      bloom: { intensity: 0.9, threshold: 0.95, smoothing: 0.25, radius: 0.72 },
-      dof: { bokehScale: 2.2, focusRange: 3 },
+      // Only real light sources are above the threshold: lamps, LED crowns,
+      // car lights. Lit windows glow a little; walls never do.
+      bloom: { intensity: 0.62, threshold: 1.25, smoothing: 0.3, radius: 0.72 },
+      dof: { bokehScale: 3.6, focusRange: 4.2 },
+      ao: { intensity: 1.6, radius: 0.34 },
+      aberration: 1,
+      grade: {
+        contrast: 1.07,
+        saturation: 1.08,
+        temperature: 0,
+        shadows: "#26318a",
+        highlights: "#ffb46b",
+        mix: 0.12,
+      },
+      motionBlur: { samples: 8, shutter: 0.5 },
       grain: 0.04,
-      vignette: { offset: 0.32, darkness: 0.6 },
+      vignette: { offset: 0.3, darkness: 0.62 },
       toneMapping: "aces",
     },
     motion: { reveal: "expo.out", camera: "power2.inOut", stagger: 0.08 },
@@ -135,8 +153,8 @@ export const datos: FormatMeta = {
 
   marcas: [
     { nombre: "datos", que: "Las torres empiezan a subir y el contador a contar." },
-    { nombre: "destaca", que: "La torre destacada se enciende y la cámara se acerca a ella." },
-    { nombre: "titulo", que: "La cámara se aleja y entra el título." },
+    { nombre: "destaca", que: "La torre destacada se enciende, la cámara va a ella y sale la nota." },
+    { nombre: "titulo", que: "La cámara sube y se aleja, y entra el título." },
     { nombre: "cierre", que: "Empieza el acercamiento final." },
   ],
   parametros: [
@@ -147,7 +165,7 @@ export const datos: FormatMeta = {
     },
     {
       nombre: "etiquetas",
-      que: "Un texto corto al pie de cada torre (años, nombres), en el mismo orden. Puede ir vacío.",
+      que: "Un texto corto bajo la cifra de cada torre (años, nombres), en el mismo orden. Puede ir vacío.",
       ejemplo: '["2021", "2022", "2023", "2024", "2025"]',
     },
     {
@@ -160,6 +178,11 @@ export const datos: FormatMeta = {
       que: "A qué cifra llega el contador y qué torre se destaca: ultimo, mayor o total (la suma; se destacan todas).",
       ejemplo: "ultimo",
     },
+    {
+      nombre: "nota",
+      que: "Una frase corta que sale junto a la torre destacada, con su línea guía: lo que significa la cifra. Puede ir vacía.",
+      ejemplo: "×10 en cuatro años",
+    },
   ],
   ejemplo: {
     titulo: "Cada año,\nmás alto",
@@ -168,5 +191,6 @@ export const datos: FormatMeta = {
     etiquetas: ["2021", "2022", "2023", "2024", "2025"],
     unidad: "clientes",
     contador: "ultimo",
+    nota: "×10 en cuatro años",
   },
 };
