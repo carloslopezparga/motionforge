@@ -16,6 +16,7 @@ import {
   CAPA_TIPOS,
   MARCA_MAX,
 } from "../formats/explotada";
+import { ACABADOS, MEDIDA_MAX, OBJETOS, PLANO_MAX } from "../formats/boceto";
 import { PRODUCTO_NOTAS, PRODUCTO_NOTA_MAX, PRODUCTOS } from "../formats/producto";
 import type { LookPatch } from "../formats/types";
 import type { VoiceTrack } from "./lib/voice";
@@ -121,6 +122,22 @@ export const explotadaSchema = z.object({
   marca: z.string().max(MARCA_MAX),
 });
 export type ExplotadaProps = z.infer<typeof explotadaSchema> & VideoExtras;
+
+/** Props of the "boceto" format. */
+export const bocetoSchema = z.object({
+  ...baseFields,
+  /** What is drawn and built. */
+  objeto: z.enum(OBJETOS),
+  /** How the finished object is coated. */
+  acabado: z.enum(ACABADOS),
+  /** Lettering next to the height of the drawing. May be empty. */
+  alto: z.string().max(MEDIDA_MAX),
+  /** Lettering under the view from above. May be empty. */
+  ancho: z.string().max(MEDIDA_MAX),
+  /** Lettering in the title block of the sheet. May be empty. */
+  plano: z.string().max(PLANO_MAX),
+});
+export type BocetoProps = z.infer<typeof bocetoSchema> & VideoExtras;
 
 export const FPS = 30;
 /** Length of a reel that has no voice yet, in seconds. */

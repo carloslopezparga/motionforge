@@ -1,4 +1,5 @@
 import { Composition, Folder, type CalculateMetadataFunction } from "remotion";
+import { BocetoVideo } from "./BocetoVideo";
 import { DatosVideo } from "./DatosVideo";
 import { ExplotadaVideo } from "./ExplotadaVideo";
 import { ObjectRevealVideo } from "./ObjectRevealVideo";
@@ -10,6 +11,7 @@ import {
   FPS,
   SILENT_SECONDS,
   VOICE_TAIL_SECONDS,
+  bocetoSchema,
   datosSchema,
   explotadaSchema,
   productoSchema,
@@ -40,6 +42,7 @@ const reveladoMetadata = withVoice<React.ComponentProps<typeof ObjectRevealVideo
 const productoMetadata = withVoice<React.ComponentProps<typeof ProductoVideo>>();
 const datosMetadata = withVoice<React.ComponentProps<typeof DatosVideo>>();
 const explotadaMetadata = withVoice<React.ComponentProps<typeof ExplotadaVideo>>();
+const bocetoMetadata = withVoice<React.ComponentProps<typeof BocetoVideo>>();
 
 /**
  * One composition per format and aspect ratio:
@@ -153,6 +156,31 @@ export const RemotionRoot: React.FC = () => {
           }}
           calculateMetadata={explotadaMetadata}
         />
+        <Composition
+          id="Boceto"
+          component={BocetoVideo}
+          width={1080}
+          height={1920}
+          fps={FPS}
+          durationInFrames={SILENT_SECONDS * FPS}
+          schema={bocetoSchema}
+          defaultProps={{
+            titulo: "De la idea\na tu mano",
+            subtitulo: "Así nace un producto: primero, un lápiz.",
+            guion: "",
+            narrador: "cercano" as const,
+            colorPrincipal: "#17a077",
+            colorSecundario: "#f2b441",
+            fondo: "#13171c",
+            guias: false,
+            objeto: "botella" as const,
+            acabado: "mate" as const,
+            alto: "24 cm",
+            ancho: "Ø 7 cm",
+            plano: "TERMO 500 · V3",
+          }}
+          calculateMetadata={bocetoMetadata}
+        />
       </Folder>
 
       <Folder name="Horizontal">
@@ -255,6 +283,31 @@ export const RemotionRoot: React.FC = () => {
             marca: "ORBE",
           }}
           calculateMetadata={explotadaMetadata}
+        />
+        <Composition
+          id="BocetoHorizontal"
+          component={BocetoVideo}
+          width={1920}
+          height={1080}
+          fps={FPS}
+          durationInFrames={SILENT_SECONDS * FPS}
+          schema={bocetoSchema}
+          defaultProps={{
+            titulo: "De la idea\na tu mano",
+            subtitulo: "Así nace un producto: primero, un lápiz.",
+            guion: "",
+            narrador: "cercano" as const,
+            colorPrincipal: "#17a077",
+            colorSecundario: "#f2b441",
+            fondo: "#13171c",
+            guias: false,
+            objeto: "botella" as const,
+            acabado: "mate" as const,
+            alto: "24 cm",
+            ancho: "Ø 7 cm",
+            plano: "TERMO 500 · V3",
+          }}
+          calculateMetadata={bocetoMetadata}
         />
       </Folder>
 

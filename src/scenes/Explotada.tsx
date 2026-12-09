@@ -312,10 +312,11 @@ export const Explotada = memo(function Explotada({
     const centre: Vec = [0, length / 2, 0];
     const wide = frameShot({
       subject: centre,
-      at: tall ? [0.08, -0.26] : [0.4, -0.04],
+      // In a reel it stands between the title and the caption of the app.
+      at: tall ? [0.08, -0.18] : [0.4, -0.04],
       azimuth: tall ? -0.06 : 0,
       height: length * 0.44,
-      distance: distanceForHeight(length, tall ? 0.42 : 0.68, wideFov),
+      distance: distanceForHeight(length, tall ? 0.355 : 0.68, wideFov),
       fov: wideFov,
       aspect,
       focus: [0, length * 0.55, 0.03],

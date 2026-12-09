@@ -29,4 +29,8 @@ export const PLAYERS: Record<FormatId, Loader> = {
     import("../../../remotion/ExplotadaVideo").then((module) => ({
       default: module.ExplotadaVideo,
     })),
+  boceto: () =>
+    import("../../../remotion/BocetoVideo").then((module) => ({
+      default: module.BocetoVideo,
+    })),
 };
