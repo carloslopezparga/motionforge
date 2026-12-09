@@ -20,10 +20,9 @@ La calidad máxima es la que sale por defecto. No se pregunta, no se configura:
 `--master=prores` cambia el máster a ProRes 4444 (`.mov`, para montar en un
 editor). `--horizontal` hace lo mismo en 16:9.
 
-En el portátil del proyecto (Intel Iris Xe) un reel de 10 s de un formato de
-**estudio** (`revelado`, `producto`) tarda entre 7 y 10 minutos: cuenta **un
-minuto por segundo de vídeo**. El máster de la demo pesa 109 MB y la entrega
-26 MB.
+En el portátil del proyecto (Intel Iris Xe) el reel de 10 s de `revelado` (la
+demo) tarda entre 7 y 10 minutos: cuenta **un minuto por segundo de vídeo**
+como mínimo. El máster de la demo pesa 109 MB y la entrega 26 MB.
 
 Un formato de **localización** (`datos`: espejo, sombras, oclusión y
 desenfoque de movimiento ×8) dibuja la escena dieciséis veces por fotograma
@@ -38,6 +37,40 @@ final (ocho instantes, y el espejo la repite), pero en vídeo se nota poco:
 
 Es decir, cuenta algo más de un minuto por segundo de vídeo (1,2 aquí). Dilo
 antes de lanzarlo, y lánzalo en segundo plano.
+
+El vídeo final de cada formato (9 s, 270 fotogramas, sin voz), medido el 9 de
+diciembre de 2026 con seis pestañas a la vez:
+
+| Formato     | `npm run reel -- <formato>` | Máster / entrega |
+| ----------- | --------------------------- | ---------------- |
+| `datos`     | 10,9 min (666 s)            | 116 MB / 23 MB   |
+| `boceto`    | 11,5 min (689 s)            | 112 MB / 23 MB   |
+| `maqueta`   | 11,5 min (690 s)            | 113 MB / 21 MB   |
+| `explotada` | 15,9 min (956 s)            | 110 MB / 22 MB   |
+| `producto`  | 19,0 min (1142 s), con la galería abierta en el navegador los primeros minutos | 115 MB / 19 MB |
+
+Entre 1,2 y 2 minutos por segundo de vídeo. No dejes abierta una página con 3D
+en directo (`/galeria/<formato>`) mientras se renderiza: las dos cosas se
+disputan la misma tarjeta gráfica y la vista en directo ni siquiera arranca.
+
+### Si la tarjeta gráfica pierde el contexto
+
+El 9 de diciembre de 2026 un render final de `maqueta` terminó en 2 minutos,
+con un máster de 3 MB y todos los fotogramas en blanco (solo los textos), y el
+script dijo «Vídeo listo». Las seis pestañas habían perdido el contexto WebGL
+al arrancar, justo después de acabar otro render. Lanzado otra vez, tal cual,
+salió bien. Desde entonces:
+
+- `<ContextGuard>` (`src/remotion/lib/`, dentro de `<ReelShell>`) corta el
+  render en cuanto el contexto se pierde, en vez de dejar que siga en blanco.
+- `npm run reel` lo vuelve a empezar solo con la mitad de pestañas (6 → 3 →
+  1): la imagen es la misma, solo tarda más. Si falla también con una, pide
+  bajar `MSAA.max` a 4 y se para sin escribir ningún MP4.
+- Comprobado forzando la pérdida a propósito: falla en medio minuto, con el
+  mensaje claro y sin vídeo.
+
+Aun así, mira siempre fotogramas del MP4 de entrega. Un vídeo de 9 s que tarda
+2 minutos y pesa 1 MB no es un vídeo.
 
 Bajar `look.post.motionBlur.samples` de 8 a 4 **no** ahorró tiempo en los
 fotogramas sueltos (61 s frente a 64 s los cuatro): no merece la pena tocarlo
@@ -136,6 +169,25 @@ Y el render es repetible. Dos renders finales del mismo fotograma de `datos`
 - fotograma 258, con el título: 210 píxeles distintos de 8,3 millones, por 2
   niveles como mucho y todos dentro del título. Es el suavizado del texto de
   Chrome, no el 3D.
+
+## La lente de maqueta (9 de diciembre de 2026)
+
+El desenfoque (`ScaledDepthOfFieldEffect`) ganó la banda de una lente
+descentrable (`look.post.tiltShift`): fuera de una franja horizontal del
+cuadro la imagen se desenfoca aunque esté a la distancia de foco. Se comprobó
+de dos maneras:
+
+- **No toca a quien no la pide.** `datos`, fotograma 78: el vídeo entregado el
+  6 de diciembre, antes del cambio, contra un fotograma final de hoy
+  (`out/nitidez/lente-datos-f0078.png`). Misma imagen: los mismos bordes, el
+  mismo tamaño de desenfoque y de halo, cada coche en su sitio. Lo único que
+  cambia es la compresión del MP4.
+- **Mide lo mismo a 1080 que a 2160.** `maqueta` en 16:9, fotograma 108, en
+  plena bajada: borrador contra final reducido
+  (`out/nitidez/maqueta-lente-f0108.png`). Los discos de las ventanas del
+  fondo y el halo del toldo tienen el mismo tamaño; el final añade el
+  desenfoque de movimiento de la lluvia y bordes más limpios. El texto del
+  rótulo (`<Callout>`), idéntico.
 
 ### Cómo repetirla
 

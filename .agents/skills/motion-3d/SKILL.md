@@ -206,9 +206,12 @@ Reglas de uso:
   comparación de nitidez y el render final de cada vídeo.
 - Un borrador **nunca** se entrega ni se publica: su nombre acaba en
   `-borrador` para que no se confunda.
-- Si el equipo no aguanta MSAA 8× a doble resolución (render en negro, error
-  de WebGL o de memoria), baja `MSAA.max` a 4 en `src/scenes/parts/PostFX.tsx`
-  sin preguntar y dilo al terminar. No bajes la escala ni vuelvas a JPEG.
+- Si la tarjeta gráfica pierde el contexto WebGL en un render final, `reel` lo
+  corta y lo repite solo con la mitad de pestañas (misma calidad, más lento).
+  Si ni con una aguanta MSAA 8× a doble resolución (render en negro o en
+  blanco, error de WebGL o de memoria), baja `MSAA.max` a 4 en
+  `src/scenes/parts/PostFX.tsx` sin preguntar y dilo al terminar. No bajes la
+  escala ni vuelvas a JPEG.
 - Di al usuario cuánto va a tardar el render final antes de lanzarlo (los
   tiempos medidos están en `calidad.md`) y lánzalo en segundo plano.
 - Si tocas algo que afecte a la imagen de todos los vídeos (PostFX,

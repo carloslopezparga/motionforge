@@ -5,6 +5,7 @@ import { AbsoluteFill, getRemotionEnvironment, staticFile, useVideoConfig } from
 import type { Look, Palette } from "../../formats/types";
 import { SceneText } from "../../scenes/SceneText";
 import { Captions } from "../Captions";
+import { ContextGuard } from "./ContextGuard";
 import { SafeZoneGuide } from "./SafeZoneGuide";
 import { loadFonts } from "./fonts";
 import { REEL, REEL_SAFE, WIDE_SAFE } from "./safeZones";
@@ -102,6 +103,7 @@ export const ReelShell: React.FC<ShellProps> = ({
         // Soft shadows for the scenes that have a light casting them (<SunLight>).
         shadows="percentage"
       >
+        <ContextGuard />
         <FrameTimeline build={build} deps={deps}>
           {scene}
         </FrameTimeline>

@@ -1,5 +1,5 @@
 /** Small helpers shared by the scripts in this folder. */
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,6 +20,30 @@ export const run = (command, args = [], options = {}) => {
     process.exit(result.status ?? 1);
   }
 };
+
+/**
+ * Like `run`, but hands the output back as well as showing it and leaves the
+ * verdict to the caller: `{ status, output, line }`.
+ */
+export const runCaptured = (command, args = []) =>
+  new Promise((resolve) => {
+    const line = [command, ...args.map(quote)].join(" ");
+    const child = spawn(line, { cwd: root, shell: true, stdio: ["inherit", "pipe", "pipe"] });
+    let output = "";
+    const tee = (stream) => (chunk) => {
+      output += chunk;
+      stream.write(chunk);
+    };
+    child.stdout.on("data", tee(process.stdout));
+    child.stderr.on("data", tee(process.stderr));
+    child.on("close", (status) => resolve({ status: status ?? 1, output, line }));
+  });
+
+/**
+ * What a render prints when the graphics card dropped the WebGL context: the
+ * message of <ContextGuard> (src/remotion/lib) and three.js's own.
+ */
+export const CONTEXT_LOST = /WebGL context lost|WebGLRenderer: Context Lost/i;
 
 export const bundle = ({ reuse = false } = {}) => {
   if (reuse && existsSync(path.join(bundleDir, "index.html"))) return;

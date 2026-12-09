@@ -30,12 +30,15 @@
  *                       ~1 GB per 15 s, and Windows needs VLC to play it)
  *   --guias             safe-zone overlay (forces --borrador)
  *   --props=<file>      JSON with extra input props
- *   --concurrency=<n>   browser tabs rendering at once (default: Remotion's)
+ *   --concurrency=<n>   browser tabs rendering at once (default: Remotion's).
+ *                       If the graphics card runs out of memory, the render
+ *                       starts again by itself with half as many
  *   --conservar         keep the PNG frames in out/.frames/<guion>/
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import {
+  CONTEXT_LOST,
   MASTER_SCALE,
   bundle,
   bundleDir,
@@ -46,6 +49,7 @@ import {
   readFlag,
   root,
   run,
+  runCaptured,
   writeProps,
 } from "./lib/cli.mjs";
 import { propsFromGuion, readGuion } from "./lib/guion.mjs";
@@ -79,9 +83,11 @@ const outDir = path.join(root, "out");
 mkdirSync(outDir, { recursive: true });
 const propsPath = writeProps(`reel-${name}`, props);
 const concurrency = readFlag("concurrency");
-const common = [
+/** Browser tabs drawing at once; undefined = Remotion decides. */
+let tabs = typeof concurrency === "string" ? Number(concurrency) : undefined;
+const common = () => [
   `--props=${propsPath}`,
-  ...(typeof concurrency === "string" ? [`--concurrency=${concurrency}`] : []),
+  ...(tabs ? [`--concurrency=${tabs}`] : []),
 ];
 
 bundle();
@@ -95,7 +101,7 @@ if (draft) {
     bundleDir,
     composition,
     output,
-    ...common,
+    ...common(),
     "--image-format=png",
     "--codec=h264",
     "--video-bitrate=12M",
@@ -109,22 +115,49 @@ if (draft) {
 const started = Date.now();
 const work = path.join(outDir, ".frames", base);
 const framesDir = path.join(work, "frames");
-rmSync(work, { recursive: true, force: true });
-mkdirSync(framesDir, { recursive: true });
 
 // 1. Every frame, twice the size, lossless.
-run("npx", [
-  "remotion",
-  "render",
-  bundleDir,
-  composition,
-  framesDir,
-  ...common,
-  "--sequence",
-  "--image-format=png",
-  `--scale=${MASTER_SCALE}`,
-  "--image-sequence-pattern=f[frame].[ext]",
-]);
+//
+// Several tabs draw at once, each with its own multisampled buffers at
+// 2160×3840. The graphics card can drop the WebGL context under that load
+// (out of memory, or a driver reset) and the frames would come out empty.
+// <ContextGuard> stops the render when that happens, and it starts again here
+// with half the tabs: the picture is the same, it only takes longer.
+for (;;) {
+  rmSync(work, { recursive: true, force: true });
+  mkdirSync(framesDir, { recursive: true });
+  const { status, output, line } = await runCaptured("npx", [
+    "remotion",
+    "render",
+    bundleDir,
+    composition,
+    framesDir,
+    ...common(),
+    "--sequence",
+    "--image-format=png",
+    `--scale=${MASTER_SCALE}`,
+    "--image-sequence-pattern=f[frame].[ext]",
+  ]);
+  const lost = CONTEXT_LOST.test(output);
+  if (status === 0 && !lost) break;
+  if (!lost) {
+    console.error(`\nFailed: ${line}`);
+    process.exit(status || 1);
+  }
+  const used = tabs ?? Number(output.match(/Concurrency\s+(\d+)x/)?.[1] ?? 2);
+  if (used <= 1) {
+    console.error(
+      "\nLa tarjeta gráfica pierde el contexto WebGL incluso dibujando en una sola pestaña." +
+        "\nBaja MSAA.max de 8 a 4 en src/scenes/parts/PostFX.tsx y vuelve a lanzarlo.",
+    );
+    process.exit(1);
+  }
+  tabs = Math.max(1, Math.floor(used / 2));
+  console.log(
+    `\nLa tarjeta gráfica perdió el contexto WebGL con ${used} pestañas a la vez ` +
+      `(suele ser falta de memoria). Empiezo de nuevo con ${tabs}: la misma calidad, algo más lento.\n`,
+  );
+}
 
 // 2. The sound, exactly as the composition mixes it.
 const audio = path.join(work, "audio.wav");
@@ -134,7 +167,7 @@ run("npx", [
   bundleDir,
   composition,
   audio,
-  ...common,
+  ...common(),
   "--codec=wav",
   "--log=error",
 ]);
