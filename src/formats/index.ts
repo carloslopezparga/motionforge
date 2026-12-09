@@ -1,6 +1,7 @@
 import { boceto } from "./boceto";
 import { datos } from "./datos";
 import { explotada } from "./explotada";
+import { maqueta } from "./maqueta";
 import { producto } from "./producto";
 import { revelado } from "./revelado";
 import type { FormatMeta } from "./types";
@@ -12,7 +13,14 @@ export { contrast, mix, patchLook, resolveLookColor, resolvePalette } from "./pa
  * Register new formats here. The order is the order shown in /galeria.
  * One file per format in this folder (scripts list the folder to find them).
  */
-export const FORMATS = { revelado, producto, datos, explotada, boceto } as const satisfies Record<string, FormatMeta>;
+export const FORMATS = {
+  revelado,
+  producto,
+  datos,
+  explotada,
+  boceto,
+  maqueta,
+} as const satisfies Record<string, FormatMeta>;
 
 export type FormatId = keyof typeof FORMATS;
 

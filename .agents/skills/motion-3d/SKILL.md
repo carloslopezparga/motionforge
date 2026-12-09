@@ -232,12 +232,17 @@ Un formato son estas piezas. Copia las de uno que se parezca.
    publica refs en un `useLayoutEffect` y llama a `onReady`. Los colores salen
    de `palette`, nunca escritos a mano. Hay dos maneras de montarla, y se
    elige por lo que se enseña:
-   - **Estudio** (un objeto sobre fondo: `revelado`, `producto`):
-     `<CameraRig>` + `<StudioLights>` + `<PostFX>`.
-   - **Localización** (un sitio que se recorre: `datos`): `<ShotCamera>` +
-     luces reales (`<SunLight>`, `<Practical>`, `<AreaLight>`) + suelo
-     (`<MirrorFloor>`) + cielo (`<SkyDome>`, niebla) + vida (`<Field>`) +
-     `<PostFX>`. Las piezas y sus costes: [motor.md](motor.md).
+   - **Estudio** (un objeto sobre fondo: `revelado`, `producto`,
+     `explotada`): `<CameraRig>` o `<ShotCamera>` + `<StudioLights>` +
+     luces dentro del plano (`<LightTube>`) + `<ContactShadow>` + `<PostFX>`.
+   - **Mesa de trabajo** (un objeto que se hace delante de la cámara:
+     `boceto`): `<ShotCamera>` + una lámpara real con sombra + atrezo
+     (lápiz, regla, taza con `<Vapour>`) + planos de corte para lo que crece.
+   - **Localización** (un sitio que se recorre: `datos`, `maqueta`):
+     `<ShotCamera>` + luces reales (`<SunLight>`, `<Practical>`,
+     `<AreaLight>`) + suelo (`<MirrorFloor>`) + cielo (`<SkyDome>`, niebla)
+     + vida (`<Field>`) + `<PostFX>`; con `look.post.tiltShift` se ve como
+     una maqueta. Las piezas y sus costes: [motor.md](motor.md).
 
    En los dos casos la escena tiene que pasar la nota de la sección 7: si lo
    que estás montando son cajas lisas sobre un fondo vacío, para y mira antes
@@ -255,6 +260,11 @@ Un formato son estas piezas. Copia las de uno que se parezca.
    pegada a un punto del 3D es un `<div data-mf-anchor="nombre">` que la
    escena mueve con `<Anchor name="nombre">`; si explica algo, es un
    `<Callout>` (punto + línea guía + texto fino) animado con `addCallout`.
+   El antetítulo (la línea pequeña sobre el título) va en el `lead` de
+   `<ReelTitle>` con su propio `data-mf`, y la timeline lo trae un instante
+   antes que el título (ejemplo: `maqueta`). Un rótulo necesita sitio en los
+   dos encuadres: en 9:16 suele tener que salir hacia el otro lado o subir
+   más (`side`, `reach`, `climb`); compruébalo con `--guias`.
 7. Parámetros con listas (datos, capas): valida en zod los límites que la
    escena aguanta (mínimo, máximo de elementos, longitud de los textos) y haz
    que el encuadre se adapte al número de elementos.

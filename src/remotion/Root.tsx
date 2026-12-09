@@ -2,6 +2,7 @@ import { Composition, Folder, type CalculateMetadataFunction } from "remotion";
 import { BocetoVideo } from "./BocetoVideo";
 import { DatosVideo } from "./DatosVideo";
 import { ExplotadaVideo } from "./ExplotadaVideo";
+import { MaquetaVideo } from "./MaquetaVideo";
 import { ObjectRevealVideo } from "./ObjectRevealVideo";
 import { ProductoVideo } from "./ProductoVideo";
 import { SceneBackdrop, backdropSchema } from "./SceneBackdrop";
@@ -14,6 +15,7 @@ import {
   bocetoSchema,
   datosSchema,
   explotadaSchema,
+  maquetaSchema,
   productoSchema,
   reveladoSchema,
   type BaseInput,
@@ -43,6 +45,7 @@ const productoMetadata = withVoice<React.ComponentProps<typeof ProductoVideo>>()
 const datosMetadata = withVoice<React.ComponentProps<typeof DatosVideo>>();
 const explotadaMetadata = withVoice<React.ComponentProps<typeof ExplotadaVideo>>();
 const bocetoMetadata = withVoice<React.ComponentProps<typeof BocetoVideo>>();
+const maquetaMetadata = withVoice<React.ComponentProps<typeof MaquetaVideo>>();
 
 /**
  * One composition per format and aspect ratio:
@@ -181,6 +184,32 @@ export const RemotionRoot: React.FC = () => {
           }}
           calculateMetadata={bocetoMetadata}
         />
+        <Composition
+          id="Maqueta"
+          component={MaquetaVideo}
+          width={1080}
+          height={1920}
+          fps={FPS}
+          durationInFrames={SILENT_SECONDS * FPS}
+          schema={maquetaSchema}
+          defaultProps={{
+            titulo: "Abierto\nhasta tarde",
+            subtitulo: "El café de la esquina, a un paso.",
+            guion: "",
+            narrador: "cercano" as const,
+            colorPrincipal: "#ff3d7f",
+            colorSecundario: "#35d6c4",
+            fondo: "#0c1028",
+            guias: false,
+            rotulo: "NOVA",
+            local: "cafe" as const,
+            lluvia: true,
+            antetitulo: "Café de especialidad",
+            direccion: "Calle Luna, 12",
+            horario: "cada día, de 8:00 a 2:00",
+          }}
+          calculateMetadata={maquetaMetadata}
+        />
       </Folder>
 
       <Folder name="Horizontal">
@@ -308,6 +337,32 @@ export const RemotionRoot: React.FC = () => {
             plano: "TERMO 500 · V3",
           }}
           calculateMetadata={bocetoMetadata}
+        />
+        <Composition
+          id="MaquetaHorizontal"
+          component={MaquetaVideo}
+          width={1920}
+          height={1080}
+          fps={FPS}
+          durationInFrames={SILENT_SECONDS * FPS}
+          schema={maquetaSchema}
+          defaultProps={{
+            titulo: "Abierto\nhasta tarde",
+            subtitulo: "El café de la esquina, a un paso.",
+            guion: "",
+            narrador: "cercano" as const,
+            colorPrincipal: "#ff3d7f",
+            colorSecundario: "#35d6c4",
+            fondo: "#0c1028",
+            guias: false,
+            rotulo: "NOVA",
+            local: "cafe" as const,
+            lluvia: true,
+            antetitulo: "Café de especialidad",
+            direccion: "Calle Luna, 12",
+            horario: "cada día, de 8:00 a 2:00",
+          }}
+          calculateMetadata={maquetaMetadata}
         />
       </Folder>
 

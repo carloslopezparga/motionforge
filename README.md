@@ -157,7 +157,11 @@ to the format, the three colours belong to the video.
 | Format     | What it shows                                                        | Its own parameters                                     |
 | ---------- | -------------------------------------------------------------------- | ------------------------------------------------------ |
 | `revelado` | A forged core and its rings come together, then the headline          | —                                                      |
-| `producto` | A can, a box or a phone drops onto a plinth; the camera reads its label | `producto`, `nombre`, `eslogan`, `detalle`, `logo`, `pantalla` |
+| `producto` | A can, a box or a phone drops onto a plinth; the camera reads its label | `producto`, `nombre`, `eslogan`, `detalle`, `logo`, `pantalla`, `notas` |
+| `datos`    | Figures as the towers of a city at night; a counter runs with them    | `datos`, `etiquetas`, `unidad`, `contador`, `nota`     |
+| `explotada`| A phone lifts apart into its layers, each one named                   | `capas`, `marca`                                       |
+| `boceto`   | A pencil draws an object on paper and the object rises out of the drawing | `objeto`, `acabado`, `alto`, `ancho`, `plano`      |
+| `maqueta`  | A neighbourhood at night seen as a scale model; the camera comes down to a shop and its neon sign lights up | `rotulo`, `local`, `lluvia`, `antetitulo`, `direccion`, `horario` |
 
 The label of a product and the screen of a phone are painted by code from
 those parameters (`src/scenes/producto/artwork.ts`), so a new brand needs no

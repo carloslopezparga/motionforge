@@ -33,4 +33,8 @@ export const PLAYERS: Record<FormatId, Loader> = {
     import("../../../remotion/BocetoVideo").then((module) => ({
       default: module.BocetoVideo,
     })),
+  maqueta: () =>
+    import("../../../remotion/MaquetaVideo").then((module) => ({
+      default: module.MaquetaVideo,
+    })),
 };

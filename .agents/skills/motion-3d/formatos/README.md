@@ -12,6 +12,7 @@ Todos aceptan `titulo`, `subtitulo`, `colorPrincipal`, `colorSecundario` y `fond
 | **Datos en edificios** | `datos` | Contar una cifra o una evolución: crecimiento por años, comparativas, resultados, hitos. De 2 a 8 números. | cercano |
 | **Vista explotada** | `explotada` | Explicar cómo está hecho algo por dentro o de qué partes se compone: un móvil, un wearable, las capas de un producto o de un servicio. | cercano |
 | **Del boceto al objeto** | `boceto` | Contar cómo nace algo: un producto en diseño, una idea que se hace realidad, un antes y un después, un lanzamiento que aún no existe. | cercano |
+| **Barrio en miniatura** | `maqueta` | Presentar un sitio: un local, un negocio de barrio, una apertura, una dirección, un evento en un lugar concreto. | cercano |
 
 ## Revelado (`revelado`)
 
@@ -94,4 +95,22 @@ Un lápiz dibuja el objeto sobre el papel; los círculos del dibujo se levantan 
   - `ancho`: Medida que se escribe bajo la vista desde arriba (10 letras). Puede ir vacía. Ejemplo: `Ø 7 cm`
   - `plano`: Lo que pone en el cajetín de la esquina del papel (22 letras): el nombre del proyecto. Ejemplo: `TERMO 500 · V3`
 
+![16:9](boceto.jpg)
 
+## Barrio en miniatura (`maqueta`)
+
+Un barrio de noche visto como una maqueta: la cámara baja de una sola vez desde las azoteas hasta la acera, delante del local de la esquina, y su rótulo de neón se enciende con el nombre.
+
+- **Composiciones:** `Maqueta` (9:16) y `MaquetaHorizontal` (16:9)
+- **Datos y aspecto por defecto:** `src/formats/maqueta.ts`
+- **En directo:** `/galeria/maqueta` · con ajustes: `/galeria/maqueta?ajustes=1`
+- **Marcas del guion:** `[[barrio]]` El barrio desde arriba: se encienden ventanas y farolas. · `[[baja]]` La cámara empieza a bajar hacia la esquina. · `[[rotulo]]` Se enciende el rótulo de neón del local. · `[[titulo]]` Entra el título. · `[[cierre]]` Empieza el acercamiento final.
+- **Parámetros propios:**
+  - `rotulo`: El nombre del rótulo de neón de la azotea (12 letras; mejor una sola palabra). Ejemplo: `NOVA`
+  - `local`: Qué es: cafe, bar o tienda. Cambia el escaparate y el icono. Ejemplo: `cafe`
+  - `lluvia`: true o false: si llueve sobre el barrio. Ejemplo: `true`
+  - `antetitulo`: Línea pequeña sobre el título: qué es el sitio (30 letras). Vacío, no sale. Ejemplo: `Café de especialidad`
+  - `direccion`: Etiqueta que señala el local mientras la cámara baja: dónde está (22 letras). Vacío, no sale. Ejemplo: `Calle Luna, 12`
+  - `horario`: Segunda línea de esa etiqueta: cuándo abre (30 letras). Ejemplo: `cada día, de 8:00 a 2:00`
+
+![16:9](maqueta.jpg)

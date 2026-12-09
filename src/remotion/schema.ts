@@ -17,6 +17,7 @@ import {
   MARCA_MAX,
 } from "../formats/explotada";
 import { ACABADOS, MEDIDA_MAX, OBJETOS, PLANO_MAX } from "../formats/boceto";
+import { ANTETITULO_MAX, DIRECCION_MAX, HORARIO_MAX, LOCALES, ROTULO_MAX } from "../formats/maqueta";
 import { PRODUCTO_NOTAS, PRODUCTO_NOTA_MAX, PRODUCTOS } from "../formats/producto";
 import type { LookPatch } from "../formats/types";
 import type { VoiceTrack } from "./lib/voice";
@@ -138,6 +139,24 @@ export const bocetoSchema = z.object({
   plano: z.string().max(PLANO_MAX),
 });
 export type BocetoProps = z.infer<typeof bocetoSchema> & VideoExtras;
+
+/** Props of the "maqueta" format. */
+export const maquetaSchema = z.object({
+  ...baseFields,
+  /** The name on the neon sign of the roof. */
+  rotulo: z.string().min(1).max(ROTULO_MAX),
+  /** What the shop is: its window and its round sign. */
+  local: z.enum(LOCALES),
+  /** Whether it rains. */
+  lluvia: z.boolean(),
+  /** A small line over the title: what the place is. Empty: none. */
+  antetitulo: z.string().max(ANTETITULO_MAX),
+  /** The label that points at the shop on the way down: where it is. Empty: none. */
+  direccion: z.string().max(DIRECCION_MAX),
+  /** The second line of that label: when it opens. */
+  horario: z.string().max(HORARIO_MAX),
+});
+export type MaquetaProps = z.infer<typeof maquetaSchema> & VideoExtras;
 
 export const FPS = 30;
 /** Length of a reel that has no voice yet, in seconds. */

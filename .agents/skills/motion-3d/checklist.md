@@ -40,6 +40,23 @@ Localización nocturna: `environmentIntensity` 0,4-0,6 · `Practical` 3-6 de
 intensidad con alcance 5-8 · contraluz (`SunLight` sin sombras) 0,6-1 ·
 oclusión 2-2,5 con radio de 3-4 plantas.
 
+Lo que más se tuerce en una localización de noche (visto en `maqueta`):
+
+- [ ] **Ventanas del fondo:** pocas encendidas (una de cada cinco), casi
+      todas del mismo tono cálido y a parches, no repartidas por igual. Si el
+      fondo parece confeti, compite con el título y con el protagonista.
+- [ ] **Neón:** se lee como tubo (halo estrecho y núcleo fino). Si las letras
+      se rellenan de blanco sobra brillo o sobra bloom. Con fondo claro un
+      neón es vidrio de color, no una luz: no puede ganarle al cielo.
+- [ ] **Lluvia:** trazos finos y casi transparentes. Las gotas pegadas a la
+      cámara se convierten en barras: baja el techo de la lluvia por debajo
+      de la cámara en los planos altos.
+- [ ] **Pasillo de la cámara:** nada de pie (farolas, mástiles, árboles,
+      figuras) entre el protagonista y el sitio donde la cámara aterriza.
+      Lo que haya ahí va a ras de suelo.
+- [ ] **Azoteas:** en un plano desde arriba, una azotea lisa delata la
+      maqueta. Casetones, depósitos, chimeneas.
+
 ## HDRI / entorno
 
 - [ ] Por defecto, entorno procedural (`StudioLights` + `lightformers`): sin

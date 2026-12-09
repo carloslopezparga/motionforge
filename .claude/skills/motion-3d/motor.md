@@ -17,7 +17,7 @@ la mueve. Ejemplo completo de casi todas: `src/scenes/Datos.tsx` +
 | `cameraMove(camera, keys, { drift })` | El recorrido entre planos: curva suave que no se pasa de largo, pausas (dos planos iguales seguidos) y **cambios de foco** (el foco y la apertura viajan con el plano). `drift` es el pulso de cámara en mano. | `const move = cameraMove(three.camera, [{ at, shot }, …]); tl.fromTo(move, { time: 0 }, { time: duration, duration, ease: "none" }, 0)`. |
 | `look.post.dof` | Profundidad de campo. `bokehScale` es el desenfoque del formato; la `aperture` de cada plano lo multiplica. | En el `look`. Solo en calidad `high` y `max`. |
 | `look.post.motionBlur` | Desenfoque de movimiento real: cada fotograma es la media de `samples` instantes repartidos en `shutter` de fotograma (0,5 = obturador de 180°). | En el `look`. Solo en el render final (no en borradores ni en la web). Dibuja la escena `samples` veces por fotograma; tiempos medidos en [calidad.md](calidad.md). |
-| `look.post.tiltShift` | Aspecto de maqueta: todo borroso salvo una franja. | **Aún no se dibuja:** el campo existe en el tipo, pero `<PostFX>` no lo lee todavía. Llega con el formato `maqueta`; hasta entonces no lo uses. |
+| `look.post.tiltShift` | Aspecto de maqueta: todo borroso salvo una franja horizontal del cuadro. | `{ focus, band, feather, blur }`: centro de la franja (−1…1; `<ShotCamera>` lo lleva en cada plano a donde cae su `focus`), su media altura, lo que tarda en desenfocar y cuánto. Es la misma pasada de la profundidad de campo: no cuesta más. La escena publica `dof: fx.dof.current` y la timeline mueve `three.dof.tilt.blur` (a 0 cuando la cámara baja a pie de calle: ahí manda la apertura del plano). Ejemplo: `maqueta`. |
 
 ## Luz
 
@@ -27,6 +27,8 @@ la mueve. Ejemplo completo de casi todas: `src/scenes/Datos.tsx` +
 | `<SunLight>` | Luz lejana con rayos paralelos: sol, luna o contraluz. Con `shadowArea` proyecta sombras suaves. | Una con sombras por escena; las demás, sin `shadowArea`, solo dan color. El canvas ya tiene las sombras activadas. |
 | `<Practical>` | Una lámpara **que sale en el plano**: alumbra lo que tiene cerca y su bombilla brilla por encima del bloom. | `dimmer` devuelve un `{ level }` que la timeline sube de 0 a 1 para encenderla. Color: `look.lighting.lamp`. Cada una es una luz puntual: pocas (≤ 8). |
 | `<AreaLight>` | Un panel de luz: el brillo largo y suave de la foto de producto sobre superficies pulidas. | No da sombras; se acompaña de un `<SunLight>`. |
+| `<LightTube>` | Un tubo de luz **dentro del plano**: brilla (y se refleja en el suelo) y alumbra con una luz de área de su tamaño. Es el brillo largo de la foto de producto con una fuente que se ve. | `position`, `height`, `facing` (a dónde alumbra), `dimmer`. Ejemplos: `producto`, `explotada`. |
+| `<GlowMaterial>` | Un material que **es** una luz: un neón, una tira LED, una bombilla de guirnalda, el charco de luz bajo una farola. | `glow` por encima de 1 entra en el bloom. `additive` + `alphaMap` (por ejemplo `paintSpot`) para halos y charcos de luz; `dimmer` da el `{ level }` que la timeline enciende. Un neón son tres capas con la misma máscara: tubo apagado, halo ancho y núcleo fino (`maqueta/shop.tsx`). |
 | Materiales emisivos | Ventanas, coronas LED, pantallas, faros. | `emissiveIntensity` por encima del `threshold` del bloom solo en lo que de verdad es una fuente de luz. |
 | `look.post.ao` | Oclusión ambiental: el oscurecimiento suave donde dos superficies se juntan. Es lo que pega los objetos al suelo. | `{ intensity, radius }`, radio en unidades de mundo. Compruébalo con un A/B (`ajustes.post.ao: null`). |
 
@@ -39,7 +41,20 @@ la mueve. Ejemplo completo de casi todas: `src/scenes/Datos.tsx` +
 | `<SkyDome>` | Fondo con degradado, del cenit al resplandor del horizonte. | `colors` (2–5) y `ground`. La niebla no lo toca. |
 | `<fog>` | Profundidad: lo lejano se funde con el cielo. | Color cercano al del horizonte; `near`/`far` según el tamaño de la escena. |
 | `<Field>` + `createClock()` | Muchas copias de algo pequeño colocadas por una función del tiempo: coches, motas, gotas, chispas. Una sola llamada de dibujo. | `place(index, time, object, color)` depende solo de sus argumentos. La timeline mueve el reloj con `addClock(tl, three.clock, duration)`. |
+| `<ContactShadow>` | La mancha oscura y suave justo donde algo se apoya: lo que impide que un objeto flote. Pintada, no calculada: no cuesta y no parpadea. | `size` ≈ 1,5× la huella del objeto. Con `meshRef`/`materialRef` la timeline la encoge cuando el objeto se levanta. |
+| `<Vapour>` | Vaho: el humo de una taza, una chimenea, la niebla de una calle mojada. Nubecillas que suben, se abren y se apagan, siempre de cara a la cámara. | Sigue el reloj de la timeline (`clock`). Muchas y grandes para que se lean como un jirón y no como bolas: 40–50 con `size` ≈ 0,1. Ejemplo: `boceto`. |
 | `<Sparks>` | Una nube de puntos brillantes alrededor del objeto: da a la profundidad de campo algo que convertir en bokeh. | Posiciones con semilla; la timeline anima el grupo (`groupRef`). |
+
+## Materia y forma
+
+| Pieza | Qué da | Cómo se usa |
+| ----- | ------ | ----------- |
+| `useCanvasTexture` + `useCanvasFonts` / `canvasFont` (`parts/canvasTexture.ts`) | Todo lo que va **impreso o escrito en un objeto**: etiquetas, pantallas, planos, fachadas, toldos, un rótulo de neón. | Se pinta con código en un canvas; las fuentes se esperan con `useCanvasFonts` (si no, el primer fotograma sale con otra letra). `"data"` como último argumento para máscaras y mapas que no son color. |
+| `brushedMetal`, `glaze`, `streaks` (`parts/textures.ts`) | Metal cepillado, esmalte con su piel de naranja, vetas. Mapas de rugosidad y de normales con semilla. | Lo que separa un material de un color plano: úsalos en toda superficie que ocupe más de un cuarto del cuadro. Ejemplos: `producto`, `explotada`, `boceto`. |
+| `shapes.ts` (`roundedRect`, `roundedFrame`, `plate`, `face`) | Piezas planas con cantos redondeados y bisel: carcasas, marcos, placas, pantallas. | `plate(shape, grosor)` da la geometría con bisel (el canto que coge el brillo); `face` la cara plana con sus UV para pintarle encima. Ejemplo: `explotada`. |
+| Planos de corte (`material.clippingPlanes`) | Algo que **crece** o se destapa: un objeto que sale del papel, un acabado que sube por él. | La escena crea los `Plane` y publica un asa con su altura; la timeline la sube. Hay que activar `gl.localClippingEnabled` en la escena y devolverlo al desmontar. Ejemplo: `Boceto.tsx`. |
+| Una sola descripción para dos cosas | Que un dibujo y el objeto que sale de él coincidan siempre. | El perfil del objeto es un dato (`boceto/designs.ts`): de él salen los trazos del plano (`sketch.ts`) y la geometría de revolución. No se dibuja dos veces. |
+| `buildBlocks` (`datos/city.ts`) + un atlas de fachadas | Una ciudad entera en dos geometrías: paredes y azoteas. | Cada formato pinta su atlas de `TILE.columns` × `TILE.rows` ventanas y su mapa emisivo desde el mismo plan (`planWindows` + `paintFacade` en `datos`; `planHomes` + `paintHomes` en `maqueta`). Los edificios van en cuatro grupos: cada uno tiene su material, así que se encienden por turnos y pueden tener su propio color. |
 
 ## Rótulos
 

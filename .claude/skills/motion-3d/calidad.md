@@ -121,6 +121,7 @@ sigue la regla de arriba:
 | Franjas (`aberration`)    | Píxeles de un cuadro de 1080, convertidos a fracción del cuadro | Con la curva de película (`high` y `max`) |
 | Gradación (`grade`)       | Color por píxel: no depende de la resolución     | Con la curva de película                          |
 | Espejo (`<MirrorFloor>`)  | Refleja la escena de verdad                      | Siempre; duplica el coste de la escena            |
+| Maqueta (`tiltShift`)     | `focus`, `band` y `feather` en fracción de la altura del cuadro; `blur` en el mismo círculo de confusión que el desenfoque normal | Con el desenfoque (`high` y `max`); es el mismo efecto, no un pase más |
 
 Un formato que no pide estos efectos en su `look` no los paga ni cambia.
 Comprobado con `producto`, fotograma 150 a calidad final, antes y después del
