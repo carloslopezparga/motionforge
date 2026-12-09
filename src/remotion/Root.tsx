@@ -93,6 +93,7 @@ export const RemotionRoot: React.FC = () => {
             detalle: "330 ml",
             logo: "gota",
             pantalla: "inicio",
+            notas: ["Lata 100 % reciclable", "Sin azúcar"],
           }}
           calculateMetadata={productoMetadata}
         />
@@ -167,6 +168,7 @@ export const RemotionRoot: React.FC = () => {
             detalle: "330 ml",
             logo: "gota",
             pantalla: "inicio",
+            notas: ["Lata 100 % reciclable", "Sin azúcar"],
           }}
           calculateMetadata={productoMetadata}
         />

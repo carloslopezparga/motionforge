@@ -1,12 +1,15 @@
 "use client";
 
 import { RoundedBox } from "@react-three/drei";
-import { memo, useLayoutEffect, type RefObject } from "react";
-import { Shape, Vector2, type MeshPhysicalMaterial } from "three";
+import { memo, useEffect, useLayoutEffect, useMemo, type RefObject } from "react";
+import { Path, RepeatWrapping, Shape, Vector2, type MeshPhysicalMaterial } from "three";
 import { mix } from "../../formats/palette";
+import type { ProductoKind } from "../../formats/producto";
 import { PRODUCTO_SCREEN_ON } from "../../timelines/producto";
 import { useCanvasTexture } from "../parts/canvasTexture";
+import { brushedMetal, disposeMaps } from "../parts/textures";
 import { paintBack, paintLabel, paintScreen, paintSide, type Brand } from "./artwork";
+import { Droplets } from "./dressing";
 
 /**
  * The three products of the "producto" format, built from primitives. Each
@@ -40,7 +43,8 @@ const roundedRect = (width: number, height: number, radius: number): Shape => {
   return shape;
 };
 
-const ALUMINIUM = { color: "#dfe3e8", metalness: 1, roughness: 0.26 } as const;
+const ALUMINIUM = { color: "#dfe3e8", metalness: 1, roughness: 0.3 } as const;
+const TURNED = new Vector2(0.35, 0.35);
 /** Printed surfaces: ink under a thin varnish. */
 const PRINT = { roughness: 0.34, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.14 } as const;
 
@@ -73,12 +77,55 @@ const CAN_RIM = profile([
   [0.271, 1.159],
   [0.266, 1.15],
   [0.262, 1.138],
+]);
+/** The lid itself: flat, so it gets a duller finish than the rim (a flat mirror shows one colour). */
+const CAN_LID_DISC = profile([
+  [0.262, 1.138],
   [0.2, 1.136],
   [0.001, 1.136],
 ]);
 
-export const Lata = memo(function Lata({ brand, detail }: ModelProps) {
+/** The pull tab: a stamped tongue with its finger hole, riveted to the lid. */
+const CAN_LID = 1.136;
+const CAN_TAB = (() => {
+  const shape = roundedRect(0.1, 0.2, 0.046);
+  const hole = new Path();
+  hole.absellipse(0, 0.046, 0.027, 0.036, 0, TAU, true);
+  shape.holes.push(hole);
+  return shape;
+})();
+const CAN_TAB_EXTRUDE = {
+  depth: 0.005,
+  bevelEnabled: true,
+  bevelThickness: 0.002,
+  bevelSize: 0.002,
+  bevelSegments: 2,
+  curveSegments: 20,
+};
+
+/** Bare aluminium, turned on a lathe: fine rings that break up its highlights. */
+const useTurnedMetal = () => {
+  const maps = useMemo(() => {
+    const created = brushedMetal(3);
+    for (const texture of [created.roughnessMap, created.normalMap]) {
+      texture.wrapS = RepeatWrapping;
+      texture.wrapT = RepeatWrapping;
+      texture.repeat.set(1, 3);
+    }
+    return created;
+  }, []);
+  useEffect(() => () => disposeMaps(maps), [maps]);
+  return maps;
+};
+
+type LataProps = ModelProps & {
+  /** Cold from the fridge: covered in drops. */
+  wet?: boolean;
+};
+
+export const Lata = memo(function Lata({ brand, detail, wet = false }: LataProps) {
   const height = CAN_LABEL.top - CAN_LABEL.bottom;
+  const metal = useTurnedMetal();
   const width = Math.round(4096 * detail);
   const label = useCanvasTexture(
     width,
@@ -90,22 +137,47 @@ export const Lata = memo(function Lata({ brand, detail }: ModelProps) {
   return (
     <group>
       {/* The sheet's centre (u = 0.5) is the front: turn it towards +z. */}
-      <mesh position-y={(CAN_LABEL.top + CAN_LABEL.bottom) / 2} rotation-y={Math.PI}>
+      <mesh position-y={(CAN_LABEL.top + CAN_LABEL.bottom) / 2} rotation-y={Math.PI} castShadow>
         <cylinderGeometry args={[CAN_R, CAN_R, height, 128, 1, true]} />
         <meshPhysicalMaterial map={label} {...PRINT} />
       </mesh>
-      <mesh>
+      <mesh castShadow>
         <latheGeometry args={[CAN_SHOULDER, 128]} />
         <meshPhysicalMaterial color={brand.palette.primary} {...PRINT} />
       </mesh>
-      <mesh>
+      <mesh castShadow>
         <latheGeometry args={[CAN_RIM, 128]} />
-        <meshStandardMaterial {...ALUMINIUM} />
+        <meshStandardMaterial {...ALUMINIUM} {...metal} normalScale={TURNED} />
       </mesh>
       <mesh>
-        <latheGeometry args={[CAN_BASE, 128]} />
-        <meshStandardMaterial {...ALUMINIUM} />
+        <latheGeometry args={[CAN_LID_DISC, 96]} />
+        <meshStandardMaterial {...ALUMINIUM} {...metal} normalScale={TURNED} roughness={0.62} envMapIntensity={0.55} />
       </mesh>
+      <mesh castShadow>
+        <latheGeometry args={[CAN_BASE, 128]} />
+        <meshStandardMaterial {...ALUMINIUM} {...metal} normalScale={TURNED} />
+      </mesh>
+      {/* The lid's furniture: the score of the opening, the tab and its rivet. */}
+      <mesh position={[0, CAN_LID + 0.0006, 0.13]} rotation-x={-Math.PI / 2} scale={[1, 0.78, 1]}>
+        <torusGeometry args={[0.074, 0.0032, 8, 56]} />
+        <meshStandardMaterial {...ALUMINIUM} color="#aab0b8" />
+      </mesh>
+      <mesh position={[0, CAN_LID + 0.004, -0.045]} rotation-x={-Math.PI / 2} castShadow>
+        <extrudeGeometry args={[CAN_TAB, CAN_TAB_EXTRUDE]} />
+        <meshStandardMaterial {...ALUMINIUM} roughness={0.22} />
+      </mesh>
+      <mesh position={[0, CAN_LID + 0.006, 0.03]}>
+        <cylinderGeometry args={[0.017, 0.019, 0.012, 24]} />
+        <meshStandardMaterial {...ALUMINIUM} roughness={0.2} />
+      </mesh>
+      {wet ? (
+        <Droplets
+          radius={CAN_R + 0.0004}
+          from={CAN_LABEL.bottom + 0.03}
+          to={CAN_LABEL.top - 0.02}
+          count={detail >= 1 ? 460 : 200}
+        />
+      ) : null}
       {/* Pull tab */}
       <group position={[0, 1.142, 0.07]}>
         <mesh rotation-x={-Math.PI / 2} scale={[1, 1.5, 0.42]}>
@@ -156,7 +228,7 @@ export const Caja = memo(function Caja({ brand, detail }: ModelProps) {
   const lift = 0.0008;
   return (
     <group position-y={BOX.height / 2}>
-      <RoundedBox args={[BOX.width, BOX.height, BOX.depth]} radius={BOX.radius} smoothness={5}>
+      <RoundedBox args={[BOX.width, BOX.height, BOX.depth]} radius={BOX.radius} smoothness={5} castShadow>
         <meshPhysicalMaterial color={brand.palette.primary} {...CARD} />
       </RoundedBox>
       <mesh position-z={BOX.depth / 2 + lift}>
@@ -234,7 +306,7 @@ export const Movil = memo(function Movil({ brand, detail, pantalla, screenImage,
 
   return (
     <group position-y={PHONE.height / 2}>
-      <mesh position-z={-PHONE_DEPTH / 2}>
+      <mesh position-z={-PHONE_DEPTH / 2} castShadow>
         <extrudeGeometry args={[PHONE_BODY, PHONE_EXTRUDE]} />
         <meshStandardMaterial color={body} metalness={0.9} roughness={0.32} />
       </mesh>
@@ -300,3 +372,10 @@ export const Movil = memo(function Movil({ brand, detail, pantalla, screenImage,
     </group>
   );
 });
+
+/** Size of each product: how tall it is and how far its side and its front are from its axis. */
+export const PRODUCT_SHAPE: Record<ProductoKind, { height: number; half: number; front: number }> = {
+  lata: { height: 1.159, half: CAN_R, front: CAN_R },
+  caja: { height: BOX.height, half: BOX.width / 2, front: BOX.depth / 2 },
+  movil: { height: PHONE.height, half: PHONE.width / 2, front: PHONE_FRONT },
+};

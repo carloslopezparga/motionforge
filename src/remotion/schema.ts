@@ -8,7 +8,7 @@ import {
   NOTA_MAX,
   UNIDAD_MAX,
 } from "../formats/datos";
-import { PRODUCTOS } from "../formats/producto";
+import { PRODUCTO_NOTAS, PRODUCTO_NOTA_MAX, PRODUCTOS } from "../formats/producto";
 import type { LookPatch } from "../formats/types";
 import type { VoiceTrack } from "./lib/voice";
 
@@ -71,6 +71,8 @@ export const productoSchema = z.object({
   logo: z.string(),
   /** Phones only: inicio | tarjetas | panel, or a screenshot in public/. */
   pantalla: z.string(),
+  /** Up to two short notes with a leader line: the close-up's and the last shot's. */
+  notas: z.array(z.string().max(PRODUCTO_NOTA_MAX)).max(PRODUCTO_NOTAS),
 });
 export type ProductoProps = z.infer<typeof productoSchema> & VideoExtras;
 

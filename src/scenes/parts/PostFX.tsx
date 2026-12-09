@@ -11,7 +11,7 @@ import { FringeEffect } from "./FringeEffect";
 import { GradeEffect } from "./GradeEffect";
 import { GrainEffect } from "./GrainEffect";
 import { ScaledBloomEffect } from "./ScaledBloomEffect";
-import { ScaledDepthOfFieldEffect } from "./ScaledDepthOfFieldEffect";
+import { ScaledDepthOfFieldEffect, type TiltHandle } from "./ScaledDepthOfFieldEffect";
 import { SyncComposer } from "./SyncComposer";
 
 /**
@@ -22,8 +22,11 @@ import { SyncComposer } from "./SyncComposer";
  */
 export type Quality = "max" | "high" | "medium" | "low";
 
-/** The lens: how much it blurs and the point of the world it is focused on. */
-export type Lens = { bokehScale: number; target: Vector3 | null };
+/**
+ * The lens: how much it blurs, the point of the world it is focused on and,
+ * for a tilt-shift look, the band of the picture it keeps sharp.
+ */
+export type Lens = { bokehScale: number; target: Vector3 | null; tilt: TiltHandle | null };
 
 /** What a timeline may tween. Filled by <PostFX>; null = effect not mounted. */
 export type PostFXRefs = {
@@ -63,8 +66,8 @@ type Props = {
 };
 
 /**
- * Ambient occlusion + depth of field + bloom + lens fringes + tone mapping +
- * grade + vignette + grain and dithering, in that order. Final renders also
+ * Ambient occlusion + depth of field (and tilt-shift) + bloom + lens fringes +
+ * tone mapping + grade + vignette + grain and dithering, in that order. Final renders also
  * get motion blur (see SyncComposer).
  *
  * Uses SyncComposer instead of the stock <EffectComposer>, which is not ready
@@ -194,6 +197,12 @@ export const PostFX = memo(function PostFX({ post, quality, focusTarget, fx }: P
     dof.cocMaterial.focusRange = post.dof.focusRange;
     dof.bokehScale = post.dof.bokehScale;
   }, [dof, focusX, focusY, focusZ, post.dof.focusRange, post.dof.bokehScale]);
+
+  // Tilt-shift: the same lens, blurring by height in the frame as well.
+  const tiltKey = post.tiltShift ? JSON.stringify(post.tiltShift) : "";
+  useLayoutEffect(() => {
+    dof?.setTilt(tiltKey ? JSON.parse(tiltKey) : null);
+  }, [dof, tiltKey]);
 
   return (
     <SyncComposer multisampling={MSAA[quality]} motionBlur={motionBlur}>

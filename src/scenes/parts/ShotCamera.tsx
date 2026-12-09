@@ -2,9 +2,11 @@
 
 import { useThree } from "@react-three/fiber";
 import { useLayoutEffect, type RefObject } from "react";
-import type { PerspectiveCamera } from "three";
+import { Vector3, type PerspectiveCamera } from "three";
 import { takeOf, type Shot, type ShotCameraHandle, type Take } from "../../timelines/shared";
 import type { PostFXRefs } from "./PostFX";
+
+const seen = new Vector3();
 
 type Props = {
   /** Filled with the handle the timeline films with (`cameraMove` in shared.ts). */
@@ -47,6 +49,12 @@ export function ShotCamera({ handle, rest, fx, bokehScale, near = 0.1, far = 200
       if (lens) {
         lens.target?.set(to.fx, to.fy, to.fz);
         lens.bokehScale = bokehScale * to.aperture;
+        // A tilt-shift lens keeps its sharp band on what the shot focuses on.
+        if (lens.tilt) {
+          camera.updateMatrixWorld();
+          seen.set(to.fx, to.fy, to.fz).project(camera);
+          lens.tilt.focus = Math.min(1, Math.max(-1, seen.y));
+        }
       }
     };
 

@@ -8,6 +8,7 @@ nombre: NIMBO
 eslogan: Agua con gas · limón
 detalle: 330 ml
 logo: gota
+notas: ["Lata 100 % reciclable", "Sin azúcar"]
 ---
 
 <!-- Ejemplo del formato «Producto con etiqueta». La marca es inventada.

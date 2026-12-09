@@ -220,3 +220,53 @@ export const wetAsphalt = (color: string, wet: number, seed = 5, size = 1024): G
 export const disposeMaps = (maps: Record<string, DataTexture>): void => {
   for (const texture of Object.values(maps)) texture.dispose();
 };
+
+/**
+ * Fine parallel scratches, running along x: the grain of brushed or turned
+ * metal. On a lathe shape (u goes round) they become rings.
+ */
+export const streaks = (size: number, seed: number): Field => {
+  const random = createRandom(seed);
+  const rows = new Float32Array(size);
+  for (let y = 0; y < size; y++) rows[y] = random();
+  const wobble = noise(size, 8, seed + 7);
+  const data = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    const line = rows[y] * 0.65 + rows[(y + 1) % size] * 0.35;
+    for (let x = 0; x < size; x++) {
+      data[y * size + x] = line * 0.8 + wobble.data[y * size + x] * 0.2;
+    }
+  }
+  return { size, data };
+};
+
+export type MetalMaps = { roughnessMap: DataTexture; normalMap: DataTexture };
+
+/**
+ * Brushed metal: the roughness varies from scratch to scratch (it multiplies
+ * the material's own) and a faint relief breaks the highlights into lines.
+ */
+export const brushedMetal = (seed = 3, size = 256): MetalMaps => {
+  const field = streaks(size, seed);
+  return { roughnessMap: greyMap(field, 0.5, 1), normalMap: normalMap(field, 0.5) };
+};
+
+export type GlazeMaps = { roughnessMap: DataTexture; alphaMap: DataTexture };
+
+/**
+ * A polished floor laid over a mirror (<MirrorFloor>): smears and patches
+ * where it shines more or less, so the reflection is never a perfect copy.
+ * `clear` (0–1) is how much of the mirror shows through on average.
+ */
+export const glaze = (clear: number, seed = 9, size = 512): GlazeMaps => {
+  const smears = cloud(size, 3, 4, seed);
+  const fine = cloud(size, 48, 2, seed + 23);
+  const rough = new Float32Array(size * size);
+  const cover = new Float32Array(size * size);
+  for (let index = 0; index < rough.length; index++) {
+    const patch = smears.data[index];
+    rough[index] = Math.min(1, Math.max(0.05, 0.25 + patch * 0.5 + (fine.data[index] - 0.5) * 0.2));
+    cover[index] = Math.min(1, Math.max(0, 1 - clear + (patch - 0.5) * 0.5));
+  }
+  return { roughnessMap: greyMap({ size, data: rough }), alphaMap: greyMap({ size, data: cover }) };
+};

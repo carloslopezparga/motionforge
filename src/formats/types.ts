@@ -36,9 +36,12 @@ export type Look = {
     /** `bokehScale`: blur size, the same on screen at any render size; 0 disables it. */
     dof: { bokehScale: number; focusRange: number };
     /**
-     * Miniature look: everything outside a horizontal band is blurred.
-     * `focus` is the band's centre (-1 bottom … 1 top), `band` its half height
-     * (same units), `blur` the strength (pixels of a 1080 px wide frame).
+     * Miniature look (tilt-shift): whatever lies outside a horizontal band of
+     * the picture is blurred, near or far. `focus` is the band's centre
+     * (-1 bottom … 1 top; scenes filmed with <ShotCamera> keep it on what
+     * each shot focuses on), `band` its half height and `feather` how far the
+     * blur takes to build up (same units); `blur` is how much of the lens's
+     * full blur (`dof.bokehScale`) the rest gets, 0–1. Needs `dof`.
      */
     tiltShift?: { focus: number; band: number; feather: number; blur: number } | null;
     /** Subtle film grain. 0 disables it. Typical: 0.02 – 0.05 */

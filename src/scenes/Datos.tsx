@@ -9,7 +9,6 @@ import {
   RepeatWrapping,
   type Group,
   type InstancedMesh,
-  type MeshBasicMaterial,
   type MeshStandardMaterial,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -22,6 +21,7 @@ import type { DatosThree, DatosTower } from "../timelines/datos";
 import type { Shot, ShotCameraHandle } from "../timelines/shared";
 import { Anchor } from "./parts/Anchor";
 import { Field, createClock, type Place } from "./parts/Field";
+import { GlowMaterial } from "./parts/Glow";
 import { MirrorFloor } from "./parts/MirrorFloor";
 import { PostFX, usePostFXRefs } from "./parts/PostFX";
 import { ShotCamera } from "./parts/ShotCamera";
@@ -146,66 +146,6 @@ const Fins = memo(function Fins({ width, height, color, glow, glowOn, materialRe
         roughness={glowOn > 0 ? 0.5 : 0.36}
       />
     </instancedMesh>
-  );
-});
-
-type GlowProps = {
-  color: string;
-  /** How bright it is when fully on: above 1 it blooms. */
-  glow: number;
-  level?: number;
-  dimmer?: (dimmer: Dimmer | null) => void;
-  /** Adds its light to what is behind instead of covering it. */
-  additive?: boolean;
-};
-
-/** A material that is a light source: an LED strip, a beacon. The timeline dims it. */
-const GlowMaterial = memo(function GlowMaterial({
-  color,
-  glow,
-  level = 1,
-  dimmer,
-  additive = false,
-}: GlowProps) {
-  const material = useRef<MeshBasicMaterial>(null);
-  const tint = useMemo(() => new Color(color), [color]);
-  // One handle for the life of the material: the timeline keeps hold of it.
-  const state = useRef<{ level: number; apply: (next: number) => void }>({ level, apply: () => {} });
-  const handle = useMemo<Dimmer>(
-    () => ({
-      get level() {
-        return state.current.level;
-      },
-      set level(next: number) {
-        state.current.level = next;
-        state.current.apply(next);
-      },
-    }),
-    [],
-  );
-
-  useLayoutEffect(() => {
-    state.current.apply = (next) => {
-      material.current?.color.copy(tint).multiplyScalar((additive ? 0 : 0.03) + glow * next);
-    };
-    state.current.apply(state.current.level);
-  }, [tint, glow, additive]);
-
-  const publish = useRef(dimmer);
-  publish.current = dimmer;
-  useLayoutEffect(() => {
-    publish.current?.(handle);
-    return () => publish.current?.(null);
-  }, [handle]);
-
-  return (
-    <meshBasicMaterial
-      ref={material}
-      toneMapped={false}
-      transparent={additive}
-      blending={additive ? AdditiveBlending : undefined}
-      depthWrite={!additive}
-    />
   );
 });
 

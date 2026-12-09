@@ -26,7 +26,12 @@ export type SceneLens = {
    * Blur size (it reaches the same distance on screen at any render size) and
    * the point of the world the lens is focused on.
    */
-  dof: { bokehScale: number; target?: Vec3 | null } | null;
+  dof: {
+    bokehScale: number;
+    target?: Vec3 | null;
+    /** Tilt-shift band: its centre (-1 bottom … 1 top) and its strength (0–1). */
+    tilt?: { focus: number; blur: number } | null;
+  } | null;
   /** Film grain. `seed` picks the noise pattern; it is floored in the shader. */
   grain: { seed: number } | null;
 };
