@@ -1,5 +1,6 @@
 import { Composition, Folder, type CalculateMetadataFunction } from "remotion";
 import { DatosVideo } from "./DatosVideo";
+import { ExplotadaVideo } from "./ExplotadaVideo";
 import { ObjectRevealVideo } from "./ObjectRevealVideo";
 import { ProductoVideo } from "./ProductoVideo";
 import { SceneBackdrop, backdropSchema } from "./SceneBackdrop";
@@ -10,6 +11,7 @@ import {
   SILENT_SECONDS,
   VOICE_TAIL_SECONDS,
   datosSchema,
+  explotadaSchema,
   productoSchema,
   reveladoSchema,
   type BaseInput,
@@ -37,6 +39,7 @@ const withVoice =
 const reveladoMetadata = withVoice<React.ComponentProps<typeof ObjectRevealVideo>>();
 const productoMetadata = withVoice<React.ComponentProps<typeof ProductoVideo>>();
 const datosMetadata = withVoice<React.ComponentProps<typeof DatosVideo>>();
+const explotadaMetadata = withVoice<React.ComponentProps<typeof ExplotadaVideo>>();
 
 /**
  * One composition per format and aspect ratio:
@@ -122,6 +125,34 @@ export const RemotionRoot: React.FC = () => {
           }}
           calculateMetadata={datosMetadata}
         />
+        <Composition
+          id="Explotada"
+          component={ExplotadaVideo}
+          width={1080}
+          height={1920}
+          fps={FPS}
+          durationInFrames={SILENT_SECONDS * FPS}
+          schema={explotadaSchema}
+          defaultProps={{
+            titulo: "Cinco capas,\nun móvil",
+            subtitulo: "Lo que hay entre el cristal y tu mano.",
+            guion: "",
+            narrador: "cercano" as const,
+            colorPrincipal: "#3d5afe",
+            colorSecundario: "#1b2230",
+            fondo: "#e4e8ee",
+            guias: false,
+            capas: [
+              { nombre: "Cristal", detalle: "templado, 0,6 mm", tipo: "cristal" as const },
+              { nombre: "Pantalla", detalle: "OLED de 6,1 pulgadas", tipo: "pantalla" as const },
+              { nombre: "Placa base", detalle: "el cerebro del móvil", tipo: "placa" as const },
+              { nombre: "Batería", detalle: "4 500 mAh", tipo: "bateria" as const },
+              { nombre: "Carcasa", detalle: "aluminio reciclado", tipo: "tapa" as const },
+            ],
+            marca: "ORBE",
+          }}
+          calculateMetadata={explotadaMetadata}
+        />
       </Folder>
 
       <Folder name="Horizontal">
@@ -196,6 +227,34 @@ export const RemotionRoot: React.FC = () => {
             nota: "×10 en cuatro años",
           }}
           calculateMetadata={datosMetadata}
+        />
+        <Composition
+          id="ExplotadaHorizontal"
+          component={ExplotadaVideo}
+          width={1920}
+          height={1080}
+          fps={FPS}
+          durationInFrames={SILENT_SECONDS * FPS}
+          schema={explotadaSchema}
+          defaultProps={{
+            titulo: "Cinco capas,\nun móvil",
+            subtitulo: "Lo que hay entre el cristal y tu mano.",
+            guion: "",
+            narrador: "cercano" as const,
+            colorPrincipal: "#3d5afe",
+            colorSecundario: "#1b2230",
+            fondo: "#e4e8ee",
+            guias: false,
+            capas: [
+              { nombre: "Cristal", detalle: "templado, 0,6 mm", tipo: "cristal" as const },
+              { nombre: "Pantalla", detalle: "OLED de 6,1 pulgadas", tipo: "pantalla" as const },
+              { nombre: "Placa base", detalle: "el cerebro del móvil", tipo: "placa" as const },
+              { nombre: "Batería", detalle: "4 500 mAh", tipo: "bateria" as const },
+              { nombre: "Carcasa", detalle: "aluminio reciclado", tipo: "tapa" as const },
+            ],
+            marca: "ORBE",
+          }}
+          calculateMetadata={explotadaMetadata}
         />
       </Folder>
 

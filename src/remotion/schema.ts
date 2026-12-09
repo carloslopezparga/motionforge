@@ -8,6 +8,14 @@ import {
   NOTA_MAX,
   UNIDAD_MAX,
 } from "../formats/datos";
+import {
+  CAPAS_MAX,
+  CAPAS_MIN,
+  CAPA_DETALLE_MAX,
+  CAPA_NOMBRE_MAX,
+  CAPA_TIPOS,
+  MARCA_MAX,
+} from "../formats/explotada";
 import { PRODUCTO_NOTAS, PRODUCTO_NOTA_MAX, PRODUCTOS } from "../formats/producto";
 import type { LookPatch } from "../formats/types";
 import type { VoiceTrack } from "./lib/voice";
@@ -91,6 +99,28 @@ export const datosSchema = z.object({
   nota: z.string().max(NOTA_MAX),
 });
 export type DatosProps = z.infer<typeof datosSchema> & VideoExtras;
+
+/** Props of the "explotada" format. */
+export const explotadaSchema = z.object({
+  ...baseFields,
+  /** The layers of the device, top first. */
+  capas: z
+    .array(
+      z.object({
+        /** Its name, as the note next to it says. */
+        nombre: z.string().max(CAPA_NOMBRE_MAX),
+        /** A second, smaller line. May be left out. */
+        detalle: z.string().max(CAPA_DETALLE_MAX).optional(),
+        /** What it looks like. */
+        tipo: z.enum(CAPA_TIPOS),
+      }),
+    )
+    .min(CAPAS_MIN)
+    .max(CAPAS_MAX),
+  /** Name on the display and on the battery. May be empty. */
+  marca: z.string().max(MARCA_MAX),
+});
+export type ExplotadaProps = z.infer<typeof explotadaSchema> & VideoExtras;
 
 export const FPS = 30;
 /** Length of a reel that has no voice yet, in seconds. */
