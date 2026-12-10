@@ -4,7 +4,7 @@ import { memo, useEffect, useMemo, type ReactNode } from "react";
 import { Color } from "three";
 import type { Look, Palette } from "../../formats/types";
 import { createRandom } from "../../lib/prng";
-import { PERFIL_SET } from "../../perfil/look";
+import { PERFIL_THEMES, type PerfilSet } from "../../perfil/look";
 import { ContactShadow } from "../parts/ContactShadow";
 import { Field, type Clock, type Place } from "../parts/Field";
 import { LightTube } from "../parts/LightTube";
@@ -40,6 +40,8 @@ export type StageTube = {
 
 type Props = {
   palette: Palette;
+  /** The dark or the light studio. */
+  set?: PerfilSet;
   look: Look;
   quality: Quality;
   fx: PostFXRefs;
@@ -74,6 +76,7 @@ type Props = {
 
 export const Stage = memo(function Stage({
   palette,
+  set = PERFIL_THEMES.dark,
   look,
   quality,
   fx,
@@ -131,18 +134,18 @@ export const Stage = memo(function Stage({
         mote.z,
       );
       object.scale.setScalar(mote.size * (0.85 + 0.15 * Math.sin(a * 3)));
-      color.copy(mote.warm ? warm : cool).multiplyScalar(mote.glow);
+      color.copy(mote.warm ? warm : cool).multiplyScalar(mote.glow * set.glow);
     },
-    [specks, loop, cool, warm, drift],
+    [specks, loop, cool, warm, drift, set.glow],
   );
 
   return (
     <>
-      <color attach="background" args={[palette.background]} />
-      <fog attach="fog" args={[PERFIL_SET.fog, 7, 24]} />
+      <color attach="background" args={[set.background]} />
+      <fog attach="fog" args={[set.fog, ...set.fogRange]} />
       <SkyDome
-        colors={PERFIL_SET.sky}
-        ground={PERFIL_SET.ground}
+        colors={set.sky}
+        ground={set.ground}
         horizon={0.32}
         radius={45}
       />
@@ -152,7 +155,7 @@ export const Stage = memo(function Stage({
         palette={palette}
         resolveAsset={resolveAsset}
       />
-      <hemisphereLight args={["#2a4a6a", "#05080c", 0.35]} />
+      <hemisphereLight args={set.hemisphere} />
       {/* A cool key from above the camera's left, with soft shadows. The rims
           come from the lightformers: a directional rim would paint a broad
           highlight on the polished floor, right under the card's text. */}
@@ -160,7 +163,7 @@ export const Stage = memo(function Stage({
         position={key.from}
         target={aim}
         color="#dce9ff"
-        intensity={key.intensity}
+        intensity={key.intensity * (set.key / 1.6)}
         shadowArea={key.area}
         shadowRadius={6}
       />
@@ -180,7 +183,7 @@ export const Stage = memo(function Stage({
             color={
               halo.color === "principal" ? palette.primary : palette.secondary
             }
-            glow={halo.glow}
+            glow={halo.glow * set.glow}
             additive
             alphaMap={spot}
             fog={false}
@@ -203,11 +206,11 @@ export const Stage = memo(function Stage({
         />
       ))}
 
-      <MirrorFloor size={FLOOR_SIZE} strength={0.55} resolution={0.6}>
+      <MirrorFloor size={FLOOR_SIZE} strength={set.mirror} resolution={0.6}>
         <mesh rotation-x={QUARTER} receiveShadow>
           <planeGeometry args={[FLOOR_SIZE, FLOOR_SIZE]} />
           <meshStandardMaterial
-            color={PERFIL_SET.floor}
+            color={set.floor}
             roughnessMap={polish.roughnessMap}
             alphaMap={polish.alphaMap}
             transparent
@@ -223,7 +226,7 @@ export const Stage = memo(function Stage({
           position={shadowAt}
           size={shadow}
           opacity={0.85}
-          color={PERFIL_SET.shadow}
+          color={set.shadow}
         />
       ) : null}
 

@@ -60,13 +60,30 @@ const paintDoor = (
   }
 };
 
-const Cool = memo(function Cool({ palette, clock, anchors }: SubjectProps) {
+const Cool = memo(function Cool({
+  palette,
+  set,
+  clock,
+  anchors,
+}: SubjectProps) {
+  // On the white set the raised floor and the ducts are painted steel, not
+  // black slabs: only the racks stay dark, as they are in a real hall.
+  const light = set.theme === "light";
   const door = useCanvasTexture(128, 384, paintDoor, [], "color");
   const metal = useMemo(() => brushedMetal(11), []);
   useEffect(() => () => disposeMaps(metal), [metal]);
-  const ice = useMemo(() => new Color(palette.primary), [palette.primary]);
-  const heat = useMemo(() => new Color(palette.secondary), [palette.secondary]);
-  const green = useMemo(() => new Color("#5BE38A"), []);
+  const ice = useMemo(
+    () => new Color(palette.primary).multiplyScalar(set.emissive),
+    [palette.primary, set],
+  );
+  const heat = useMemo(
+    () => new Color(palette.secondary).multiplyScalar(set.emissive),
+    [palette.secondary, set],
+  );
+  const green = useMemo(
+    () => new Color("#5BE38A").multiplyScalar(set.emissive),
+    [set],
+  );
   const body = useMemo(
     () => plate(roundedRect(RACK.w, RACK.d, 0.02), RACK.h, 0.008),
     [],
@@ -161,7 +178,11 @@ const Cool = memo(function Cool({ palette, clock, anchors }: SubjectProps) {
             2 * (AISLE + RACK.d) + 0.7,
           ]}
         />
-        <meshStandardMaterial color="#121821" roughness={0.6} metalness={0.4} />
+        <meshStandardMaterial
+          color={light ? "#c4cbd4" : "#121821"}
+          roughness={0.6}
+          metalness={light ? 0.2 : 0.4}
+        />
       </mesh>
       {XS.map((x) => (
         <mesh key={x} position={[x, 0.018, 0]} rotation-x={-Math.PI / 2}>
@@ -226,8 +247,8 @@ const Cool = memo(function Cool({ palette, clock, anchors }: SubjectProps) {
         >
           <boxGeometry args={[RACKS * (RACK.w + 0.03), 0.12, 0.28]} />
           <meshStandardMaterial
-            color="#232a34"
-            metalness={0.9}
+            color={light ? "#b8c1cc" : "#232a34"}
+            metalness={light ? 0.45 : 0.9}
             roughness={0.35}
           />
         </mesh>
@@ -264,7 +285,7 @@ const Cool = memo(function Cool({ palette, clock, anchors }: SubjectProps) {
       <Anchor
         name="cold"
         container={anchors}
-        position={[XS[RACKS - 1] + 0.3, 0.05, 0]}
+        position={[XS[RACKS - 2], 0.05, AISLE + RACK.d + 0.45]}
       />
       <Anchor
         name="hot"
@@ -279,6 +300,7 @@ export const coolEvolve: CardSubject = {
   loop: LOOP,
   size: [1200, 300],
   colors: { colorPrincipal: "#69C9FF", colorSecundario: "#FF5A36" },
+  lightColors: { colorPrincipal: "#1E7FC2", colorSecundario: "#E4521B" },
   camera: {
     fov: 28,
     bounds: [2.1, 1.15],

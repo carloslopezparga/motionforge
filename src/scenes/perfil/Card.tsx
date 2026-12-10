@@ -2,6 +2,7 @@
 
 import { memo, useLayoutEffect, useMemo, useRef } from "react";
 import type { Group } from "three";
+import type { PerfilSet } from "../../perfil/look";
 import type { PerfilThree } from "../../timelines/perfil";
 import { CameraRig } from "../parts/CameraRig";
 import { createClock } from "../parts/Field";
@@ -14,7 +15,10 @@ import type { CardSubject } from "./subject";
  * Card — the 3D of one project card: the subject on the shared stage, with a
  * locked-off camera (a still camera keeps the animated WebP light).
  */
-export type CardProps = SceneProps<PerfilThree, { subject: CardSubject }>;
+export type CardProps = SceneProps<
+  PerfilThree,
+  { subject: CardSubject; set: PerfilSet }
+>;
 
 export const Card = memo(function Card({
   palette,
@@ -26,7 +30,7 @@ export const Card = memo(function Card({
   params,
   resolveAsset = defaultResolveAsset,
 }: CardProps) {
-  const { subject } = params;
+  const { subject, set } = params;
   const cameraOrbit = useRef<Group>(null);
   const cameraDolly = useRef<Group>(null);
   const fx = usePostFXRefs();
@@ -46,12 +50,13 @@ export const Card = memo(function Card({
     return () => {
       refs.current = null;
     };
-  }, [refs, onReady, fx, clock, quality, look, palette, subject]);
+  }, [refs, onReady, fx, clock, quality, look, palette, subject, set]);
 
   const { Subject, camera } = subject;
   return (
     <Stage
       palette={palette}
+      set={set}
       look={look}
       quality={quality}
       fx={fx}
@@ -81,9 +86,11 @@ export const Card = memo(function Card({
       />
       <Subject
         palette={palette}
+        set={set}
         clock={clock}
         anchors={anchors}
         loop={subject.loop}
+        resolveAsset={resolveAsset}
       />
     </Stage>
   );

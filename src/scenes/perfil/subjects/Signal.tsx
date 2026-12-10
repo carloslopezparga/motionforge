@@ -22,11 +22,14 @@ const BEADS = 17;
 const PULSES = 4;
 const TRAVEL = 2.2;
 
-const Signal = memo(function Signal({ palette, clock }: SubjectProps) {
-  const cyan = useMemo(() => new Color(palette.primary), [palette.primary]);
+const Signal = memo(function Signal({ palette, set, clock }: SubjectProps) {
+  const cyan = useMemo(
+    () => new Color(palette.primary).multiplyScalar(set.emissive),
+    [palette.primary, set],
+  );
   const orange = useMemo(
-    () => new Color(palette.secondary),
-    [palette.secondary],
+    () => new Color(palette.secondary).multiplyScalar(set.emissive),
+    [palette.secondary, set],
   );
   const endLight = useRef<PointLight>(null);
   const xs = useMemo(

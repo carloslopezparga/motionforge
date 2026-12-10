@@ -95,9 +95,22 @@ const paintGrid = (
 
 const PANEL = { width: 5.6, height: 1.75, y: 1.06 };
 
-const Quant = memo(function Quant({ palette, clock, anchors }: SubjectProps) {
-  const green = useMemo(() => new Color(palette.primary), [palette.primary]);
-  const red = useMemo(() => new Color(palette.secondary), [palette.secondary]);
+const Quant = memo(function Quant({
+  palette,
+  set,
+  clock,
+  anchors,
+}: SubjectProps) {
+  const green = useMemo(
+    () =>
+      new Color(palette.primary).multiplyScalar(Math.max(0.55, set.emissive)),
+    [palette.primary, set],
+  );
+  const red = useMemo(
+    () =>
+      new Color(palette.secondary).multiplyScalar(Math.max(0.55, set.emissive)),
+    [palette.secondary, set],
+  );
   const grid = useCanvasTexture(1024, 320, paintGrid, [], "color");
   const nowDot = useRef<Group>(null);
   const densityGroup = useRef<Group>(null);
@@ -234,21 +247,21 @@ const Quant = memo(function Quant({ palette, clock, anchors }: SubjectProps) {
         receiveShadow
       >
         <meshStandardMaterial
-          color="#1a212b"
-          metalness={0.9}
+          color={set.theme === "light" ? "#c3cad3" : "#1a212b"}
+          metalness={set.theme === "light" ? 0.4 : 0.9}
           roughness={0.35}
         />
       </mesh>
       <mesh position={[0, PANEL.y, -0.06]}>
         <boxGeometry args={[PANEL.width, PANEL.height + 0.3, 0.03]} />
         <meshPhysicalMaterial
-          color="#0d1620"
+          color={set.theme === "light" ? "#f3f6f9" : "#0d1620"}
           metalness={0.1}
           roughness={0.12}
           clearcoat={1}
           clearcoatRoughness={0.05}
           transparent
-          opacity={0.72}
+          opacity={set.theme === "light" ? 0.9 : 0.72}
           envMapIntensity={1.4}
         />
       </mesh>

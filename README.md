@@ -240,24 +240,31 @@ voice. Listen to a clip before building on it, and re-create one with
 README, built from the same engine. They are what animates
 [github.com/carloslopezparga](https://github.com/carloslopezparga).
 
-- One set (`src/scenes/perfil/Stage.tsx`): a night-blue room, a polished black
-  floor that mirrors whatever glows, motes for the bokeh. Each card brings its
-  own subject (`src/scenes/perfil/subjects/`) and its own two colours.
+- One set (`src/scenes/perfil/Stage.tsx`), in two themes
+  (`PERFIL_THEMES` in `src/perfil/look.ts`): a night-blue room with a
+  polished black floor for GitHub's dark theme, and a white studio with a
+  neutral film curve and emissives held below white for the light one. Each
+  card brings its own subject (`src/scenes/perfil/subjects/`), its own two
+  colours and, where they would wash out on white, a darker pair for the
+  light theme.
 - Everything that moves is drawn from a clock the timeline runs from 0 to the
   loop length and that the scene reads modulo that length, so the last frame
   leads back into the first (`src/timelines/perfil.ts`).
-- The camera is locked off and the grain is still: an animated WebP has no
-  motion compensation, so a camera move or moving noise would rewrite every
-  pixel of every frame and multiply its weight.
+- The camera drifts (sway, tilt and a slow push) on a yoyo that ends where it
+  started, so the loop stays seamless. The grain stays still: an animated
+  WebP has no motion compensation, and moving noise would only add weight.
+- Labels pinned to the 3D are DOM: render with one tab
+  (`--concurrency=1`, as the script does) or they can land in the wrong place.
 
 ```bash
-npm run perfil                 # every loop → out/perfil/<piece>/ (PNG frames)
+npm run perfil                 # every loop, dark and light → out/perfil/<piece>-<theme>/ (PNG frames)
 npm run perfil -- hero quant   # only some
 npm run perfil -- reel         # 1.5 s of each format, in English, for the showreel
 ```
 
-The profile repo lays its own typography over the frames and writes the WebP
-(`python scripts/motion.py <piece> --frames out/perfil/<piece>`).
+The profile repo lays its own typography over the frames and writes one
+animated WebP and one still per theme
+(`python scripts/motion.py <piece> --frames out/perfil`).
 
 ## Output quality
 

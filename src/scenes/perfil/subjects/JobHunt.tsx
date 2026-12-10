@@ -88,11 +88,18 @@ const planeGeometry = () => {
 
 const JobHunt = memo(function JobHunt({
   palette,
+  set,
   clock,
   anchors,
 }: SubjectProps) {
-  const violet = useMemo(() => new Color(palette.primary), [palette.primary]);
-  const mint = useMemo(() => new Color(palette.secondary), [palette.secondary]);
+  const violet = useMemo(
+    () => new Color(palette.primary).multiplyScalar(set.emissive),
+    [palette.primary, set],
+  );
+  const mint = useMemo(
+    () => new Color(palette.secondary).multiplyScalar(set.emissive),
+    [palette.secondary, set],
+  );
   const grey = useMemo(() => new Color("#8b98a8"), []);
   const face = useCanvasTexture(256, 180, paintCard, [], "color");
   const plane = useMemo(planeGeometry, []);

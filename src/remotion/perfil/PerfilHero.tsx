@@ -1,6 +1,10 @@
 import { useCallback, useMemo, useRef } from "react";
 import { patchLook, resolvePalette } from "../../formats/palette";
-import { PERFIL_COLORS, PERFIL_INK, PERFIL_LOOK } from "../../perfil/look";
+import {
+  PERFIL_COLORS,
+  PERFIL_THEMES,
+  type PerfilTheme,
+} from "../../perfil/look";
 import {
   INPUTS,
   NETWORK_LOOP,
@@ -21,26 +25,41 @@ import { ReelShell, resolveAsset } from "../lib/ReelShell";
  * (scripts/motion.py in carloslopezparga/carloslopezparga), so the card keeps
  * exactly the typography of the rest of the page.
  */
-export const PerfilHero: React.FC = () => {
-  const palette = useMemo(
-    () => resolvePalette(PERFIL_COLORS, PERFIL_COLORS),
-    [],
-  );
+/** On the light set the cyan and the orange go a shade deeper, so words and glows still read. */
+const LIGHT_COLORS = { colorPrincipal: "#0E97A6", colorSecundario: "#E4521B" };
+
+export const PerfilHero: React.FC<{ tema: PerfilTheme }> = ({ tema }) => {
+  const set = PERFIL_THEMES[tema];
+  const palette = useMemo(() => {
+    const colors = tema === "light" ? LIGHT_COLORS : PERFIL_COLORS;
+    return resolvePalette(
+      { ...colors, fondo: set.background },
+      { ...colors, fondo: set.background },
+    );
+  }, [tema, set]);
   // A shallower lens than the set's default: the labels sit on the outer beads.
   const look = useMemo(
-    () => patchLook(PERFIL_LOOK, { post: { dof: { bokehScale: 2.3 } } }),
-    [],
+    () => patchLook(set.look, { post: { dof: { bokehScale: 2.3 } } }),
+    [set],
   );
   const three = useRef<PerfilThree | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
 
-  const build = useCallback((timeline: gsap.core.Timeline) => {
-    buildRed(
-      timeline,
-      { three: three.current, dom: collectSceneDom(overlay.current) },
-      NETWORK_LOOP,
-    );
-  }, []);
+  const build = useCallback(
+    (timeline: gsap.core.Timeline) => {
+      buildRed(
+        timeline,
+        { three: three.current, dom: collectSceneDom(overlay.current) },
+        NETWORK_LOOP,
+        {
+          input: palette.primary,
+          output: palette.secondary,
+          rest: set.ink.ink2,
+        },
+      );
+    },
+    [palette, set],
+  );
 
   const placement = useMemo<[number, number]>(() => [0.47, -0.07], []);
   const fill = useMemo<[number, number]>(() => [0.36, 0.8], []);
@@ -58,6 +77,7 @@ export const PerfilHero: React.FC = () => {
           palette={palette}
           look={look}
           refs={three}
+          set={set}
           placement={placement}
           fill={fill}
           quality="max"
@@ -94,8 +114,8 @@ export const PerfilHero: React.FC = () => {
                 fontSize: isInput ? 13.5 : 15,
                 letterSpacing: "0.01em",
                 whiteSpace: "nowrap",
-                color: PERFIL_INK.ink2,
-                textShadow: "0 0 6px #070B12, 0 0 2px #070B12",
+                color: set.ink.ink2,
+                textShadow: `0 0 6px ${set.ink.halo}, 0 0 2px ${set.ink.halo}`,
               }}
             >
               {text}

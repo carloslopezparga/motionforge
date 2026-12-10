@@ -441,26 +441,32 @@ export const RemotionRoot: React.FC = () => {
 
       {/* Loops for a GitHub profile README: `npm run perfil` turns them into animated WebP. */}
       <Folder name="Perfil">
-        <Composition
-          id="PerfilHero"
-          component={PerfilHero}
-          width={1200}
-          height={480}
-          fps={PERFIL_FPS}
-          durationInFrames={NETWORK_LOOP * PERFIL_FPS}
-        />
-        {Object.entries(SUBJECTS).map(([id, subject]) => (
+        {(["dark", "light"] as const).map((tema) => (
           <Composition
-            key={id}
-            id={`PerfilCard-${id}`}
-            component={PerfilCard}
-            width={subject.size?.[0] ?? 600}
-            height={subject.size?.[1] ?? 236}
+            key={tema}
+            id={`PerfilHero-${tema}`}
+            component={PerfilHero}
+            width={1200}
+            height={480}
             fps={PERFIL_FPS}
-            durationInFrames={subject.loop * PERFIL_FPS}
-            defaultProps={{ proyecto: id as keyof typeof SUBJECTS }}
+            durationInFrames={NETWORK_LOOP * PERFIL_FPS}
+            defaultProps={{ tema }}
           />
         ))}
+        {Object.entries(SUBJECTS).flatMap(([id, subject]) =>
+          (["dark", "light"] as const).map((tema) => (
+            <Composition
+              key={`${id}-${tema}`}
+              id={`PerfilCard-${id}-${tema}`}
+              component={PerfilCard}
+              width={subject.size?.[0] ?? 600}
+              height={subject.size?.[1] ?? 236}
+              fps={PERFIL_FPS}
+              durationInFrames={subject.loop * PERFIL_FPS}
+              defaultProps={{ proyecto: id as keyof typeof SUBJECTS, tema }}
+            />
+          )),
+        )}
       </Folder>
     </>
   );

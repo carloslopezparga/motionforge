@@ -26,7 +26,10 @@ export type PerfilRefs = SceneRefs<PerfilThree>;
 export type LoopOptions = {
   /** Length of the loop in seconds. */
   loop: number;
-  /** How far the camera swings around the subject, each way (radians). */
+  /**
+   * How far the camera swings around the subject, each way (radians). Every
+   * move is a yoyo that ends where it began, at rest, so the loop has no seam.
+   */
   sway?: number;
   /** A slow tilt up and down, each way (radians). */
   tilt?: number;
@@ -83,15 +86,20 @@ export const buildPerfilLoop = (
  * cyan when its pass starts from it; an output word turns orange when the
  * pass reaches it. Both are back to grey well before the loop ends.
  */
+export type RedInk = { input: string; output: string; rest: string };
+
 export const buildRed = (
   tl: gsap.core.Timeline,
   refs: PerfilRefs,
   loop: number,
+  ink: RedInk = {
+    input: PERFIL_COLORS.colorPrincipal,
+    output: PERFIL_COLORS.colorSecundario,
+    rest: PERFIL_INK.ink2,
+  },
 ): void => {
-  // Locked-off camera: an animated WebP has no motion compensation, so a
-  // camera move rewrites every pixel of every frame and multiplies its
-  // weight. The life is inside the frame: pulses, beads, motes, words.
-  buildPerfilLoop(tl, refs, { loop, sway: 0, tilt: 0, push: 0 });
+  // A slow orbit and push that end where they began.
+  buildPerfilLoop(tl, refs, { loop, sway: 0.07, tilt: 0.012, push: 0.16 });
 
   const scope = refs.dom.scope;
   if (!scope) return;
@@ -104,14 +112,14 @@ export const buildRed = (
       tl.to(
         label,
         {
-          color: PERFIL_COLORS.colorPrincipal,
+          color: ink.input,
           duration: 0.12,
           ease: "power1.out",
         },
         at,
       ).to(
         label,
-        { color: PERFIL_INK.ink2, duration: 0.45, ease: "power1.inOut" },
+        { color: ink.rest, duration: 0.45, ease: "power1.inOut" },
         at + 0.75,
       );
     }
@@ -129,7 +137,7 @@ export const buildRed = (
       at,
     ).to(
       label,
-      { color: PERFIL_INK.ink2, duration: 0.4, ease: "power1.inOut" },
+      { color: ink.rest, duration: 0.4, ease: "power1.inOut" },
       at + 1,
     );
   });

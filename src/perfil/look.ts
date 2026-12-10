@@ -99,3 +99,100 @@ export const PERFIL_SET = {
   floor: "#0a111a",
   shadow: "#010204",
 } as const;
+
+/**
+ * Every loop is rendered twice: once for GitHub's dark theme and once for its
+ * light one. The README picks the one that matches the visitor's system
+ * (`prefers-color-scheme`).
+ *
+ * The light set is a bright photo studio: pale seamless backdrop, a floor of
+ * white lacquer that still mirrors a little, soft shadows and a filmic curve
+ * made for bright pictures (AgX). The objects keep their dark metals and
+ * glass, which read as instruments on a white table.
+ */
+export type PerfilTheme = "dark" | "light";
+
+export type PerfilSet = {
+  theme: PerfilTheme;
+  background: string;
+  sky: readonly string[];
+  ground: string;
+  fog: string;
+  floor: string;
+  shadow: string;
+  /** Sky and ground colours of the hemisphere fill. */
+  hemisphere: [string, string, number];
+  mirror: number;
+  /** Multiplies the glow of halos and motes: on a white set they have to whisper. */
+  glow: number;
+  /**
+   * Multiplies every emissive colour of the subjects. On the dark set lights
+   * run hot and bloom; on the white one a value above 1 would only burn to
+   * white, so the same lights are kept saturated and below the curve.
+   */
+  emissive: number;
+  /** Fog: where it starts and where it is total. */
+  fogRange: [number, number];
+  key: number;
+  ink: { ink: string; ink2: string; dim: string; line: string; halo: string };
+  look: Look;
+};
+
+const LIGHT_LOOK: Look = {
+  ...PERFIL_LOOK,
+  lighting: { ...PERFIL_LOOK.lighting, environmentIntensity: 1.15 },
+  post: {
+    ...PERFIL_LOOK.post,
+    bloom: { intensity: 0.45, threshold: 1.35, smoothing: 0.3, radius: 0.7 },
+    toneMapping: "neutral",
+    vignette: { offset: 0.35, darkness: 0.22 },
+    grade: {
+      contrast: 1.05,
+      saturation: 1.08,
+      temperature: 0.01,
+      shadows: "#2a3a52",
+      highlights: "#fff3e4",
+      mix: 0.06,
+    },
+    grain: 0.018,
+  },
+};
+
+export const PERFIL_THEMES: Record<PerfilTheme, PerfilSet> = {
+  dark: {
+    theme: "dark",
+    background: "#070B12",
+    ...PERFIL_SET,
+    hemisphere: ["#2a4a6a", "#05080c", 0.35],
+    mirror: 0.55,
+    glow: 1,
+    emissive: 1,
+    fogRange: [7, 24],
+    key: 1.6,
+    ink: { ...PERFIL_INK, halo: "#070B12" },
+    look: PERFIL_LOOK,
+  },
+  light: {
+    theme: "light",
+    background: "#F6F8FA",
+    sky: ["#eef2f6", "#f2f5f8", "#f6f8fa", "#fdfdfe"],
+    ground: "#e4e8ee",
+    fog: "#eef1f5",
+    floor: "#eceff3",
+    shadow: "#6b7585",
+    hemisphere: ["#ffffff", "#c9d1db", 1.1],
+    mirror: 0.22,
+    glow: 0.45,
+    emissive: 0.3,
+    fogRange: [14, 48],
+    key: 2.4,
+    ink: {
+      ink: "#1F2328",
+      ink2: "#424A53",
+      dim: "#6E7781",
+      line: "#D0D7DE",
+      halo: "#F3F5F8",
+    },
+    look: LIGHT_LOOK,
+  },
+};

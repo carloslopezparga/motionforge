@@ -93,11 +93,15 @@ const makePoints = (): Point[] => {
 
 const Portfolio = memo(function Portfolio({
   palette,
+  set,
   clock,
   anchors,
 }: SubjectProps) {
   const pearl = useMemo(() => new Color(palette.primary), [palette.primary]);
-  const blue = useMemo(() => new Color(palette.secondary), [palette.secondary]);
+  const blue = useMemo(
+    () => new Color(palette.secondary).multiplyScalar(set.emissive),
+    [palette.secondary, set],
+  );
   const points = useMemo(makePoints, []);
   const cloud = useRef<Group>(null);
 
@@ -137,7 +141,7 @@ const Portfolio = memo(function Portfolio({
       <mesh position={[0, 0.02, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.78, 0.82, 0.04, 96]} />
         <meshPhysicalMaterial
-          color="#121a26"
+          color={set.theme === "light" ? "#dfe5ec" : "#121a26"}
           metalness={0.4}
           roughness={0.15}
           clearcoat={1}
@@ -175,10 +179,13 @@ const Portfolio = memo(function Portfolio({
 export const portfolio: CardSubject = {
   loop: LOOP,
   colors: { colorPrincipal: "#E6EDF5", colorSecundario: "#4F8BFF" },
+  // On the light set the pearl points become ink.
+  lightColors: { colorPrincipal: "#243044", colorSecundario: "#2F6FE0" },
   camera: {
     fov: 26,
-    bounds: [1.5, 0.82],
-    target: [0, 0.85, 0],
+    // Low enough that the stand sits whole above the card's text panel.
+    bounds: [1.5, 0.95],
+    target: [0, 0.72, 0],
     angle: [-0.16, 0],
     placement: [0, -0.06],
     fill: [0.6, 0.98],

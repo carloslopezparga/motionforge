@@ -5,11 +5,11 @@
  * into animated WebP by `scripts/motion.py` in carloslopezparga/carloslopezparga.
  *
  *   npm run perfil                 everything
- *   npm run perfil -- hero         only some pieces: hero, jobHunt, oleacarb,
- *                                  quant, portfolio, coolEvolve, signal, reel
+ *   npm run perfil -- hero         only some pieces (names in PIECES below), each in
+ *                                  both themes; `reel` renders the formats' clips
  *   npm run perfil -- reel         the Motion Forge showreel: 1.5 s of each format
  *
- * Frames land in out/perfil/<piece>/ (the reel: out/perfil/reel/<Composition>/).
+ * Frames land in out/perfil/<piece>-<dark|light>/ (the reel: out/perfil/reel/<Composition>/).
  * Every piece except the reel is a seamless loop: its last frame leads back
  * into its first.
  *
@@ -30,16 +30,29 @@ import {
 
 const out = path.join(root, "out", "perfil");
 
-/** Scale = output pixels / CSS pixels of the card: 1.25× for the wide cards, 4/3 for the 400 px project cards. */
+/**
+ * Scale = output pixels / CSS pixels of the card. Wide cards come out 1600 px
+ * wide; the 600 px cards at 900 px, reduced to 800 when they are composed (a
+ * little supersampling for the thin lines).
+ */
+const WIDE = 1.3333;
+const SMALL = 1.5;
 const PIECES = {
-  hero: { composition: "PerfilHero", scale: 1.25 },
-  jobHunt: { composition: "PerfilCard-jobHunt", scale: 1.3333 },
-  oleacarb: { composition: "PerfilCard-oleacarb", scale: 1.3333 },
-  quant: { composition: "PerfilCard-quant", scale: 1.3333 },
-  portfolio: { composition: "PerfilCard-portfolio", scale: 1.3333 },
-  coolEvolve: { composition: "PerfilCard-coolEvolve", scale: 1.25 },
-  signal: { composition: "PerfilCard-signal", scale: 1.25 },
+  hero: { composition: "PerfilHero", scale: WIDE },
+  coolEvolve: { composition: "PerfilCard-coolEvolve", scale: WIDE },
+  coolCard: { composition: "PerfilCard-coolCard", scale: WIDE },
+  nowRole: { composition: "PerfilCard-nowRole", scale: SMALL },
+  nowDegree: { composition: "PerfilCard-nowDegree", scale: SMALL },
+  nowLearning: { composition: "PerfilCard-nowLearning", scale: SMALL },
+  nowHonours: { composition: "PerfilCard-nowHonours", scale: SMALL },
+  jobHunt: { composition: "PerfilCard-jobHunt", scale: SMALL },
+  quant: { composition: "PerfilCard-quant", scale: SMALL },
+  portfolio: { composition: "PerfilCard-portfolio", scale: SMALL },
+  motionLab: { composition: "PerfilCard-motionLab", scale: WIDE },
+  stack: { composition: "PerfilCard-stack", scale: WIDE },
+  signal: { composition: "PerfilCard-signal", scale: WIDE },
 };
+const THEMES = ["dark", "light"];
 
 /**
  * The showreel: one moment of each format, in English, 30 frames each
@@ -163,18 +176,20 @@ for (const name of pieces) {
     continue;
   }
   const { composition, scale } = PIECES[name];
-  const dir = path.join(out, name);
-  rmSync(dir, { recursive: true, force: true });
-  console.log(`\n${name} (${composition}) at ${scale}×`);
-  run("npx", [
-    "remotion",
-    "render",
-    bundleDir,
-    composition,
-    dir,
-    `--scale=${scale}`,
-    ...common,
-  ]);
+  for (const theme of THEMES) {
+    const dir = path.join(out, `${name}-${theme}`);
+    rmSync(dir, { recursive: true, force: true });
+    console.log(`\n${name} (${theme}) at ${scale}×`);
+    run("npx", [
+      "remotion",
+      "render",
+      bundleDir,
+      `${composition}-${theme}`,
+      dir,
+      `--scale=${scale}`,
+      ...common,
+    ]);
+  }
 }
 
 console.log(

@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Color, Quaternion, Vector3, type Group, type PointLight } from "three";
+import { PERFIL_THEMES, type PerfilSet } from "../../perfil/look";
 import type { PerfilThree } from "../../timelines/perfil";
 import { Anchor } from "../parts/Anchor";
 import { CameraRig } from "../parts/CameraRig";
@@ -49,7 +50,7 @@ const TUBES: readonly StageTube[] = [];
 const RADIUS = { io: 0.1, hidden: 0.074 };
 const CORE = 0.42;
 
-export type RedProps = SceneProps<PerfilThree>;
+export type RedProps = SceneProps<PerfilThree> & { set?: PerfilSet };
 
 /** How lit a bead is at `time`: its last flash, fading. Reads module data only. */
 const activation = (node: number, time: number) => {
@@ -75,6 +76,7 @@ export const Red = memo(function Red({
   quality = "high",
   anchors,
   resolveAsset = defaultResolveAsset,
+  set = PERFIL_THEMES.dark,
 }: RedProps) {
   const cameraOrbit = useRef<Group>(null);
   const cameraDolly = useRef<Group>(null);
@@ -90,8 +92,14 @@ export const Red = memo(function Red({
   );
   useEffect(() => () => baseGeometry.dispose(), [baseGeometry]);
 
-  const cool = useMemo(() => new Color(palette.primary), [palette.primary]);
-  const warm = useMemo(() => new Color(palette.secondary), [palette.secondary]);
+  const cool = useMemo(
+    () => new Color(palette.primary).multiplyScalar(set.emissive),
+    [palette.primary, set],
+  );
+  const warm = useMemo(
+    () => new Color(palette.secondary).multiplyScalar(set.emissive),
+    [palette.secondary, set],
+  );
 
   // Where things are, once.
   const points = useMemo(
@@ -219,6 +227,7 @@ export const Red = memo(function Red({
   return (
     <Stage
       palette={palette}
+      set={set}
       look={look}
       quality={quality}
       fx={fx}

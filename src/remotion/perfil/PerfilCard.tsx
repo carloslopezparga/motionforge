@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, type CSSProperties } from "react";
 import { patchLook, resolvePalette } from "../../formats/palette";
-import { PERFIL_COLORS, PERFIL_INK, PERFIL_LOOK } from "../../perfil/look";
+import { mix } from "../../formats/palette";
+import { PERFIL_THEMES, type PerfilTheme } from "../../perfil/look";
 import { Card } from "../../scenes/perfil/Card";
 import type { SubjectLabel } from "../../scenes/perfil/subject";
 import { SUBJECTS, type SubjectId } from "../../scenes/perfil/subjects";
@@ -13,7 +14,10 @@ import { ReelShell, resolveAsset } from "../lib/ReelShell";
  * area). The card's title, text and tags are drawn by the profile's SVG kit
  * and laid under it when the frames become a WebP.
  */
-export type PerfilCardProps = { proyecto: SubjectId };
+export type PerfilCardProps = { proyecto: SubjectId; tema: PerfilTheme };
+
+/** A gentle sway and push unless the subject asks for something else. */
+const MOTION = { sway: 0.06, tilt: 0.014, push: 0.1 };
 
 const OFFSET = 10;
 
@@ -27,38 +31,48 @@ const place = (side: SubjectLabel["side"]): CSSProperties => {
       return { bottom: OFFSET, left: 0, transform: "translateX(-50%)" };
     case "below":
       return { top: OFFSET, left: 0, transform: "translateX(-50%)" };
+    case "center":
+      return { top: 0, left: 0, transform: "translate(-50%, -50%)" };
   }
 };
 
-export const PerfilCard: React.FC<PerfilCardProps> = ({ proyecto }) => {
+export const PerfilCard: React.FC<PerfilCardProps> = ({ proyecto, tema }) => {
   const subject = SUBJECTS[proyecto];
-  const palette = useMemo(
-    () =>
-      resolvePalette(
-        { ...subject.colors, fondo: PERFIL_COLORS.fondo },
-        PERFIL_COLORS,
-      ),
-    [subject],
-  );
+  const set = PERFIL_THEMES[tema];
+  const palette = useMemo(() => {
+    const colors =
+      tema === "light"
+        ? (subject.lightColors ?? {
+            colorPrincipal: mix(subject.colors.colorPrincipal, "#000000", 0.22),
+            colorSecundario: mix(
+              subject.colors.colorSecundario,
+              "#000000",
+              0.22,
+            ),
+          })
+        : subject.colors;
+    const fondo = set.background;
+    return resolvePalette({ ...colors, fondo }, { ...colors, fondo });
+  }, [subject, tema, set]);
   const look = useMemo(
     () =>
       subject.bokeh !== undefined
-        ? patchLook(PERFIL_LOOK, {
-            post: { dof: { bokehScale: subject.bokeh } },
-          })
-        : PERFIL_LOOK,
-    [subject],
+        ? patchLook(set.look, { post: { dof: { bokehScale: subject.bokeh } } })
+        : set.look,
+    [subject, set],
   );
   const three = useRef<PerfilThree | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
-  const params = useMemo(() => ({ subject }), [subject]);
+  const params = useMemo(() => ({ subject, set }), [subject, set]);
+  // Labels over a dark panel (a screen in the scene) keep the dark set's ink.
+  const ink = subject.panelLabels ? PERFIL_THEMES.dark.ink : set.ink;
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {
       buildPerfilLoop(
         timeline,
         { three: three.current, dom: collectSceneDom(overlay.current) },
-        { loop: subject.loop, sway: 0, tilt: 0, push: 0 },
+        { loop: subject.loop, ...MOTION, ...subject.motion },
       );
     },
     [subject],
@@ -94,13 +108,39 @@ export const PerfilCard: React.FC<PerfilCardProps> = ({ proyecto }) => {
               ...place(label.side),
               fontFamily: "var(--font-mf-mono), monospace",
               fontSize: 15,
+              lineHeight: 1.25,
               letterSpacing: "0.01em",
               whiteSpace: "nowrap",
-              color: label.accent ? palette.primary : PERFIL_INK.ink2,
-              textShadow: "0 0 6px #070B12, 0 0 2px #070B12",
+              textAlign:
+                label.side === "left"
+                  ? "right"
+                  : label.side === "right"
+                    ? "left"
+                    : "center",
+              color: label.accent ? palette.primary : ink.ink2,
+              textShadow: `0 0 6px ${ink.halo}, 0 0 2px ${ink.halo}`,
             }}
           >
-            {label.text}
+            {label.sub ? (
+              <>
+                <span
+                  style={{
+                    display: "block",
+                    fontFamily: "var(--font-mf-sans), sans-serif",
+                    fontWeight: 600,
+                    fontSize: 18,
+                    color: ink.ink,
+                  }}
+                >
+                  {label.text}
+                </span>
+                <span style={{ display: "block", fontSize: 13 }}>
+                  {label.sub}
+                </span>
+              </>
+            ) : (
+              label.text
+            )}
           </span>
         </div>
       ))}
