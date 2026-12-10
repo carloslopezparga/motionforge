@@ -16,13 +16,13 @@ export const DEGREE = {
 
 /** Public code by language (GitHub API, carloslopezparga/carloslopezparga scripts/data/languages.json). */
 export const LANGUAGES: readonly [string, number][] = [
-  ["TypeScript", 0.565],
-  ["Python", 0.189],
-  ["Astro", 0.095],
-  ["CSS", 0.055],
-  ["HTML", 0.054],
-  ["Svelte", 0.028],
-  ["Other", 0.014],
+  ["TypeScript", 0.445],
+  ["Python", 0.257],
+  ["HTML", 0.146],
+  ["Astro", 0.075],
+  ["CSS", 0.043],
+  ["Svelte", 0.022],
+  ["Other", 0.012],
 ];
 
 /** The stack: languages → projects → frameworks and tools. */
