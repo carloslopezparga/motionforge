@@ -80,6 +80,7 @@ src/timelines/    one GSAP timeline builder per scene, shared by web and video
 src/formats/      formats as data: default colours, lighting, post-processing, parameters
 src/app/          website: / (hero) and /galeria (formats, live preview, tuner)
 src/remotion/     one video component per format, zod schemas, compositions, web fallbacks
+                  (perfil/: the loops of a GitHub profile; see below)
 guiones/          scripts (.md with front matter and [[cue]] marks)
 voz/              Modal app (Qwen3-TTS) and narrator reference clips
 public/audio/     <script>.wav and <script>.json (word timings + cues)
@@ -232,6 +233,31 @@ they sound the same on every machine. VoiceDesign does not always obey the
 description: `energico` comes out high-pitched even when asked for a low male
 voice. Listen to a clip before building on it, and re-create one with
 `npm run voz:voces -- <name> --forzar` after editing `voz/narradores.json`.
+
+## Loops for a GitHub profile
+
+`src/remotion/perfil/` holds a second kind of output: **seamless loops** for a
+README, built from the same engine. They are what animates
+[github.com/carloslopezparga](https://github.com/carloslopezparga).
+
+- One set (`src/scenes/perfil/Stage.tsx`): a night-blue room, a polished black
+  floor that mirrors whatever glows, motes for the bokeh. Each card brings its
+  own subject (`src/scenes/perfil/subjects/`) and its own two colours.
+- Everything that moves is drawn from a clock the timeline runs from 0 to the
+  loop length and that the scene reads modulo that length, so the last frame
+  leads back into the first (`src/timelines/perfil.ts`).
+- The camera is locked off and the grain is still: an animated WebP has no
+  motion compensation, so a camera move or moving noise would rewrite every
+  pixel of every frame and multiply its weight.
+
+```bash
+npm run perfil                 # every loop → out/perfil/<piece>/ (PNG frames)
+npm run perfil -- hero quant   # only some
+npm run perfil -- reel         # 1.5 s of each format, in English, for the showreel
+```
+
+The profile repo lays its own typography over the frames and writes the WebP
+(`python scripts/motion.py <piece> --frames out/perfil/<piece>`).
 
 ## Output quality
 

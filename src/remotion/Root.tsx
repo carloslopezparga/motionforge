@@ -6,6 +6,11 @@ import { MaquetaVideo } from "./MaquetaVideo";
 import { ObjectRevealVideo } from "./ObjectRevealVideo";
 import { ProductoVideo } from "./ProductoVideo";
 import { SceneBackdrop, backdropSchema } from "./SceneBackdrop";
+import { PerfilHero } from "./perfil/PerfilHero";
+import { PerfilCard } from "./perfil/PerfilCard";
+import { SUBJECTS } from "../scenes/perfil/subjects";
+import { PERFIL_FPS } from "../perfil/look";
+import { NETWORK_LOOP } from "../scenes/perfil/network";
 import { OBJECT_REVEAL_WEB_SECONDS as WEB_SECONDS } from "../timelines/objectReveal";
 import { loadVoiceTrack } from "./lib/voice";
 import {
@@ -33,17 +38,22 @@ const withVoice =
   ): CalculateMetadataFunction<Props> =>
   async ({ props, abortSignal }) => {
     const voz = await loadVoiceTrack(props.guion, abortSignal);
-    const seconds = voz ? voz.duracionMs / 1000 + VOICE_TAIL_SECONDS : silentSeconds;
+    const seconds = voz
+      ? voz.duracionMs / 1000 + VOICE_TAIL_SECONDS
+      : silentSeconds;
     return {
       durationInFrames: Math.ceil(seconds * FPS),
       props: { ...props, voz },
     };
   };
 
-const reveladoMetadata = withVoice<React.ComponentProps<typeof ObjectRevealVideo>>();
-const productoMetadata = withVoice<React.ComponentProps<typeof ProductoVideo>>();
+const reveladoMetadata =
+  withVoice<React.ComponentProps<typeof ObjectRevealVideo>>();
+const productoMetadata =
+  withVoice<React.ComponentProps<typeof ProductoVideo>>();
 const datosMetadata = withVoice<React.ComponentProps<typeof DatosVideo>>();
-const explotadaMetadata = withVoice<React.ComponentProps<typeof ExplotadaVideo>>();
+const explotadaMetadata =
+  withVoice<React.ComponentProps<typeof ExplotadaVideo>>();
 const bocetoMetadata = withVoice<React.ComponentProps<typeof BocetoVideo>>();
 const maquetaMetadata = withVoice<React.ComponentProps<typeof MaquetaVideo>>();
 
@@ -149,11 +159,31 @@ export const RemotionRoot: React.FC = () => {
             fondo: "#e4e8ee",
             guias: false,
             capas: [
-              { nombre: "Cristal", detalle: "templado, 0,6 mm", tipo: "cristal" as const },
-              { nombre: "Pantalla", detalle: "OLED de 6,1 pulgadas", tipo: "pantalla" as const },
-              { nombre: "Placa base", detalle: "el cerebro del móvil", tipo: "placa" as const },
-              { nombre: "Batería", detalle: "4 500 mAh", tipo: "bateria" as const },
-              { nombre: "Carcasa", detalle: "aluminio reciclado", tipo: "tapa" as const },
+              {
+                nombre: "Cristal",
+                detalle: "templado, 0,6 mm",
+                tipo: "cristal" as const,
+              },
+              {
+                nombre: "Pantalla",
+                detalle: "OLED de 6,1 pulgadas",
+                tipo: "pantalla" as const,
+              },
+              {
+                nombre: "Placa base",
+                detalle: "el cerebro del móvil",
+                tipo: "placa" as const,
+              },
+              {
+                nombre: "Batería",
+                detalle: "4 500 mAh",
+                tipo: "bateria" as const,
+              },
+              {
+                nombre: "Carcasa",
+                detalle: "aluminio reciclado",
+                tipo: "tapa" as const,
+              },
             ],
             marca: "ORBE",
           }}
@@ -303,11 +333,31 @@ export const RemotionRoot: React.FC = () => {
             fondo: "#e4e8ee",
             guias: false,
             capas: [
-              { nombre: "Cristal", detalle: "templado, 0,6 mm", tipo: "cristal" as const },
-              { nombre: "Pantalla", detalle: "OLED de 6,1 pulgadas", tipo: "pantalla" as const },
-              { nombre: "Placa base", detalle: "el cerebro del móvil", tipo: "placa" as const },
-              { nombre: "Batería", detalle: "4 500 mAh", tipo: "bateria" as const },
-              { nombre: "Carcasa", detalle: "aluminio reciclado", tipo: "tapa" as const },
+              {
+                nombre: "Cristal",
+                detalle: "templado, 0,6 mm",
+                tipo: "cristal" as const,
+              },
+              {
+                nombre: "Pantalla",
+                detalle: "OLED de 6,1 pulgadas",
+                tipo: "pantalla" as const,
+              },
+              {
+                nombre: "Placa base",
+                detalle: "el cerebro del móvil",
+                tipo: "placa" as const,
+              },
+              {
+                nombre: "Batería",
+                detalle: "4 500 mAh",
+                tipo: "bateria" as const,
+              },
+              {
+                nombre: "Carcasa",
+                detalle: "aluminio reciclado",
+                tipo: "tapa" as const,
+              },
             ],
             marca: "ORBE",
           }}
@@ -387,6 +437,30 @@ export const RemotionRoot: React.FC = () => {
           schema={backdropSchema}
           defaultProps={{ grano: true }}
         />
+      </Folder>
+
+      {/* Loops for a GitHub profile README: `npm run perfil` turns them into animated WebP. */}
+      <Folder name="Perfil">
+        <Composition
+          id="PerfilHero"
+          component={PerfilHero}
+          width={1200}
+          height={480}
+          fps={PERFIL_FPS}
+          durationInFrames={NETWORK_LOOP * PERFIL_FPS}
+        />
+        {Object.entries(SUBJECTS).map(([id, subject]) => (
+          <Composition
+            key={id}
+            id={`PerfilCard-${id}`}
+            component={PerfilCard}
+            width={subject.size?.[0] ?? 600}
+            height={subject.size?.[1] ?? 236}
+            fps={PERFIL_FPS}
+            durationInFrames={subject.loop * PERFIL_FPS}
+            defaultProps={{ proyecto: id as keyof typeof SUBJECTS }}
+          />
+        ))}
       </Folder>
     </>
   );

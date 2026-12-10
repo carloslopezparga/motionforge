@@ -80,7 +80,8 @@
     "voz:voces": "node scripts/voz.mjs voces",
     "subtitulos": "node scripts/subtitulos.mjs",
     "skills:sync": "node scripts/sync-skill.mjs",
-    "optimize:model": "node scripts/optimize-model.mjs"
+    "optimize:model": "node scripts/optimize-model.mjs",
+    "perfil": "node scripts/perfil.mjs"
   },
   "allowScripts": {
     "esbuild": false
