@@ -1,32 +1,68 @@
-# MotionForge
+<p align="center">
+  <img src="docs/hero.svg" width="1200" alt="Motion Forge: 3D motion graphics in React Three Fiber, animated once with one GSAP timeline and shipped to the web and to video">
+</p>
 
-A reusable template for **3D motion graphics that run on the web and render to
-video from the same animation code**.
+## What it is
 
-Every scene is a React Three Fiber component plus one function that builds its
-GSAP timeline. A Next.js page plays that timeline live (on its own or scrubbed
-by scroll); Remotion seeks the very same timeline frame by frame to render a
-1080×1920 reel or a 16:9 video. Animate once, ship twice.
-
-- **Web:** Next.js (App Router) · three.js · React Three Fiber · drei · postprocessing · GSAP + ScrollTrigger · leva
-- **Video:** Remotion · `@remotion/three` · `@remotion/gsap` · `@remotion/captions`
-- **Voice:** Qwen3-TTS on Modal (voice design → reference clip → voice clone) · Whisper.cpp for word timings
-- **Agent-ready:** ships a Claude Code skill (`.claude/skills/motion-3d`) with the architecture rules, the workflow and a quality checklist, next to the official Remotion skills
+A template for 3D motion graphics built with React Three Fiber and GSAP.
+Each scene is animated once, by one GSAP timeline: a Next.js site plays it live (or scrubbed by scroll) and Remotion renders it frame by frame into a 1080×1920 reel or a 16:9 video.
+It comes with six ready-made formats, a script → voice → captions pipeline and a Claude Code skill that holds the rules.
 
 > The website copy, the scripts (`guiones/`) and the project skill are written
 > in Spanish; code and comments are in English.
 
-## Quick start
+## Run it
 
 Requirements: Node 20+, ffmpeg in your `PATH`. Voice also needs Python 3.10+
 and a [Modal](https://modal.com) account.
 
 ```bash
 npm install
-npm run dev        # website           → http://localhost:3000
-npm run studio     # Remotion Studio   → edit a video's texts, colours and parameters
-npm run reel       # render the example reel → out/demo-master.mp4 + out/demo-instagram.mp4
+npm run dev                  # website → http://localhost:3000 (/ and /galeria)
+npm run studio               # Remotion Studio: edit a video's texts, colours and parameters
+npm run stills -- Revelado   # 4 key frames of a format → out/stills/ (add --borrador for 1080 px)
+npm run reel -- demo         # guiones/demo.md → out/demo-master.mp4 + out/demo-instagram.mp4
+npm run typecheck && npm run lint
 ```
+
+Every command is listed in [Commands](#commands).
+
+## Architecture
+
+| Piece     | Where                       | What it does                                                                                     |
+| --------- | --------------------------- | ------------------------------------------------------------------------------------------------ |
+| Scene     | `src/scenes/<X>.tsx`        | React Three Fiber component that draws its final pose and never moves by itself                   |
+| Timeline  | `src/timelines/<id>.ts`     | `buildX(tl, refs, options)`: all the motion, deterministic, with labelled beats                   |
+| Format    | `src/formats/<id>.ts`       | Data only: name, when to use it, default colours, look (light, post-processing, pace), parameters |
+| Web       | `src/app/`                  | Next.js App Router: GSAP plays the timeline on `/`; `/galeria` lists the formats with a live player |
+| Video     | `src/remotion/`             | One `<X>Video.tsx` per format; `useFrameTimeline` seeks the same timeline to `frame / fps`        |
+| Voice     | `voz/`, `guiones/`          | Script → Qwen3-TTS on Modal (or an imported narration) → Whisper word timings → timeline cues     |
+| Engine    | `src/scenes/parts/`         | Cameras, lights, mirror floor, sky, `<PostFX>` / `<SyncComposer>` effect chain, grain, motion blur |
+
+## Examples
+
+The six formats, as their posters in `public/formatos/` (each one also has a
+hover clip there). Render any of them with its default content, for example
+`npm run stills -- Producto` or `npm run stills -- Datos --horizontal`.
+
+<table>
+  <tr>
+    <td width="33%"><img src="public/formatos/revelado.jpg" alt="Revelado: a forged core and its rings come together"><br><b><code>revelado</code></b><br>A forged core and its rings come together, then the headline.</td>
+    <td width="33%"><img src="public/formatos/producto.jpg" alt="Producto: a can on a dark studio set"><br><b><code>producto</code></b><br>A can, a box or a phone; the camera reads its label.</td>
+    <td width="33%"><img src="public/formatos/datos.jpg" alt="Datos: figures as towers of a city at night"><br><b><code>datos</code></b><br>Figures as the towers of a city at night.</td>
+  </tr>
+  <tr>
+    <td><img src="public/formatos/explotada.jpg" alt="Explotada: a phone that lifts apart into its layers"><br><b><code>explotada</code></b><br>A phone lifts apart into its layers, each one named.</td>
+    <td><img src="public/formatos/boceto.jpg" alt="Boceto: a pencil drawing rises into the finished object"><br><b><code>boceto</code></b><br>A pencil drawing rises into the finished object.</td>
+    <td><img src="public/formatos/maqueta.jpg" alt="Maqueta: a neighbourhood at night seen as a scale model"><br><b><code>maqueta</code></b><br>A neighbourhood at night seen as a scale model.</td>
+  </tr>
+</table>
+
+The example reel uses `guiones/demo.md` and the narration already in
+`public/audio/demo.wav` (AI-generated speech, see `public/audio/README.md`):
+`npm run reel -- demo` renders it without any voice setup. The other scripts in
+`guiones/` (one per format) render silent until their narration is made with
+`npm run voz -- <script>`.
 
 ## How it works
 
@@ -71,24 +107,6 @@ Two details worth knowing if you build your own scenes:
   over several React commits, so the single frame Remotion draws comes out
   black. `src/scenes/parts/SyncComposer.tsx` builds the same effect chain
   synchronously. Use `<PostFX>` / `<SyncComposer>` instead.
-
-## Project structure
-
-```
-src/scenes/       R3F scenes (+ parts/: post-processing, lights, grain)
-src/timelines/    one GSAP timeline builder per scene, shared by web and video
-src/formats/      formats as data: default colours, lighting, post-processing, parameters
-src/app/          website: / (hero) and /galeria (formats, live preview, tuner)
-src/remotion/     one video component per format, zod schemas, compositions, web fallbacks
-                  (perfil/: the loops of a GitHub profile; see below)
-guiones/          scripts (.md with front matter and [[cue]] marks)
-voz/              Modal app (Qwen3-TTS) and narrator reference clips
-public/audio/     <script>.wav and <script>.json (word timings + cues)
-public/models/    3D models (empty: the example scene is procedural)
-public/hdri/      environment maps (empty: lighting is procedural)
-references/       your visual references (not committed)
-scripts/          the commands below
-```
 
 ## Commands
 
@@ -322,8 +340,10 @@ The official Remotion agent skills are installed alongside it
   that page before using this template in a commercial team.
 - **GSAP:** free for commercial use under the
   [GSAP standard license](https://gsap.com/community/standard-license/).
-- **Fonts:** Big Shoulders Display and IBM Plex, SIL Open Font License
-  (`public/fonts/LICENSES.md`).
+- **Fonts:** Big Shoulders Display and IBM Plex (scenes and videos), Syne and
+  Instrument Sans (website), all SIL Open Font License
+  (`public/fonts/LICENSES.md`). The hero image embeds subsets of the last two.
+- **Website design system:** `.design/DESIGN.md`.
 - **Qwen3-TTS:** Apache-2.0. **whisper.cpp:** MIT.
 - **Demo narration:** AI-generated speech made with Higgsfield; source and
   how to swap it for the Qwen voice in `public/audio/README.md`.
