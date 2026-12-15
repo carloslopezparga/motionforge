@@ -20,7 +20,8 @@ export function SiteFooter() {
           >
             licencia de empresa
           </a>
-          . Tipografías Big Shoulders Display e IBM Plex (SIL Open Font License).
+          . Tipografías Syne, Instrument Sans, Big Shoulders Display e IBM Plex (SIL Open Font
+          License).
         </p>
       </div>
     </footer>
