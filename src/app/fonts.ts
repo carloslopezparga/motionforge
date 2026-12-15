@@ -28,3 +28,24 @@ export const mono = localFont({
   display: "swap",
   fallback: ["ui-monospace", "Cascadia Mono", "monospace"],
 });
+
+/**
+ * Website-only faces of the shared design system (.design/DESIGN.md): Syne for
+ * headings, Instrument Sans for text. Videos never load them, and scene text
+ * keeps the three faces above so the web and the render still match.
+ */
+export const uiDisplay = localFont({
+  src: "../../public/fonts/Syne-latin.woff2",
+  variable: "--font-ui-display",
+  weight: "400 800",
+  display: "swap",
+  fallback: ["Arial", "Helvetica Neue", "sans-serif"],
+});
+
+export const uiText = localFont({
+  src: "../../public/fonts/InstrumentSans-latin.woff2",
+  variable: "--font-ui-text",
+  weight: "400 700",
+  display: "swap",
+  fallback: ["system-ui", "Segoe UI", "sans-serif"],
+});
