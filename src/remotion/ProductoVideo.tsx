@@ -107,7 +107,9 @@ export const ProductoVideo: React.FC<ProductoProps> = ({
             k={k}
             reach={index === 0 ? (tall ? 40 : 150) : tall ? 36 : 84}
             climb={index === 0 ? 104 : tall ? 40 : 64}
-            width={index === 0 ? (tall ? 300 : 420) : tall ? 230 : 330}
+            // The last note sits between the product and the right edge: in
+            // both shapes it wraps instead of running out of the frame.
+            width={index === 0 ? (tall ? 300 : 420) : 230}
           />
         ) : (
           <div key={index} data-mf="callout" style={{ display: "none" }} />

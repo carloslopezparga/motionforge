@@ -6,7 +6,7 @@
 
 A template for 3D motion graphics built with React Three Fiber and GSAP.
 Each scene is animated once, by one GSAP timeline: a Next.js site plays it live (or scrubbed by scroll) and Remotion renders it frame by frame into a 1080×1920 reel or a 16:9 video.
-It comes with six ready-made formats, a script → voice → captions pipeline and a Claude Code skill that holds the rules.
+It comes with seven ready-made formats (with ready-made templates for each), a script → voice → captions pipeline and a Claude Code skill that holds the rules.
 
 > The website copy, the scripts (`guiones/`) and the project skill are written
 > in Spanish; code and comments are in English.
@@ -41,7 +41,7 @@ Every command is listed in [Commands](#commands).
 
 ## Examples
 
-The six formats, as their posters in `public/formatos/` (each one also has a
+The seven formats, as their posters in `public/formatos/` (each one also has a
 hover clip there). Render any of them with its default content, for example
 `npm run stills -- Producto` or `npm run stills -- Datos --horizontal`.
 
@@ -56,13 +56,23 @@ hover clip there). Render any of them with its default content, for example
     <td><img src="public/formatos/boceto.jpg" alt="Boceto: a pencil drawing rises into the finished object"><br><b><code>boceto</code></b><br>A pencil drawing rises into the finished object.</td>
     <td><img src="public/formatos/maqueta.jpg" alt="Maqueta: a neighbourhood at night seen as a scale model"><br><b><code>maqueta</code></b><br>A neighbourhood at night seen as a scale model.</td>
   </tr>
+  <tr>
+    <td><img src="public/formatos/pasos.jpg" alt="Pasos: a floating staircase whose treads light up one by one"><br><b><code>pasos</code></b><br>A process in 3 to 5 steps: floating treads light up one by one up to the goal.</td>
+    <td></td>
+    <td></td>
+  </tr>
 </table>
 
 The example reel uses `guiones/demo.md` and the narration already in
 `public/audio/demo.wav` (AI-generated speech, see `public/audio/README.md`):
 `npm run reel -- demo` renders it without any voice setup. The other scripts in
-`guiones/` (one per format) render silent until their narration is made with
+`guiones/` render silent until their narration is made with
 `npm run voz -- <script>`.
+
+Each format also ships **templates**: complete scripts in `guiones/` (texts,
+colours, the format's parameters and the voice-over, with an invented brand)
+marked with a `plantilla:` header. `/galeria/<id>` lists them and plays them
+live; to make a video, copy the closest one and change brand, texts and colours.
 
 ## How it works
 
@@ -149,7 +159,8 @@ src/remotion/<X>Video.tsx  the video: layout, title, labels, zod schema
 
 Browse them at `/galeria`: hovering a card plays a preview, "Usar este
 formato" copies a ready-made brief (in Spanish) to hand to Claude, and
-`/galeria/<id>` plays the real video component live. Add `?ajustes=1` there
+`/galeria/<id>` plays the real video component live, with its templates one
+click away ("Usar esta plantilla" copies a brief already filled in with them). Add `?ajustes=1` there
 for a leva panel that edits colours, lighting, bloom, depth of field, grain
 and easing in real time ("Copiar ajustes" copies the result as JSON).
 
@@ -302,6 +313,9 @@ Final quality is the default; there is nothing to switch on.
 - Final renders get real **motion blur** (every frame is the average of
   several moments of the timeline), on formats whose look asks for it.
 - `--borrador` (on `stills` and `reel`) renders at 1080 px for quick checks.
+- No graphics card (a cloud machine, CI): `MF_GL=swangle` renders through
+  SwiftShader (slower, same pixels), and `MF_BROWSER=/path/to/chrome` uses an
+  installed Chrome instead of downloading one.
 
 The before/after sharpness check and how to repeat it are documented in
 `.claude/skills/motion-3d/calidad.md`.

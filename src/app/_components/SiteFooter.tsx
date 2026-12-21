@@ -9,6 +9,13 @@ export function SiteFooter() {
           <a href={REPO_URL} className="text-bone underline underline-offset-4">
             Código en GitHub
           </a>
+          . Hecha por{" "}
+          <a
+            href="https://github.com/carloslopezparga"
+            className="text-bone underline underline-offset-4"
+          >
+            Carlos López Parga
+          </a>
           .
         </p>
         <p className="md:col-span-6 md:col-start-7">

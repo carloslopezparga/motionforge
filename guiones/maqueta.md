@@ -1,4 +1,5 @@
 ---
+plantilla: Café de noche
 titulo: Abierto\nhasta tarde
 subtitulo: El café de la esquina, a un paso.
 narrador: cercano

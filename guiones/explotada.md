@@ -1,4 +1,5 @@
 ---
+plantilla: Móvil por dentro
 titulo: Cinco capas,\nun móvil
 subtitulo: Lo que hay entre el cristal y tu mano.
 narrador: cercano

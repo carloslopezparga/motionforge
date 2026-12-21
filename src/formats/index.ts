@@ -2,6 +2,7 @@ import { boceto } from "./boceto";
 import { datos } from "./datos";
 import { explotada } from "./explotada";
 import { maqueta } from "./maqueta";
+import { pasos } from "./pasos";
 import { producto } from "./producto";
 import { revelado } from "./revelado";
 import type { FormatMeta } from "./types";
@@ -20,6 +21,7 @@ export const FORMATS = {
   explotada,
   boceto,
   maqueta,
+  pasos,
 } as const satisfies Record<string, FormatMeta>;
 
 export type FormatId = keyof typeof FORMATS;

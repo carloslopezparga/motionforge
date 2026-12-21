@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FORMATS, FORMAT_IDS, type FormatId } from "../formats";
+import { allPlantillas } from "../lib/plantillas";
 import { SceneText } from "../scenes/SceneText";
 import { CodeBlock } from "./_components/CodeBlock";
 import { SceneStage } from "./_components/SceneStage";
@@ -56,7 +57,7 @@ const STEPS = [
   },
   {
     name: "Escena",
-    text: "Se elige un formato. Textos, colores y datos se cambian desde el panel de Remotion Studio, sin tocar código.",
+    text: "Se elige un formato y la plantilla más parecida. Textos, colores y datos se cambian desde el panel de Remotion Studio, sin tocar código.",
     command: "npm run studio",
   },
   {
@@ -71,7 +72,10 @@ const STEPS = [
   },
 ];
 
+const pad = (value: number) => String(value).padStart(2, "0");
+
 export default function Home() {
+  const plantillas = allPlantillas();
   return (
     <>
       <div className="relative">
@@ -99,7 +103,42 @@ export default function Home() {
         </SceneStage>
       </div>
 
-      <main>
+      <main id="contenido">
+        <section
+          aria-labelledby="formatos-titulo"
+          className="border-t border-iron px-[var(--mf-gutter)] py-20 lg:py-28"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <h2
+              id="formatos-titulo"
+              className="m-0 font-display text-5xl leading-[0.92] font-extrabold uppercase lg:text-7xl"
+            >
+              Formatos de serie
+            </h2>
+            <Link href="/galeria" className="mf-link">
+              Abrir la galería
+            </Link>
+          </div>
+          <p className="m-0 mt-5 max-w-[38rem] text-lg leading-relaxed text-ash">
+            Cada formato es una escena distinta, con su objeto, su cámara y su animación. Los
+            colores y los textos son de cada vídeo, y cada uno trae plantillas listas para empezar.
+          </p>
+          <p className="m-0 mt-3 font-mono text-sm text-bone tabular-nums">
+            {pad(FORMAT_IDS.length)} formatos · {pad(plantillas.length)} plantillas
+          </p>
+
+          <ul className="m-0 mt-12 grid list-none gap-x-6 gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            {FORMAT_IDS.map((id, i) => (
+              <li key={id}>
+                <FormatTile
+                  id={id}
+                  priority={i < 3}
+                  plantillas={plantillas.filter((plantilla) => plantilla.formato === id).length}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
         <section
           aria-labelledby="una-funcion"
           className="border-t border-iron px-[var(--mf-gutter)] py-20 lg:py-28"
@@ -115,24 +154,36 @@ export default function Home() {
             </h2>
             <div className="flex max-w-[38rem] flex-col gap-4 text-lg leading-relaxed text-ash lg:col-span-6 lg:col-start-7">
               <p className="m-0">
-                La escena es un componente de React Three Fiber que no sabe moverse: dibuja su
-                pose final. El movimiento vive aparte, en una función que recibe una timeline de
-                GSAP y la rellena.
+                La escena es un componente de React Three Fiber que no sabe moverse: dibuja su pose
+                final. El movimiento vive aparte, en una función que recibe una timeline de GSAP y
+                la rellena.
               </p>
               <p className="m-0">
-                En la web esa timeline la reproduce el reloj de GSAP, sola o atada al scroll. En
-                el vídeo, Remotion la coloca en el instante exacto de cada fotograma. Mismo
-                código, mismo resultado, sin animar nada dos veces.
+                En la web esa timeline la reproduce el reloj de GSAP, sola o atada al scroll. En el
+                vídeo, Remotion la coloca en el instante exacto de cada fotograma. Mismo código,
+                mismo resultado, sin animar nada dos veces.
               </p>
             </div>
           </div>
 
           <div className="mt-12 grid gap-px border border-iron bg-iron lg:grid-cols-2">
             <div className="lg:col-span-2">
-              <CodeBlock title="La animación, una sola vez" code={BUILDER} highlight="buildObjectReveal" />
+              <CodeBlock
+                title="La animación, una sola vez"
+                code={BUILDER}
+                highlight="buildObjectReveal"
+              />
             </div>
-            <CodeBlock title="src/app → sección de la web" code={WEB} highlight="buildObjectReveal" />
-            <CodeBlock title="src/remotion → composición de vídeo" code={VIDEO} highlight="buildObjectReveal" />
+            <CodeBlock
+              title="src/app → sección de la web"
+              code={WEB}
+              highlight="buildObjectReveal"
+            />
+            <CodeBlock
+              title="src/remotion → composición de vídeo"
+              code={VIDEO}
+              highlight="buildObjectReveal"
+            />
           </div>
         </section>
 
@@ -172,35 +223,6 @@ export default function Home() {
             ))}
           </ol>
         </section>
-
-        <section
-          aria-labelledby="formatos-titulo"
-          className="border-t border-iron px-[var(--mf-gutter)] py-20 lg:py-28"
-        >
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2
-              id="formatos-titulo"
-              className="m-0 font-display text-5xl leading-[0.92] font-extrabold uppercase lg:text-7xl"
-            >
-              Formatos de serie
-            </h2>
-            <Link href="/galeria" className="mf-link">
-              Abrir la galería
-            </Link>
-          </div>
-          <p className="m-0 mt-5 max-w-[38rem] text-lg leading-relaxed text-ash">
-            Cada formato es una escena distinta, con su objeto, su cámara y su animación. Los
-            colores y los textos son de cada vídeo.
-          </p>
-
-          <ul className="m-0 mt-12 grid list-none gap-x-6 gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-3">
-            {FORMAT_IDS.map((id, i) => (
-              <li key={id}>
-                <FormatTile id={id} priority={i === 0} />
-              </li>
-            ))}
-          </ul>
-        </section>
       </main>
 
       <SiteFooter />
@@ -208,7 +230,15 @@ export default function Home() {
   );
 }
 
-function FormatTile({ id, priority = false }: { id: FormatId; priority?: boolean }) {
+function FormatTile({
+  id,
+  priority = false,
+  plantillas,
+}: {
+  id: FormatId;
+  priority?: boolean;
+  plantillas: number;
+}) {
   const format = FORMATS[id];
   return (
     <Link href={`/galeria/${id}`} className="group block">
@@ -219,7 +249,7 @@ function FormatTile({ id, priority = false }: { id: FormatId; priority?: boolean
         height={540}
         sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 100vw"
         priority={priority}
-        className="block h-auto w-full border border-iron"
+        className="block h-auto w-full border border-iron bg-coal"
       />
       <span className="mt-3 block font-display text-3xl leading-none font-bold uppercase underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover:decoration-ember">
         {format.nombre}
@@ -227,6 +257,11 @@ function FormatTile({ id, priority = false }: { id: FormatId; priority?: boolean
       <span className="mt-2 block max-w-[30rem] text-sm leading-relaxed text-ash">
         {format.descripcion}
       </span>
+      {plantillas > 0 ? (
+        <span className="mt-2 block font-mono text-xs text-ash tabular-nums">
+          {pad(plantillas)} plantillas listas
+        </span>
+      ) : null}
     </Link>
   );
 }

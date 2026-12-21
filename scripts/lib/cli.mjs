@@ -6,6 +6,20 @@ import { fileURLToPath } from "node:url";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
+/**
+ * WebGL backend of the headless browser. `angle` uses the graphics card; on a
+ * machine without one (a cloud session, CI) set MF_GL=swangle and renders go
+ * through SwiftShader: slower, same pixels. remotion.config.ts reads the same
+ * variable, and MF_BROWSER (an installed Chrome) the same way.
+ */
+export const GL = process.env.MF_GL || "angle";
+
+/** Options for the renderer's Node API, matching remotion.config.ts. */
+export const rendererOptions = () => ({
+  chromiumOptions: { gl: GL },
+  ...(process.env.MF_BROWSER ? { browserExecutable: process.env.MF_BROWSER } : {}),
+});
+
 /** `remotion bundle` output, reused by every render of the same run. */
 export const bundleDir = path.join(root, "node_modules", ".cache", "motionforge", "bundle");
 

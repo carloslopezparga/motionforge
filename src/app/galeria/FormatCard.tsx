@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Colors } from "../../formats";
 import { CopyPrompt } from "./CopyPrompt";
+import { Swatches } from "./Swatches";
+
+export type PlantillaLink = { id: string; nombre: string; colores: Colors };
 
 type Props = {
   id: string;
@@ -12,6 +16,8 @@ type Props = {
   descripcion: string;
   cuando: string;
   prompt: string;
+  /** Ready-made scripts of this format; the first one is its own example. */
+  plantillas?: PlantillaLink[];
   /** Loads the poster eagerly (first row). */
   priority?: boolean;
 };
@@ -31,6 +37,7 @@ export function FormatCard({
   descripcion,
   cuando,
   prompt,
+  plantillas = [],
   priority = false,
 }: Props) {
   const video = useRef<HTMLVideoElement>(null);
@@ -123,7 +130,9 @@ export function FormatCard({
         <button
           type="button"
           onClick={() => (playing ? stop() : play())}
-          aria-label={playing ? `Parar la vista previa de ${nombre}` : `Ver la vista previa de ${nombre}`}
+          aria-label={
+            playing ? `Parar la vista previa de ${nombre}` : `Ver la vista previa de ${nombre}`
+          }
           className={`absolute right-3 bottom-3 min-h-11 cursor-pointer bg-soot/85 px-3 font-mono text-xs text-bone ${
             calm ? "" : "hidden pointer-coarse:block"
           }`}
@@ -137,7 +146,10 @@ export function FormatCard({
           id={`formato-${id}`}
           className="m-0 font-display text-4xl leading-[0.92] font-extrabold uppercase"
         >
-          <Link href={`/galeria/${id}`} className="underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-ember">
+          <Link
+            href={`/galeria/${id}`}
+            className="underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-ember"
+          >
             {nombre}
           </Link>
         </h2>
@@ -145,6 +157,29 @@ export function FormatCard({
         <p className="m-0 text-sm leading-relaxed text-ash">
           <span className="text-bone">Úsalo para:</span> {cuando}
         </p>
+
+        {plantillas.length > 0 ? (
+          <div className="mt-1">
+            <p className="m-0 font-mono text-xs text-ash tabular-nums">
+              {String(plantillas.length).padStart(2, "0")} plantillas listas
+            </p>
+            <ul className="m-0 mt-1.5 flex list-none flex-col p-0">
+              {plantillas.map((plantilla, i) => (
+                <li key={plantilla.id}>
+                  <Link
+                    href={i === 0 ? `/galeria/${id}` : `/galeria/${id}?plantilla=${plantilla.id}`}
+                    className="group/plantilla flex min-h-9 items-center pointer-coarse:min-h-11 gap-2.5 text-sm text-bone"
+                  >
+                    <Swatches colores={plantilla.colores} className="scale-75" />
+                    <span className="underline decoration-transparent underline-offset-4 transition-colors group-hover/plantilla:decoration-ember">
+                      {plantilla.nombre}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-1 pt-3">
           <CopyPrompt prompt={prompt} />

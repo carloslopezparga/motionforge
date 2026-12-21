@@ -18,6 +18,13 @@ import {
 } from "../formats/explotada";
 import { ACABADOS, MEDIDA_MAX, OBJETOS, PLANO_MAX } from "../formats/boceto";
 import { ANTETITULO_MAX, DIRECCION_MAX, HORARIO_MAX, LOCALES, ROTULO_MAX } from "../formats/maqueta";
+import {
+  PASOS_ANTETITULO_MAX,
+  PASOS_MAX,
+  PASOS_MIN,
+  PASO_DETALLE_MAX,
+  PASO_NOMBRE_MAX,
+} from "../formats/pasos";
 import { PRODUCTO_NOTAS, PRODUCTO_NOTA_MAX, PRODUCTOS } from "../formats/producto";
 import type { LookPatch } from "../formats/types";
 import type { VoiceTrack } from "./lib/voice";
@@ -157,6 +164,26 @@ export const maquetaSchema = z.object({
   horario: z.string().max(HORARIO_MAX),
 });
 export type MaquetaProps = z.infer<typeof maquetaSchema> & VideoExtras;
+
+/** Props of the "pasos" format. */
+export const pasosSchema = z.object({
+  ...baseFields,
+  /** The steps, in order: one tread each. */
+  pasos: z
+    .array(
+      z.object({
+        /** What the step is, as its note says it. */
+        nombre: z.string().min(1).max(PASO_NOMBRE_MAX),
+        /** A second, smaller line. May be left out. */
+        detalle: z.string().max(PASO_DETALLE_MAX).optional(),
+      }),
+    )
+    .min(PASOS_MIN)
+    .max(PASOS_MAX),
+  /** A small line over the title. Empty: none. */
+  antetitulo: z.string().max(PASOS_ANTETITULO_MAX),
+});
+export type PasosProps = z.infer<typeof pasosSchema> & VideoExtras;
 
 export const FPS = 30;
 /** Length of a reel that has no voice yet, in seconds. */

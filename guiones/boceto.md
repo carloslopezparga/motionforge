@@ -1,4 +1,5 @@
 ---
+plantilla: Termo en diseño
 titulo: De la idea\na tu mano
 subtitulo: Así nace un producto: primero, un lápiz.
 narrador: cercano

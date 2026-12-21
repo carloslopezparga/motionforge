@@ -1,4 +1,5 @@
 ---
+plantilla: Lata de refresco
 titulo: Burbujas\ncon carácter
 subtitulo: Agua con gas y limón de verdad. Sin azúcar.
 narrador: cercano
