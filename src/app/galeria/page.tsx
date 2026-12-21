@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FORMATS, FORMAT_IDS } from "../../formats";
 import { buildPrompt } from "../../formats/prompt";
+import { allPlantillas } from "../../lib/plantillas";
 import { SiteFooter } from "../_components/SiteFooter";
 import { SiteHeader } from "../_components/SiteHeader";
 import { FormatCard } from "./FormatCard";
@@ -12,10 +13,11 @@ export const metadata: Metadata = {
 };
 
 export default function Galeria() {
+  const plantillas = allPlantillas();
   return (
     <>
-      <SiteHeader />
-      <main className="px-[var(--mf-gutter)] pb-20 lg:pb-28">
+      <SiteHeader current="galeria" />
+      <main id="contenido" className="px-[var(--mf-gutter)] pb-20 lg:pb-28">
         <div className="grid gap-8 py-14 lg:grid-cols-12 lg:py-20">
           <h1 className="m-0 font-display text-6xl leading-[0.9] font-extrabold uppercase lg:col-span-6 lg:text-8xl">
             Galería de formatos
@@ -26,8 +28,13 @@ export default function Galeria() {
               colores, los textos y los datos los pones tú en cada vídeo.
             </p>
             <p className="m-0">
-              Pasa el ratón por una tarjeta para verla moverse. «Usar este formato» copia un
-              mensaje listo para pegar en Claude Code.
+              Cada formato trae plantillas listas: vídeos completos con una marca inventada que solo
+              piden la tuya. Pasa el ratón por una tarjeta para verla moverse; «Usar este formato»
+              copia un mensaje listo para pegar en Claude Code.
+            </p>
+            <p className="m-0 font-mono text-sm text-bone tabular-nums">
+              {String(FORMAT_IDS.length).padStart(2, "0")} formatos ·{" "}
+              {String(plantillas.length).padStart(2, "0")} plantillas
             </p>
           </div>
         </div>
@@ -45,6 +52,13 @@ export default function Galeria() {
                 descripcion={format.descripcion}
                 cuando={format.cuando}
                 prompt={buildPrompt(format)}
+                plantillas={plantillas
+                  .filter((plantilla) => plantilla.formato === id)
+                  .map(({ id: plantillaId, nombre, colores }) => ({
+                    id: plantillaId,
+                    nombre,
+                    colores,
+                  }))}
                 priority={i < 3}
               />
             );

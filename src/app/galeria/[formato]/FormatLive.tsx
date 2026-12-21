@@ -6,10 +6,13 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FORMATS, FORMAT_IDS, type FormatId, type FormatMeta } from "../../../formats";
 import { buildPrompt } from "../../../formats/prompt";
+import type { Plantilla } from "../../../lib/plantillas";
 import { FPS, SILENT_SECONDS } from "../../../remotion/schema";
 import { SiteFooter } from "../../_components/SiteFooter";
 import { SiteHeader } from "../../_components/SiteHeader";
 import { CopyPrompt } from "../CopyPrompt";
+import { GuionText } from "../GuionText";
+import { Swatches } from "../Swatches";
 import type { Tuned } from "./LookTuner";
 import { PLAYERS } from "./players";
 
@@ -21,53 +24,115 @@ const SIZES = {
   horizontal: { width: 1920, height: 1080, label: "16:9" },
 } as const;
 
+const pad = (value: number) => String(value).padStart(2, "0");
+
+/** Keeps the page's address in step with what is on screen, without a reload. */
+const setQuery = (name: string, value: string | null) => {
+  const url = new URL(window.location.href);
+  if (value === null) url.searchParams.delete(name);
+  else url.searchParams.set(name, value);
+  window.history.replaceState(window.history.state, "", url);
+};
+
 /**
  * A format, live: the real video component inside Remotion's player, so what
- * you see (and tune) here is what `npm run reel` renders.
+ * you see (and tune) here is what `npm run reel` renders. Its ready-made
+ * scripts (guiones/ with a `plantilla:` header) switch what the player shows
+ * and what «Usar esta plantilla» copies.
  */
-export function FormatLive({ formatId }: { formatId: FormatId }) {
+export function FormatLive({
+  formatId,
+  plantillas,
+}: {
+  formatId: FormatId;
+  plantillas: Plantilla[];
+}) {
   const format: FormatMeta = FORMATS[formatId];
   const [shape, setShape] = useState<keyof typeof SIZES>("vertical");
   const [tuning, setTuning] = useState(false);
   const [tuned, setTuned] = useState<Tuned | null>(null);
+  const [plantillaId, setPlantillaId] = useState<string | null>(plantillas[0]?.id ?? null);
 
   useEffect(() => {
-    setTuning(new URLSearchParams(window.location.search).has("ajustes"));
-  }, []);
+    const query = new URLSearchParams(window.location.search);
+    setTuning(query.has("ajustes"));
+    const wanted = query.get("plantilla");
+    if (wanted && plantillas.some((plantilla) => plantilla.id === wanted)) setPlantillaId(wanted);
+    if (query.get("formato") === "16:9") setShape("horizontal");
+  }, [plantillas]);
 
   const onTuned = useCallback((value: Tuned) => setTuned(value), []);
+
+  const plantilla = plantillas.find((item) => item.id === plantillaId) ?? null;
+
+  const choose = useCallback(
+    (id: string) => {
+      setPlantillaId(id);
+      // The template brings its own colours: drop what the tuner had.
+      setTuned(null);
+      setQuery("plantilla", id === plantillas[0]?.id ? null : id);
+    },
+    [plantillas],
+  );
 
   const inputProps = useMemo(
     () => ({
       ...format.ejemplo,
-      // No script: the preview plays silent, at the format's default beats.
+      ...plantilla?.contenido,
+      // No voice: the preview plays silent, at the format's default beats.
       guion: "",
       narrador: format.narradorSugerido,
       guias: false,
       voz: null,
-      ...(tuned?.colors ?? format.colores),
+      ...(tuned?.colors ?? plantilla?.colores ?? format.colores),
       ajustes: tuned?.ajustes ?? null,
     }),
-    [format, tuned],
+    [format, plantilla, tuned],
   );
 
   const size = SIZES[shape];
   const index = FORMAT_IDS.indexOf(formatId);
-  const nextId: string = FORMAT_IDS[(index + 1) % FORMAT_IDS.length];
-  const next: FormatMeta | null = nextId === formatId ? null : FORMATS[nextId as FormatId];
-  const prompt = useMemo(() => buildPrompt(format), [format]);
+  const count = FORMAT_IDS.length;
+  const previous = FORMATS[FORMAT_IDS[(index - 1 + count) % count]];
+  const next = FORMATS[FORMAT_IDS[(index + 1) % count]];
+  const prompt = useMemo(() => buildPrompt(format, plantilla ?? undefined), [format, plantilla]);
+
+  const parametros = [
+    { nombre: "titulo", que: "Texto grande del vídeo." },
+    { nombre: "subtitulo", que: "Línea bajo el título. Puede ir vacía." },
+    {
+      nombre: "colorPrincipal",
+      que: "La marca: el objeto protagonista, el brillo y la palabra que suena.",
+    },
+    { nombre: "colorSecundario", que: "Piezas de apoyo y luces." },
+    { nombre: "fondo", que: "El fondo. El color del texto se calcula solo." },
+    ...format.parametros,
+  ];
 
   return (
     <>
-      <SiteHeader />
-      <main className="px-[var(--mf-gutter)] py-10 lg:py-14">
+      <SiteHeader current="galeria" />
+      <main id="contenido" className="px-[var(--mf-gutter)] py-10 lg:py-14">
+        <nav aria-label="Ruta" className="mb-8 font-mono text-sm text-ash">
+          <Link href="/galeria" className="mf-link min-h-0 text-sm">
+            Galería
+          </Link>
+          <span aria-hidden="true" className="mx-2">
+            /
+          </span>
+          <span aria-current="page" className="text-bone">
+            {format.nombre}
+          </span>
+        </nav>
+
         <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+          {/* The player stays in view while the specs scroll past it. */}
+          <div className="lg:sticky lg:top-6 lg:col-span-6 lg:self-start">
             <div
               className="mx-auto border border-iron bg-soot"
               style={{
                 // Never taller than the window, whatever the shape.
-                maxWidth: `calc((100svh - 11rem) * ${size.width / size.height})`,
+                maxWidth: `calc((100svh - 10rem) * ${size.width / size.height})`,
               }}
             >
               <Player
@@ -78,7 +143,10 @@ export function FormatLive({ formatId }: { formatId: FormatId }) {
                 fps={FPS}
                 compositionWidth={size.width}
                 compositionHeight={size.height}
-                style={{ width: "100%", aspectRatio: `${size.width} / ${size.height}` }}
+                style={{
+                  width: "100%",
+                  aspectRatio: `${size.width} / ${size.height}`,
+                }}
                 controls
                 loop
                 autoPlay
@@ -86,33 +154,40 @@ export function FormatLive({ formatId }: { formatId: FormatId }) {
                 acknowledgeRemotionLicense
               />
             </div>
-            <div
-              role="group"
-              aria-label="Proporción del vídeo"
-              className="mt-4 flex justify-center gap-2 font-mono text-sm"
-            >
-              {(Object.keys(SIZES) as (keyof typeof SIZES)[]).map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={shape === key}
-                  onClick={() => setShape(key)}
-                  className={`min-h-11 cursor-pointer border px-4 ${
-                    shape === key
-                      ? "border-bone bg-bone text-soot"
-                      : "border-iron text-bone hover:border-ash"
-                  }`}
-                >
-                  {SIZES[key].label}
-                </button>
-              ))}
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+              <div
+                role="group"
+                aria-label="Proporción del vídeo"
+                className="flex gap-2 font-mono text-sm"
+              >
+                {(Object.keys(SIZES) as (keyof typeof SIZES)[]).map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={shape === key}
+                    onClick={() => {
+                      setShape(key);
+                      setQuery("formato", key === "horizontal" ? "16:9" : null);
+                    }}
+                    className={`min-h-11 cursor-pointer border px-4 ${
+                      shape === key
+                        ? "border-bone bg-bone text-soot"
+                        : "border-iron text-bone hover:border-ash"
+                    }`}
+                  >
+                    {SIZES[key].label}
+                  </button>
+                ))}
+              </div>
+              <p className="m-0 font-mono text-xs text-ash">
+                Vista previa muda · {SILENT_SECONDS} s
+              </p>
             </div>
           </div>
 
-          <div className="lg:col-span-5 lg:col-start-8">
+          <div className="min-w-0 lg:col-span-5 lg:col-start-8">
             <p className="m-0 font-mono text-sm text-ash tabular-nums">
-              Formato {String(index + 1).padStart(2, "0")} de{" "}
-              {String(FORMAT_IDS.length).padStart(2, "0")}
+              Formato {pad(index + 1)} de {pad(count)}
             </p>
             <h1 className="m-0 mt-2 font-display text-6xl leading-[0.9] font-extrabold uppercase lg:text-7xl">
               {format.nombre}
@@ -124,75 +199,181 @@ export function FormatLive({ formatId }: { formatId: FormatId }) {
               <span className="text-bone">Úsalo para:</span> {format.cuando}
             </p>
 
+            {plantillas.length > 0 ? (
+              <section aria-labelledby="plantillas" className="mt-9">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h2
+                    id="plantillas"
+                    className="m-0 font-display text-3xl leading-none font-bold uppercase"
+                  >
+                    Plantillas listas
+                  </h2>
+                  <span className="font-mono text-xs text-ash tabular-nums">
+                    {pad(plantillas.length)}
+                  </span>
+                </div>
+                <p className="m-0 mt-3 max-w-[34rem] text-sm leading-relaxed text-ash">
+                  Vídeos completos con su marca inventada, sus colores y su guion. Elige el más
+                  parecido al tuyo y cambia solo lo que haga falta.
+                </p>
+                <div
+                  role="radiogroup"
+                  aria-label="Plantilla que se ve en el reproductor"
+                  className="mt-4 grid gap-2 sm:grid-cols-2"
+                >
+                  {plantillas.map((item) => {
+                    const on = item.id === plantilla?.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => choose(item.id)}
+                        className={`flex min-h-14 cursor-pointer items-center gap-3 border px-3 py-2.5 text-left transition-colors ${
+                          on ? "border-ember bg-coal" : "border-iron hover:border-ash"
+                        }`}
+                      >
+                        <Swatches colores={item.colores} />
+                        <span className="min-w-0">
+                          <span className="block text-sm leading-snug font-medium text-bone">
+                            {item.nombre}
+                          </span>
+                          <span className="block truncate font-mono text-xs text-ash">
+                            {String(item.contenido.titulo ?? "").replace(/\n/g, " ")}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : null}
+
             <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2">
-              <CopyPrompt prompt={prompt} />
+              <CopyPrompt
+                prompt={prompt}
+                label={plantilla ? "Usar esta plantilla" : "Usar este formato"}
+              />
               {tuning ? (
                 <a href={`/galeria/${formatId}`} className="mf-link">
                   Cerrar ajustes
                 </a>
               ) : (
-                <a href={`/galeria/${formatId}?ajustes=1`} className="mf-link">
-                  Abrir ajustes
-                </a>
+                // The panel needs a mouse: hidden on touch screens.
+                <span className="pointer-coarse:hidden">
+                  <a
+                    href={`/galeria/${formatId}?ajustes=1${plantilla && plantilla.id !== plantillas[0]?.id ? `&plantilla=${plantilla.id}` : ""}`}
+                    className="mf-link"
+                  >
+                    Abrir ajustes
+                  </a>
+                </span>
               )}
             </div>
+            {plantilla ? (
+              <p className="m-0 mt-3 font-mono text-xs leading-relaxed break-words text-ash">
+                guiones/{plantilla.id}.md · npm run reel -- {plantilla.id}
+              </p>
+            ) : null}
+
+            {plantilla && plantilla.guion.length > 0 ? (
+              <section aria-labelledby="guion" className="mt-12">
+                <h2
+                  id="guion"
+                  className="m-0 font-display text-3xl leading-none font-bold uppercase"
+                >
+                  Lo que dice la voz
+                </h2>
+                <p className="m-0 mt-3 max-w-[34rem] text-sm leading-relaxed text-ash">
+                  Cada marca dice en qué palabra pasa algo en la animación. Con voz, el vídeo dura
+                  lo que dure la locución.
+                </p>
+                <GuionText guion={plantilla.guion} className="mt-5" />
+              </section>
+            ) : null}
 
             <h2 className="m-0 mt-12 font-display text-3xl leading-none font-bold uppercase">
               Qué se puede cambiar
             </h2>
-            <dl className="m-0 mt-4 grid grid-cols-[auto_1fr] gap-x-6 text-sm">
-              {[
-                { nombre: "titulo, subtitulo", que: "Los textos del vídeo." },
-                {
-                  nombre: "colorPrincipal, colorSecundario, fondo",
-                  que: "Los tres colores. El del texto se calcula solo.",
-                },
-                ...format.parametros,
-              ].map((parametro) => (
-                <div
-                  key={parametro.nombre}
-                  className="col-span-2 grid grid-cols-subgrid border-t border-iron py-2.5"
-                >
-                  <dt className="font-mono text-bone">{parametro.nombre}</dt>
-                  <dd className="m-0 leading-relaxed text-ash">{parametro.que}</dd>
-                </div>
-              ))}
-            </dl>
+            <SpecList
+              items={parametros.map((parametro) => ({
+                term: parametro.nombre,
+                text: parametro.que,
+              }))}
+            />
 
             <h2 className="m-0 mt-10 font-display text-3xl leading-none font-bold uppercase">
               Marcas del guion
             </h2>
-            <dl className="m-0 mt-4 grid grid-cols-[auto_1fr] gap-x-6 text-sm">
-              {format.marcas.map((marca) => (
-                <div
-                  key={marca.nombre}
-                  className="col-span-2 grid grid-cols-subgrid border-t border-iron py-2.5"
-                >
-                  <dt className="font-mono text-bone">[[{marca.nombre}]]</dt>
-                  <dd className="m-0 leading-relaxed text-ash">{marca.que}</dd>
-                </div>
-              ))}
-            </dl>
+            <SpecList
+              items={format.marcas.map((marca) => ({
+                term: `[[${marca.nombre}]]`,
+                text: marca.que,
+              }))}
+            />
 
             <p className="m-0 mt-10 max-w-[34rem] leading-relaxed text-ash">
               {tuning
                 ? "El panel de la esquina cambia los colores, la luz y el postprocesado en vivo. «Copiar ajustes» copia el resultado para pegarlo en la cabecera del guion o en un mensaje a Claude."
-                : "Con el panel de ajustes puedes mover los colores, el bloom, el desenfoque o el grano en vivo y copiar el resultado para tu vídeo."}
+                : "Con el panel de ajustes (en ordenador) puedes mover los colores, el bloom, el desenfoque o el grano en vivo y copiar el resultado para tu vídeo."}
             </p>
 
-            {next ? (
-              <Link href={`/galeria/${next.id}`} className="mf-link mt-4">
-                Siguiente formato: {next.nombre}
+            <nav
+              aria-label="Otros formatos"
+              className="mt-10 grid grid-cols-2 gap-px overflow-clip border border-iron bg-iron"
+            >
+              <Link
+                href={`/galeria/${previous.id}`}
+                className="group flex min-h-20 flex-col justify-center bg-soot px-4 py-3"
+              >
+                <span className="font-mono text-xs text-ash">← Anterior</span>
+                <span className="mt-1 text-sm leading-snug font-medium text-bone underline decoration-transparent underline-offset-4 group-hover:decoration-ember">
+                  {previous.nombre}
+                </span>
               </Link>
-            ) : null}
+              <Link
+                href={`/galeria/${next.id}`}
+                className="group flex min-h-20 flex-col items-end justify-center bg-soot px-4 py-3 text-right"
+              >
+                <span className="font-mono text-xs text-ash">Siguiente →</span>
+                <span className="mt-1 text-sm leading-snug font-medium text-bone underline decoration-transparent underline-offset-4 group-hover:decoration-ember">
+                  {next.nombre}
+                </span>
+              </Link>
+            </nav>
           </div>
         </div>
       </main>
       <SiteFooter />
 
       {tuning ? (
-        <LookTuner colors={format.colores} look={format.look} onChange={onTuned} />
+        <LookTuner
+          colors={plantilla?.colores ?? format.colores}
+          look={format.look}
+          onChange={onTuned}
+        />
       ) : null}
     </>
+  );
+}
+
+/**
+ * Name and explanation, one row each. The name sits on its own line on narrow
+ * screens and in a fixed column from `sm`, so long names never squeeze the text.
+ */
+function SpecList({ items }: { items: { term: string; text: string }[] }) {
+  return (
+    <dl className="m-0 mt-4 text-sm">
+      {items.map((item) => (
+        <div
+          key={item.term}
+          className="grid gap-x-6 gap-y-1 border-t border-iron py-2.5 sm:grid-cols-[minmax(0,10.5rem)_minmax(0,1fr)]"
+        >
+          <dt className="font-mono break-words text-bone">{item.term}</dt>
+          <dd className="m-0 leading-relaxed text-ash">{item.text}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
