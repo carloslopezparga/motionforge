@@ -61,8 +61,13 @@ hover clip there). Render any of them with its default content, for example
 The example reel uses `guiones/demo.md` and the narration already in
 `public/audio/demo.wav` (AI-generated speech, see `public/audio/README.md`):
 `npm run reel -- demo` renders it without any voice setup. The other scripts in
-`guiones/` (one per format) render silent until their narration is made with
+`guiones/` render silent until their narration is made with
 `npm run voz -- <script>`.
+
+Each format also ships **templates**: complete scripts in `guiones/` (texts,
+colours, the format's parameters and the voice-over, with an invented brand)
+marked with a `plantilla:` header. `/galeria/<id>` lists them and plays them
+live; to make a video, copy the closest one and change brand, texts and colours.
 
 ## How it works
 
@@ -149,7 +154,8 @@ src/remotion/<X>Video.tsx  the video: layout, title, labels, zod schema
 
 Browse them at `/galeria`: hovering a card plays a preview, "Usar este
 formato" copies a ready-made brief (in Spanish) to hand to Claude, and
-`/galeria/<id>` plays the real video component live. Add `?ajustes=1` there
+`/galeria/<id>` plays the real video component live, with its templates one
+click away ("Usar esta plantilla" copies a brief already filled in with them). Add `?ajustes=1` there
 for a leva panel that edits colours, lighting, bloom, depth of field, grain
 and easing in real time ("Copiar ajustes" copies the result as JSON).
 
@@ -302,6 +308,9 @@ Final quality is the default; there is nothing to switch on.
 - Final renders get real **motion blur** (every frame is the average of
   several moments of the timeline), on formats whose look asks for it.
 - `--borrador` (on `stills` and `reel`) renders at 1080 px for quick checks.
+- No graphics card (a cloud machine, CI): `MF_GL=swangle` renders through
+  SwiftShader (slower, same pixels), and `MF_BROWSER=/path/to/chrome` uses an
+  installed Chrome instead of downloading one.
 
 The before/after sharpness check and how to repeat it are documented in
 `.claude/skills/motion-3d/calidad.md`.
