@@ -33,6 +33,7 @@ Todo empieza con una chispa.
 | `colorPrincipal` | El color de la marca: el objeto protagonista, el brillo, la palabra que se está diciendo. |
 | `colorSecundario`| El segundo color: piezas de apoyo y luces.                       |
 | `fondo`          | El color de fondo. El del texto se calcula solo para que se lea. |
+| `plantilla`      | Solo en las plantillas: el nombre con el que sale en la galería (24 letras). No llega al vídeo. |
 
 Los tres colores son opcionales: lo que falte lo pone el formato. Van entre
 comillas (`"#ff5a1f"`). Si hay una imagen de referencia,
@@ -42,6 +43,24 @@ Cada formato añade sus propios campos (el nombre del producto, la lista de
 datos, las capas…): están en su página de `/galeria` y en
 `.claude/skills/motion-3d/formatos/README.md`. Las listas y los objetos se
 escriben como JSON en una sola línea: `datos: [12, 30, 45]`.
+
+## Plantillas
+
+Una plantilla es un guion de esta carpeta con `plantilla: <nombre>` en la
+cabecera: un vídeo completo (textos, colores, parámetros y lo que dice la voz)
+con una marca inventada. La galería las enseña en la página de cada formato
+(`/galeria/<formato>`), donde se ven en el reproductor y «Usar esta plantilla»
+copia un encargo con sus valores ya puestos.
+
+Para hacer un vídeo nuevo, copia la plantilla que más se parezca con otro
+nombre, quita la línea `plantilla:` y cambia marca, textos y colores. Las
+plantillas de cada formato están también en
+`.claude/skills/motion-3d/formatos/README.md`.
+
+Antes de añadir una, mira sus fotogramas en 9:16 y en 16:9
+(`npm run stills -- --guion=<nombre>` y lo mismo con `--horizontal`): con otros
+textos, un título largo puede tapar el protagonista o una nota salirse del
+cuadro.
 
 ## Texto
 

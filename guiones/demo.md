@@ -1,4 +1,5 @@
 ---
+plantilla: MotionForge
 titulo: Esto es MotionForge
 subtitulo: Una sola timeline para la web y para el vídeo.
 narrador: epico

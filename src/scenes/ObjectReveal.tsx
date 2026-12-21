@@ -1,8 +1,9 @@
 "use client";
 
 import gsap from "gsap";
-import { memo, useEffect, useLayoutEffect, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { Group, MeshPhysicalMaterial, PointLight } from "three";
+import { postFor } from "../formats/palette";
 import {
   OBJECT_REVEAL_MATERIAL as MATERIAL,
   type ObjectRevealThree,
@@ -61,6 +62,8 @@ export const ObjectReveal = memo(function ObjectReveal({
   const ringTilt = useRef<(Group | null)[]>([]);
   const sparks = useRef<Group>(null);
   const fx = usePostFXRefs();
+  // Light backgrounds keep only a hint of the vignette (see postFor).
+  const post = useMemo(() => postFor(look.post, palette), [look.post, palette]);
 
   // Hand the animatable objects to whoever builds the timeline.
   useLayoutEffect(() => {
@@ -195,7 +198,7 @@ export const ObjectReveal = memo(function ObjectReveal({
         />
       </group>
 
-      <PostFX post={look.post} quality={quality} focusTarget={ORIGIN} fx={fx} />
+      <PostFX post={post} quality={quality} focusTarget={ORIGIN} fx={fx} />
     </>
   );
 });

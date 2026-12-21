@@ -1,4 +1,5 @@
 ---
+plantilla: Crecimiento por años
 titulo: Cada año,\nmás alto
 subtitulo: De 2021 a 2025, sin dejar de crecer.
 narrador: cercano
