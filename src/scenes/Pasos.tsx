@@ -78,8 +78,8 @@ type Vec = [number, number, number];
 
 const QUARTER = -Math.PI / 2;
 const FLOOR_SIZE = 40;
-const WALL_WIDTH = 44;
-const WALL_HEIGHT = 9;
+const WALL_WIDTH = 80;
+const WALL_HEIGHT = 16;
 const MOTES = 46;
 /** Bevel of the slabs: a sharp edge catches no light. */
 const BEVEL = 0.022;
