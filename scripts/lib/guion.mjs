@@ -61,8 +61,12 @@ export const readGuion = (name) => {
   return { meta, paragraphs, words, cues };
 };
 
-/** Header fields that are not props of the video. */
-const NOT_PROPS = new Set(["formato"]);
+/**
+ * Header fields that are not props of the video: `formato` picks the
+ * composition; `plantilla` is the name the gallery shows for a ready-made
+ * script (guiones/README.md, «Plantillas»).
+ */
+const NOT_PROPS = new Set(["formato", "plantilla"]);
 
 const parseValue = (value) => {
   const text = value.trim();

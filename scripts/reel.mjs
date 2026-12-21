@@ -47,6 +47,7 @@ import {
   formatIds,
   positional,
   readFlag,
+  rendererOptions,
   root,
   run,
   runCaptured,
@@ -179,7 +180,7 @@ const { fps, width, height } = await selectComposition({
   serveUrl: bundleDir,
   id: composition,
   inputProps: props,
-  chromiumOptions: { gl: "angle" },
+  ...rendererOptions(),
   logLevel: "error",
 });
 

@@ -40,6 +40,7 @@ import {
   formatIds,
   positional,
   readFlag as flag,
+  rendererOptions,
   root,
   run,
   writeProps,
@@ -101,7 +102,7 @@ if (typeof explicit === "string") {
     serveUrl: bundleDir,
     id: composition,
     inputProps: props,
-    chromiumOptions: { gl: "angle" },
+    ...rendererOptions(),
     logLevel: "error",
   });
   const last = durationInFrames - 1;
