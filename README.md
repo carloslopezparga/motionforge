@@ -6,7 +6,7 @@
 
 A template for 3D motion graphics built with React Three Fiber and GSAP.
 Each scene is animated once, by one GSAP timeline: a Next.js site plays it live (or scrubbed by scroll) and Remotion renders it frame by frame into a 1080×1920 reel or a 16:9 video.
-It comes with six ready-made formats, a script → voice → captions pipeline and a Claude Code skill that holds the rules.
+It comes with seven ready-made formats (with ready-made templates for each), a script → voice → captions pipeline and a Claude Code skill that holds the rules.
 
 > The website copy, the scripts (`guiones/`) and the project skill are written
 > in Spanish; code and comments are in English.
@@ -41,7 +41,7 @@ Every command is listed in [Commands](#commands).
 
 ## Examples
 
-The six formats, as their posters in `public/formatos/` (each one also has a
+The seven formats, as their posters in `public/formatos/` (each one also has a
 hover clip there). Render any of them with its default content, for example
 `npm run stills -- Producto` or `npm run stills -- Datos --horizontal`.
 
@@ -55,6 +55,11 @@ hover clip there). Render any of them with its default content, for example
     <td><img src="public/formatos/explotada.jpg" alt="Explotada: a phone that lifts apart into its layers"><br><b><code>explotada</code></b><br>A phone lifts apart into its layers, each one named.</td>
     <td><img src="public/formatos/boceto.jpg" alt="Boceto: a pencil drawing rises into the finished object"><br><b><code>boceto</code></b><br>A pencil drawing rises into the finished object.</td>
     <td><img src="public/formatos/maqueta.jpg" alt="Maqueta: a neighbourhood at night seen as a scale model"><br><b><code>maqueta</code></b><br>A neighbourhood at night seen as a scale model.</td>
+  </tr>
+  <tr>
+    <td><img src="public/formatos/pasos.jpg" alt="Pasos: a floating staircase whose treads light up one by one"><br><b><code>pasos</code></b><br>A process in 3 to 5 steps: floating treads light up one by one up to the goal.</td>
+    <td></td>
+    <td></td>
   </tr>
 </table>
 
