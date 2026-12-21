@@ -803,7 +803,7 @@ export const Pasos = memo(function Pasos({
           <planeGeometry />
           <GlowMaterial
             color={tint.goal}
-            glow={tint.washOn * 0.8}
+            glow={tint.washOn * 0.5}
             additive
             alphaMap={wash}
             dimmer={(dimmer) => {

@@ -81,9 +81,9 @@ export type PasosOptions = BuildOptions<PasosCues>;
 
 export const PASOS_CUES: PasosCues = {
   pasos: 0.35,
-  meta: 4.9,
-  titulo: 6.2,
-  cierre: 7.9,
+  meta: 5.3,
+  titulo: 6.5,
+  cierre: 8.1,
 };
 
 /** How long a tread takes to slide out. */
@@ -137,6 +137,9 @@ export const buildPasos = (
   // Each step is named in turn between `pasos` and `meta`.
   const stride = (cues.meta - cues.pasos) / Math.max(1, count);
   const beat = (index: number) => cues.pasos + (index + 0.3) * stride;
+  // When the camera is on each tread, and when it moves on.
+  const arrive = Math.min(0.3, stride * 0.25);
+  const leave = (index: number) => beat(index) + stride * 0.7;
   // The camera stays on the goal until it pulls back for the title.
   const back = Math.max(cues.meta + 0.7, cues.titulo - 0.45);
   const onGoal = cues.meta + Math.min(0.75, (back - cues.meta) * 0.6);
@@ -151,8 +154,12 @@ export const buildPasos = (
     // CAMERA — one unbroken climb: at the foot of the wall, up beside each
     // tread as it is named, in front of the goal, and back for the title.
     const keys: { at: number; shot: Shot }[] = [{ at: 0, shot: shots.open }];
+    // It reaches each tread as it settles and holds there while its note is
+    // read; then it climbs on to the next one in one quick move.
     shots.steps.forEach((shot, index) => {
-      keys.push({ at: beat(index) + Math.min(0.45, stride * 0.4), shot });
+      keys.push({ at: beat(index) + arrive, shot });
+      if (leave(index) - (beat(index) + arrive) > 0.25)
+        keys.push({ at: leave(index), shot });
     });
     keys.push({ at: onGoal, shot: shots.goal });
     if (back - onGoal > 0.3) keys.push({ at: back, shot: shots.goal });
@@ -186,9 +193,11 @@ export const buildPasos = (
         { z: 0, duration: SLIDE, ease: SLIDE_EASE },
         Math.max(0, at - SLIDE * 0.6),
       );
+      // The first one already glows on the first frame: it is what the
+      // opening shot looks at.
       tl.fromTo(
         step.led,
-        { level: 0 },
+        { level: index === 0 ? 0.35 : 0 },
         { level: 1, duration: 0.3, ease: "back.out(2.6)" },
         at,
       );
@@ -249,16 +258,13 @@ export const buildPasos = (
     }
   }
 
-  // The notes: one per step as its tread lights. Each leaves as the next one
-  // arrives (by then the camera has climbed on and it would be cut by the
-  // edge of the frame); the last one stays until the goal lights up.
+  // The notes: one per step as its tread lights. Each leaves as the camera
+  // climbs on (it would be cut by the edge of the frame): one at a time.
   if (!three) {
     if (notes.length) tl.set(notes, { autoAlpha: 0 }, 0);
   } else {
     notes.forEach((note, index) => {
-      const until =
-        index + 1 < notes.length ? beat(index + 1) : cues.meta + 0.3;
-      addCallout(tl, note, beat(index) + 0.05, until);
+      addCallout(tl, note, beat(index) - 0.1, leave(index) - 0.05);
     });
   }
 
