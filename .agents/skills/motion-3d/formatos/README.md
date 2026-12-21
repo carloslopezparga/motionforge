@@ -13,6 +13,7 @@ Todos aceptan `titulo`, `subtitulo`, `colorPrincipal`, `colorSecundario` y `fond
 | **Vista explotada** | `explotada` | Explicar cómo está hecho algo por dentro o de qué partes se compone: un móvil, un wearable, las capas de un producto o de un servicio. | cercano |
 | **Del boceto al objeto** | `boceto` | Contar cómo nace algo: un producto en diseño, una idea que se hace realidad, un antes y un después, un lanzamiento que aún no existe. | cercano |
 | **Barrio en miniatura** | `maqueta` | Presentar un sitio: un local, un negocio de barrio, una apertura, una dirección, un evento en un lugar concreto. | cercano |
+| **Paso a paso** | `pasos` | Explicar un proceso o cómo funciona algo en pocos pasos: un servicio, una app, un pedido, un onboarding, una hoja de ruta. De 3 a 5 pasos. | cercano |
 
 ## Revelado (`revelado`)
 
@@ -41,7 +42,7 @@ Una lata, una caja o un móvil en un plató oscuro: se encienden las luces, la c
   - `detalle`: Letra pequeña al pie de la etiqueta (cantidad, edición…). Ejemplo: `330 ml`
   - `logo`: Símbolo: gota, rayo, hoja, estrella, onda, ninguno, o una imagen de public/ (marcas/logo.png). Ejemplo: `gota`
   - `pantalla`: Solo móvil: inicio, tarjetas, panel, o una captura de public/ (marcas/app.png). Ejemplo: `inicio`
-  - `notas`: Hasta dos frases muy cortas (30 letras) que salen con su línea guía: la primera en el plano de cerca, la segunda junto al producto al final. Puede ir vacío. Ejemplo: ``
+  - `notas`: Hasta dos frases muy cortas (30 letras) que salen con su línea guía: la primera en el plano de cerca, la segunda junto al producto al final. Puede ir vacío. Ejemplo: `["Lata 100 % reciclable", "Sin azúcar"]`
 
 ![16:9](producto.jpg)
 
@@ -55,7 +56,7 @@ Una avenida al anochecer, vista desde la acera: cada torre es un dato y sube has
 - **Marcas del guion:** `[[datos]]` Las torres empiezan a subir y el contador a contar. · `[[destaca]]` La torre destacada se enciende, la cámara va a ella y sale la nota. · `[[titulo]]` La cámara sube y se aleja, y entra el título. · `[[cierre]]` Empieza el acercamiento final.
 - **Parámetros propios:**
   - `datos`: Los números, de 2 a 8: uno por torre, de izquierda a derecha. La más alta es el mayor. Ejemplo: `[1200, 1900, 3400, 6100, 12800]`
-  - `etiquetas`: Un texto corto bajo la cifra de cada torre (años, nombres), en el mismo orden. Puede ir vacío. Ejemplo: ``
+  - `etiquetas`: Un texto corto bajo la cifra de cada torre (años, nombres), en el mismo orden. Puede ir vacío. Ejemplo: `["2021", "2022", "2023", "2024", "2025"]`
   - `unidad`: Lo que va detrás del contador: %, €, k, o una palabra (clientes). Ejemplo: `clientes`
   - `contador`: A qué cifra llega el contador y qué torre se destaca: ultimo, mayor o total (la suma; se destacan todas). Ejemplo: `ultimo`
   - `nota`: Una frase corta que sale junto a la torre destacada, con su línea guía: lo que significa la cifra. Puede ir vacía. Ejemplo: `×10 en cuatro años`
@@ -71,11 +72,7 @@ Un dispositivo se abre en capas apiladas; la cámara baja de cerca por ellas mie
 - **En directo:** `/galeria/explotada` · con ajustes: `/galeria/explotada?ajustes=1`
 - **Marcas del guion:** `[[abre]]` Las capas se separan y la cámara se aleja para ver la pila. · `[[capas]]` La cámara empieza a bajar de cerca por la pila; cada capa recibe su nota por turno, repartidas hasta «cierra». · `[[cierra]]` Se ven todas las capas con sus notas; después se cierran de golpe. · `[[titulo]]` El dispositivo se levanta y entra el título. · `[[cierre]]` Empieza el acercamiento final.
 - **Parámetros propios:**
-  - `capas`: De 3 a 6 capas, de arriba abajo. Cada una: nombre (18 letras), detalle opcional (28 letras) y tipo: cristal, pantalla, marco, placa, bateria, bobina o tapa. Ejemplo: ``
-  - ``:  Ejemplo: ``
-  - ``:  Ejemplo: ``
-  - ``:  Ejemplo: ``
-  - ``:  Ejemplo: ``
+  - `capas`: De 3 a 6 capas, de arriba abajo. Cada una: nombre (18 letras), detalle opcional (28 letras) y tipo: cristal, pantalla, marco, placa, bateria, bobina o tapa. Ejemplo: `[{"nombre":"Cristal","detalle":"templado, 0,6 mm","tipo":"cristal"},{"nombre":"Pantalla","detalle":"OLED de 6,1 pulgadas","tipo":"pantalla"},{"nombre":"Placa base","detalle":"el cerebro del móvil","tipo":"placa"},{"nombre":"Batería","detalle":"4 500 mAh","tipo":"bateria"},{"nombre":"Carcasa","detalle":"aluminio reciclado","tipo":"tapa"}]`
   - `marca`: Nombre que se lee en la pantalla y grabado en la carcasa. Puede ir vacío. Ejemplo: `ORBE`
 
 ![16:9](explotada.jpg)
@@ -114,3 +111,17 @@ Un barrio de noche visto como una maqueta: la cámara baja de una sola vez desde
   - `horario`: Segunda línea de esa etiqueta: cuándo abre (30 letras). Ejemplo: `cada día, de 8:00 a 2:00`
 
 ![16:9](maqueta.jpg)
+
+## Paso a paso (`pasos`)
+
+Una escalera de peldaños flotantes contra un muro de hormigón: cada peldaño sale del muro cuando se nombra su paso, su luz baña la pared, la cámara sube con ellos y arriba se enciende la meta.
+
+- **Composiciones:** `Pasos` (9:16) y `PasosHorizontal` (16:9)
+- **Datos y aspecto por defecto:** `src/formats/pasos.ts`
+- **En directo:** `/galeria/pasos` · con ajustes: `/galeria/pasos?ajustes=1`
+- **Marcas del guion:** `[[pasos]]` Los peldaños empiezan a salir del muro; cada uno se enciende con su nota por turno, repartidos hasta «meta», y la cámara sube con ellos. · `[[meta]]` Sale el rellano de arriba y se enciende la meta. · `[[titulo]]` La cámara se aleja para ver la escalera entera y entra el título. · `[[cierre]]` Empieza el acercamiento final.
+- **Parámetros propios:**
+  - `pasos`: De 3 a 5 pasos, en orden. Cada uno: nombre (22 letras) y detalle opcional (30 letras). Ejemplo: `[{"nombre":"Elige tu plan","detalle":"en menos de un minuto"},{"nombre":"Cuéntanos qué buscas","detalle":"cinco preguntas, nada más"},{"nombre":"Recibe tu propuesta","detalle":"en 24 horas"},{"nombre":"Empieza","detalle":"sin permanencia"}]`
+  - `antetitulo`: Línea pequeña sobre el título: qué es (30 letras). Vacío, no sale. Ejemplo: `Cómo funciona`
+
+![16:9](pasos.jpg)
