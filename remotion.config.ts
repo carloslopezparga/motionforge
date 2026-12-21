@@ -19,7 +19,9 @@ Config.setStillImageFormat("png");
 // Without a graphics card (a cloud session, CI), MF_GL=swangle renders through
 // SwiftShader, and MF_BROWSER can point at an installed Chrome. The scripts
 // read the same variables (scripts/lib/cli.mjs).
-Config.setChromiumOpenGlRenderer((process.env.MF_GL as GlRenderer | undefined) ?? "angle");
+Config.setChromiumOpenGlRenderer(
+  (process.env.MF_GL as GlRenderer | undefined) ?? "angle",
+);
 if (process.env.MF_BROWSER) Config.setBrowserExecutable(process.env.MF_BROWSER);
 
 // The first frame compiles every shader; give slow machines room for it.
