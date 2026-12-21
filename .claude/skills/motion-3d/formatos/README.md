@@ -13,6 +13,7 @@ Todos aceptan `titulo`, `subtitulo`, `colorPrincipal`, `colorSecundario` y `fond
 | **Vista explotada** | `explotada` | Explicar cómo está hecho algo por dentro o de qué partes se compone: un móvil, un wearable, las capas de un producto o de un servicio. | cercano |
 | **Del boceto al objeto** | `boceto` | Contar cómo nace algo: un producto en diseño, una idea que se hace realidad, un antes y un después, un lanzamiento que aún no existe. | cercano |
 | **Barrio en miniatura** | `maqueta` | Presentar un sitio: un local, un negocio de barrio, una apertura, una dirección, un evento en un lugar concreto. | cercano |
+| **Paso a paso** | `pasos` | Explicar un proceso o cómo funciona algo en pocos pasos: un servicio, una app, un pedido, un onboarding, una hoja de ruta. De 3 a 5 pasos. | cercano |
 
 ## Revelado (`revelado`)
 
@@ -116,3 +117,18 @@ Un barrio de noche visto como una maqueta: la cámara baja de una sola vez desde
 - **Plantillas listas:** `guiones/maqueta-bar.md` (Bar de copas) · `guiones/maqueta-tienda.md` (Tienda de barrio) · `guiones/maqueta.md` (Café de noche). Se renderizan tal cual con `npm run reel -- <nombre>`; para un vídeo nuevo, copia la que más se parezca y cambia marca, textos y colores.
 
 ![16:9](maqueta.jpg)
+
+## Paso a paso (`pasos`)
+
+Una escalera de peldaños flotantes contra un muro de hormigón: cada peldaño sale del muro cuando se nombra su paso, su luz baña la pared, la cámara sube con ellos y arriba se enciende la meta.
+
+- **Composiciones:** `Pasos` (9:16) y `PasosHorizontal` (16:9)
+- **Datos y aspecto por defecto:** `src/formats/pasos.ts`
+- **En directo:** `/galeria/pasos` · con ajustes: `/galeria/pasos?ajustes=1`
+- **Marcas del guion:** `[[pasos]]` Los peldaños empiezan a salir del muro; cada uno se enciende con su nota por turno, repartidos hasta «meta», y la cámara sube con ellos. · `[[meta]]` Sale el rellano de arriba y se enciende la meta. · `[[titulo]]` La cámara se aleja para ver la escalera entera y entra el título. · `[[cierre]]` Empieza el acercamiento final.
+- **Parámetros propios:**
+  - `pasos`: De 3 a 5 pasos, en orden. Cada uno: nombre (22 letras) y detalle opcional (30 letras). Ejemplo: `[{"nombre":"Elige tu plan","detalle":"en menos de un minuto"},{"nombre":"Cuéntanos qué buscas","detalle":"cinco preguntas, nada más"},{"nombre":"Recibe tu propuesta","detalle":"en 24 horas"},{"nombre":"Empieza","detalle":"sin permanencia"}]`
+  - `antetitulo`: Línea pequeña sobre el título: qué es (30 letras). Vacío, no sale. Ejemplo: `Cómo funciona`
+- **Plantillas listas:** `guiones/pasos-app.md` (App en 3 pasos (claro)) · `guiones/pasos.md` (Servicio en 4 pasos). Se renderizan tal cual con `npm run reel -- <nombre>`; para un vídeo nuevo, copia la que más se parezca y cambia marca, textos y colores.
+
+![16:9](pasos.jpg)

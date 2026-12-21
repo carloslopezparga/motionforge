@@ -3,6 +3,7 @@ import { BocetoVideo } from "./BocetoVideo";
 import { DatosVideo } from "./DatosVideo";
 import { ExplotadaVideo } from "./ExplotadaVideo";
 import { MaquetaVideo } from "./MaquetaVideo";
+import { PasosVideo } from "./PasosVideo";
 import { ObjectRevealVideo } from "./ObjectRevealVideo";
 import { ProductoVideo } from "./ProductoVideo";
 import { SceneBackdrop, backdropSchema } from "./SceneBackdrop";
@@ -21,6 +22,7 @@ import {
   datosSchema,
   explotadaSchema,
   maquetaSchema,
+  pasosSchema,
   productoSchema,
   reveladoSchema,
   type BaseInput,
@@ -56,6 +58,7 @@ const explotadaMetadata =
   withVoice<React.ComponentProps<typeof ExplotadaVideo>>();
 const bocetoMetadata = withVoice<React.ComponentProps<typeof BocetoVideo>>();
 const maquetaMetadata = withVoice<React.ComponentProps<typeof MaquetaVideo>>();
+const pasosMetadata = withVoice<React.ComponentProps<typeof PasosVideo>>();
 
 /**
  * One composition per format and aspect ratio:
@@ -240,6 +243,36 @@ export const RemotionRoot: React.FC = () => {
           }}
           calculateMetadata={maquetaMetadata}
         />
+        <Composition
+          id="Pasos"
+          component={PasosVideo}
+          width={1080}
+          height={1920}
+          fps={FPS}
+          durationInFrames={SILENT_SECONDS * FPS}
+          schema={pasosSchema}
+          defaultProps={{
+            titulo: "Cuatro pasos,\nnada más",
+            subtitulo: "De la idea a tu primer pedido, sin sorpresas.",
+            guion: "",
+            narrador: "cercano" as const,
+            colorPrincipal: "#a6ff4d",
+            colorSecundario: "#59c3ff",
+            fondo: "#0e1117",
+            guias: false,
+            pasos: [
+              { nombre: "Elige tu plan", detalle: "en menos de un minuto" },
+              {
+                nombre: "Cuéntanos qué buscas",
+                detalle: "cinco preguntas, nada más",
+              },
+              { nombre: "Recibe tu propuesta", detalle: "en 24 horas" },
+              { nombre: "Empieza", detalle: "sin permanencia" },
+            ],
+            antetitulo: "Cómo funciona",
+          }}
+          calculateMetadata={pasosMetadata}
+        />
       </Folder>
 
       <Folder name="Horizontal">
@@ -413,6 +446,36 @@ export const RemotionRoot: React.FC = () => {
             horario: "cada día, de 8:00 a 2:00",
           }}
           calculateMetadata={maquetaMetadata}
+        />
+        <Composition
+          id="PasosHorizontal"
+          component={PasosVideo}
+          width={1920}
+          height={1080}
+          fps={FPS}
+          durationInFrames={SILENT_SECONDS * FPS}
+          schema={pasosSchema}
+          defaultProps={{
+            titulo: "Cuatro pasos,\nnada más",
+            subtitulo: "De la idea a tu primer pedido, sin sorpresas.",
+            guion: "",
+            narrador: "cercano" as const,
+            colorPrincipal: "#a6ff4d",
+            colorSecundario: "#59c3ff",
+            fondo: "#0e1117",
+            guias: false,
+            pasos: [
+              { nombre: "Elige tu plan", detalle: "en menos de un minuto" },
+              {
+                nombre: "Cuéntanos qué buscas",
+                detalle: "cinco preguntas, nada más",
+              },
+              { nombre: "Recibe tu propuesta", detalle: "en 24 horas" },
+              { nombre: "Empieza", detalle: "sin permanencia" },
+            ],
+            antetitulo: "Cómo funciona",
+          }}
+          calculateMetadata={pasosMetadata}
         />
       </Folder>
 
