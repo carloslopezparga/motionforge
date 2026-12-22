@@ -21,7 +21,7 @@ type NavigatorHints = Navigator & {
   connection?: { saveData?: boolean };
 };
 
-const hasWebGL2 = (): boolean => {
+export const hasWebGL2 = (): boolean => {
   try {
     return Boolean(document.createElement("canvas").getContext("webgl2"));
   } catch {

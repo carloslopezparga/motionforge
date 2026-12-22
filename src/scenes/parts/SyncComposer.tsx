@@ -15,6 +15,7 @@ import {
 } from "postprocessing";
 import { use, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { HalfFloatType, NoToneMapping, Vector2, type Camera, type Group } from "three";
+import { FIRST_DRAW_EVENT } from "./drawEvent";
 import { SubFrameClock, SubFrameRenderPass } from "./SubFrameRenderPass";
 
 /**
@@ -98,6 +99,7 @@ type Live = {
   nodes: Node[];
   passes: { pass: Pass; generated: boolean }[];
   applied: { width: number; height: number; pixelRatio: number };
+  drawn: boolean;
 };
 
 const glSize = new Vector2();
@@ -144,6 +146,7 @@ export function SyncComposer({
       nodes: [],
       passes: [],
       applied: { width: -1, height: -1, pixelRatio: -1 },
+      drawn: false,
     };
     live.current = state;
 
@@ -206,6 +209,11 @@ export function SyncComposer({
     gl.autoClear = true;
     state.composer.render(delta);
     gl.autoClear = autoClear;
+
+    if (!state.drawn) {
+      state.drawn = true;
+      gl.domElement.dispatchEvent(new Event(FIRST_DRAW_EVENT, { bubbles: true }));
+    }
   }, 1);
 
   // The library's effect components read this context. Only `camera` and
