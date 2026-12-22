@@ -1,20 +1,19 @@
 "use client";
 
-import { Player } from "@remotion/player";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FORMATS, FORMAT_IDS, type FormatId, type FormatMeta } from "../../../formats";
 import { buildPrompt } from "../../../formats/prompt";
 import type { Plantilla } from "../../../lib/plantillas";
-import { FPS, SILENT_SECONDS } from "../../../remotion/schema";
+import { SILENT_SECONDS } from "../../../remotion/schema";
 import { SiteFooter } from "../../_components/SiteFooter";
 import { SiteHeader } from "../../_components/SiteHeader";
 import { CopyPrompt } from "../CopyPrompt";
 import { GuionText } from "../GuionText";
 import { Swatches } from "../Swatches";
 import type { Tuned } from "./LookTuner";
-import { PLAYERS } from "./players";
+import { LivePlayer } from "./LivePlayer";
 
 /** leva is a development tool: only downloaded with `?ajustes=1`. */
 const LookTuner = dynamic(() => import("./LookTuner"), { ssr: false });
@@ -49,6 +48,8 @@ export function FormatLive({
 }) {
   const format: FormatMeta = FORMATS[formatId];
   const [shape, setShape] = useState<keyof typeof SIZES>("vertical");
+  /** No live 3D here: the player shows the clip, which only exists in 16:9. */
+  const [clip, setClip] = useState(false);
   const [tuning, setTuning] = useState(false);
   const [tuned, setTuned] = useState<Tuned | null>(null);
   const [plantillaId, setPlantillaId] = useState<string | null>(plantillas[0]?.id ?? null);
@@ -61,6 +62,7 @@ export function FormatLive({
     if (query.get("formato") === "16:9") setShape("horizontal");
   }, [plantillas]);
 
+  const onUnavailable = useCallback(() => setClip(true), []);
   const onTuned = useCallback((value: Tuned) => setTuned(value), []);
 
   const plantilla = plantillas.find((item) => item.id === plantillaId) ?? null;
@@ -90,7 +92,7 @@ export function FormatLive({
     [format, plantilla, tuned],
   );
 
-  const size = SIZES[shape];
+  const size = SIZES[clip ? "horizontal" : shape];
   const index = FORMAT_IDS.indexOf(formatId);
   const count = FORMAT_IDS.length;
   const previous = FORMATS[FORMAT_IDS[(index - 1 + count) % count]];
@@ -135,54 +137,48 @@ export function FormatLive({
                 maxWidth: `calc((100svh - 10rem) * ${size.width / size.height})`,
               }}
             >
-              <Player
+              <LivePlayer
                 key={shape}
-                lazyComponent={PLAYERS[formatId]}
+                formatId={formatId}
+                width={size.width}
+                height={size.height}
                 inputProps={inputProps}
-                durationInFrames={SILENT_SECONDS * FPS}
-                fps={FPS}
-                compositionWidth={size.width}
-                compositionHeight={size.height}
-                style={{
-                  width: "100%",
-                  aspectRatio: `${size.width} / ${size.height}`,
-                }}
-                controls
-                loop
-                autoPlay
-                initiallyMuted
-                acknowledgeRemotionLicense
+                clip={clip}
+                onUnavailable={onUnavailable}
+                ownExample={plantilla === null || plantilla.id === plantillas[0]?.id}
               />
             </div>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-              <div
-                role="group"
-                aria-label="Proporción del vídeo"
-                className="flex gap-2 font-mono text-sm"
-              >
-                {(Object.keys(SIZES) as (keyof typeof SIZES)[]).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={shape === key}
-                    onClick={() => {
-                      setShape(key);
-                      setQuery("formato", key === "horizontal" ? "16:9" : null);
-                    }}
-                    className={`min-h-11 cursor-pointer border px-4 ${
-                      shape === key
-                        ? "border-bone bg-bone text-soot"
-                        : "border-iron text-bone hover:border-ash"
-                    }`}
-                  >
-                    {SIZES[key].label}
-                  </button>
-                ))}
+            {clip ? null : (
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+                <div
+                  role="group"
+                  aria-label="Proporción del vídeo"
+                  className="flex gap-2 font-mono text-sm"
+                >
+                  {(Object.keys(SIZES) as (keyof typeof SIZES)[]).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={shape === key}
+                      onClick={() => {
+                        setShape(key);
+                        setQuery("formato", key === "horizontal" ? "16:9" : null);
+                      }}
+                      className={`min-h-11 cursor-pointer border px-4 ${
+                        shape === key
+                          ? "border-bone bg-bone text-soot"
+                          : "border-iron text-bone hover:border-ash"
+                      }`}
+                    >
+                      {SIZES[key].label}
+                    </button>
+                  ))}
+                </div>
+                <p className="m-0 font-mono text-xs text-ash">
+                  Vista previa muda · {SILENT_SECONDS} s
+                </p>
               </div>
-              <p className="m-0 font-mono text-xs text-ash">
-                Vista previa muda · {SILENT_SECONDS} s
-              </p>
-            </div>
+            )}
           </div>
 
           <div className="min-w-0 lg:col-span-5 lg:col-start-8">

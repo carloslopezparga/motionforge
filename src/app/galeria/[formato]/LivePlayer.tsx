@@ -1,0 +1,138 @@
+"use client";
+
+import { Player } from "@remotion/player";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { FormatId } from "../../../formats";
+import { hasWebGL2 } from "../../../lib/deviceTier";
+import { FPS, SILENT_SECONDS } from "../../../remotion/schema";
+import { FIRST_DRAW_EVENT } from "../../../scenes/parts/drawEvent";
+import { PLAYERS } from "./players";
+
+type Props = {
+  formatId: FormatId;
+  width: number;
+  height: number;
+  inputProps: Record<string, unknown>;
+  /** The player shows the format's own example, the one its poster shows. */
+  ownExample: boolean;
+  /** Show the pre-rendered clip instead of the live scene. */
+  clip: boolean;
+  /** Called when the live scene cannot run here: the caller sets `clip`. */
+  onUnavailable: () => void;
+};
+
+/**
+ * The live video with something to look at from the first moment: the format's
+ * poster covers the player until the scene has drawn its first frame. Where
+ * the 3D cannot run (no WebGL, or it failed to start) the pre-rendered clip
+ * takes its place. `?modo=video` forces the clip, as on the home page.
+ */
+export function LivePlayer({
+  formatId,
+  width,
+  height,
+  inputProps,
+  ownExample,
+  clip,
+  onUnavailable,
+}: Props) {
+  const box = useRef<HTMLDivElement>(null);
+  /** Decided on the client: the server only sends the poster. */
+  const [live, setLive] = useState(false);
+  const [drawn, setDrawn] = useState(false);
+
+  useEffect(() => {
+    const forced = new URLSearchParams(window.location.search).get("modo") === "video";
+    if (forced || !hasWebGL2()) onUnavailable();
+    else setLive(true);
+  }, [onUnavailable]);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const onDraw = () => setDrawn(true);
+    el.addEventListener(FIRST_DRAW_EVENT, onDraw);
+    return () => el.removeEventListener(FIRST_DRAW_EVENT, onDraw);
+  }, []);
+
+  const errorFallback = useCallback(() => <Failed onFail={onUnavailable} />, [onUnavailable]);
+
+  const tall = height > width;
+
+  if (clip) {
+    return (
+      <figure className="m-0">
+        {/* Silent and decorative: the text next to it describes the format. */}
+        <video
+          src={`/formatos/${formatId}.mp4`}
+          poster={`/formatos/${formatId}.jpg`}
+          controls
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          className="block aspect-video w-full"
+        />
+        <figcaption className="border-t border-iron px-4 py-3 text-sm leading-relaxed text-ash">
+          Este navegador no puede mostrar el 3D en directo. Este es el ejemplo del formato, ya
+          grabado en 16:9.
+        </figcaption>
+      </figure>
+    );
+  }
+
+  return (
+    <div
+      ref={box}
+      className="relative overflow-hidden"
+      style={{ aspectRatio: `${width} / ${height}` }}
+    >
+      {live ? (
+        <Player
+          lazyComponent={PLAYERS[formatId]}
+          inputProps={inputProps}
+          durationInFrames={SILENT_SECONDS * FPS}
+          fps={FPS}
+          compositionWidth={width}
+          compositionHeight={height}
+          style={{ width: "100%", aspectRatio: `${width} / ${height}` }}
+          errorFallback={errorFallback}
+          controls
+          loop
+          autoPlay
+          initiallyMuted
+          acknowledgeRemotionLicense
+        />
+      ) : null}
+
+      <div
+        aria-hidden={drawn}
+        className="pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-500 motion-reduce:transition-none"
+        style={{ opacity: drawn ? 0 : 1 }}
+      >
+        {/* Already the right size: next/image adds nothing here. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/formatos/${formatId}${tall ? "-reel" : ""}.jpg`}
+          alt=""
+          fetchPriority="high"
+          className="h-full w-full object-cover"
+          // Another template has its own brand and colours: only hint at it.
+          style={ownExample ? undefined : { filter: "blur(28px)", transform: "scale(1.15)" }}
+        />
+        <p
+          role="status"
+          className="absolute top-3 left-3 m-0 bg-soot/85 px-3 py-2 font-mono text-xs text-bone"
+        >
+          {drawn ? "" : "Cargando el 3D…"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Rendered by the player in place of its warning sign when the scene throws. */
+function Failed({ onFail }: { onFail: () => void }) {
+  useEffect(() => onFail(), [onFail]);
+  return null;
+}
