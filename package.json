@@ -87,5 +87,14 @@
     "esbuild": false
   },
   "description": "Reusable 3D motion-graphics template: one GSAP timeline per scene, shared by a Next.js site and Remotion videos.",
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "gltfjsx": {
+      "sharp": "0.35.6",
+      "jsdom": "27.4.0",
+      "@gltf-transform/core": "^4.5.1",
+      "@gltf-transform/extensions": "^4.5.1",
+      "@gltf-transform/functions": "^4.5.1"
+    }
+  }
 }
