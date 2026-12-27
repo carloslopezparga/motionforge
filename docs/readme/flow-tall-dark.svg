@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 324 316" width="324" height="316" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" text-anchor="middle">
+<path d="M162 64L162 112" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<path d="M162 112L157.5 104L166.5 104Z" fill="#9198a1"/>
+<path d="M162 172L162 195Q162 204 153 204L89 204Q80 204 80 213L80 236" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<path d="M80 236L75.5 228L84.5 228Z" fill="#9198a1"/>
+<path d="M162 172L162 195Q162 204 171 204L235 204Q244 204 244 213L244 236" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<path d="M244 236L239.5 228L248.5 228Z" fill="#9198a1"/>
+<rect x="47.75" y="4.75" width="228.5" height="58.5" rx="7" fill="#151b23" stroke="#ff6a2b" stroke-width="1.5"/>
+<text x="162" y="30.5" font-size="15" font-weight="600" fill="#f0f6fc">Scene</text>
+<text x="162" y="48.5" font-size="13" fill="#9198a1">its final pose, still</text>
+<rect x="47.75" y="112.75" width="228.5" height="58.5" rx="7" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text x="162" y="138.5" font-size="15" font-weight="600" fill="#f0f6fc">Builder</text>
+<text x="162" y="156.5" font-size="13" fill="#9198a1">all the motion, on a timeline</text>
+<rect x="4.75" y="236.75" width="150.5" height="72.5" rx="7" fill="#151b23" stroke="#3fd0e0" stroke-width="1.5"/>
+<text x="80" y="269.5" font-size="15" font-weight="600" fill="#f0f6fc">Web</text>
+<text x="80" y="287.5" font-size="13" fill="#9198a1">GSAP plays it</text>
+<rect x="168.75" y="236.75" width="150.5" height="72.5" rx="7" fill="#151b23" stroke="#3fd0e0" stroke-width="1.5"/>
+<text x="244" y="269.5" font-size="15" font-weight="600" fill="#f0f6fc">Video</text>
+<text x="244" y="287.5" font-size="13" fill="#9198a1">Remotion, by frame</text>
+</svg>

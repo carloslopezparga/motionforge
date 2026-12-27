@@ -73,12 +73,14 @@ Every command is listed in [Commands](#commands).
 
 ## How it works
 
-```mermaid
-flowchart LR
-    S["<b>Scene</b><br/>ObjectReveal.tsx<br/>its final pose, still"] --> B["<b>Builder</b><br/>buildObjectReveal(tl, refs)<br/>all the motion"]
-    B --> W["<b>Web</b><br/>useGSAP plays<br/>the timeline"]
-    B --> V["<b>Video</b><br/>Remotion sets it<br/>to frame / fps"]
-```
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/flow-tall-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/readme/flow-tall-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-wide-dark.svg">
+  <img src="docs/readme/flow-wide-light.svg" width="100%" alt="Flow: a scene, still in its final pose, goes to a builder that puts all the motion on one timeline; the web plays that timeline with GSAP, and the video asks Remotion for each frame of it.">
+</picture>
+
+For the scene of the home page, those are `src/scenes/ObjectReveal.tsx`, `src/timelines/objectReveal.ts`, `src/app/_components/SceneStage.tsx` and `src/remotion/ObjectRevealVideo.tsx`.
 
 The rules that keep both outputs identical:
 
@@ -113,29 +115,27 @@ Two details worth knowing if you build your own scenes:
 
 ## Commands
 
-| Command                              | What it does                                                        |
-| ------------------------------------ | ------------------------------------------------------------------- |
-| `npm run dev`                        | Website with hot reload                                             |
-| `npm run studio`                     | Remotion Studio                                                     |
-| `npm run stills -- Revelado`         | Renders 4 key frames of a format to `out/stills/` at final quality  |
-| `npm run stills -- --guion=demo`     | Same for the video of a script; `--borrador` renders them at 1080 px |
-| `… --prop.producto=caja`             | Same with one parameter changed, without writing a props file       |
-| `npm run reel -- demo`               | Renders `guiones/demo.md` at final quality: a 2160×3840 master and a 1080×1920 Instagram file |
-| `npm run reel -- demo --borrador`    | Quick 1080 px check (`out/demo-borrador.mp4`); never for publishing  |
-| `npm run reel -- demo --horizontal`  | Same scene in 16:9 (3840×2160 master + 1920×1080)                   |
-| `npm run nitidez -- a.png b.png`     | Sharpness check: two frames side by side at 100%                    |
-| `npm run colores -- references/x.jpg`| Proposes a video's three colours from a reference picture           |
-| `npm run medir -- video.mp4`         | Contact sheet + measurements of a video (cuts, movement, pauses, light, palette) in `out/medir/`; `--comparar=ref.mp4` compares two videos |
-| `npm run voz -- demo`                | Script → voice (Modal) → word timings (Whisper)                     |
-| `npm run voz -- demo --prueba`       | Same with Windows' built-in voice, to test without Modal            |
-| `npm run voz -- demo --audio=x.mp3`  | Uses a narration made elsewhere (another TTS, a recording)          |
-| `… --audio=x.mp3 --ritmo=0.85`       | Same, played 15% slower at the same pitch (0.7–1.3)                 |
-| `npm run voz:voces`                  | Creates the three narrators' reference clips                        |
-| `npm run subtitulos -- demo`         | Re-runs Whisper only                                                |
-| `npm run formatos:thumbs`            | Poster and hover clip of every format, for `/galeria` and the skill |
-| `npm run web:fallback`               | MP4 + poster served to slow devices instead of the live canvas      |
-| `npm run optimize:model -- file.glb` | gltfpack (compress) + gltfjsx (typed component)                     |
-| `npm run typecheck` · `npm run lint` | Checks                                                              |
+- `npm run dev`<br>Website with hot reload.
+- `npm run studio`<br>Remotion Studio.
+- `npm run stills -- Revelado`<br>Renders 4 key frames of a format to `out/stills/` at final quality.
+- `npm run stills -- --guion=demo`<br>Same for the video of a script; `--borrador` renders them at 1080 px.
+- `… --prop.producto=caja`<br>Same with one parameter changed, without writing a props file.
+- `npm run reel -- demo`<br>Renders `guiones/demo.md` at final quality: a 2160×3840 master and a 1080×1920 Instagram file.
+- `npm run reel -- demo --borrador`<br>Quick 1080 px check (`out/demo-borrador.mp4`); never for publishing.
+- `npm run reel -- demo --horizontal`<br>Same scene in 16:9 (3840×2160 master + 1920×1080).
+- `npm run nitidez -- a.png b.png`<br>Sharpness check: two frames side by side at 100%.
+- `npm run colores -- references/x.jpg`<br>Proposes a video's three colours from a reference picture.
+- `npm run medir -- video.mp4`<br>Contact sheet + measurements of a video (cuts, movement, pauses, light, palette) in `out/medir/`; `--comparar=ref.mp4` compares two videos.
+- `npm run voz -- demo`<br>Script → voice (Modal) → word timings (Whisper).
+- `npm run voz -- demo --prueba`<br>Same with Windows' built-in voice, to test without Modal.
+- `npm run voz -- demo --audio=x.mp3`<br>Uses a narration made elsewhere (another TTS, a recording).
+- `… --audio=x.mp3 --ritmo=0.85`<br>Same, played 15% slower at the same pitch (0.7–1.3).
+- `npm run voz:voces`<br>Creates the three narrators' reference clips.
+- `npm run subtitulos -- demo`<br>Re-runs Whisper only.
+- `npm run formatos:thumbs`<br>Poster and hover clip of every format, for `/galeria` and the skill.
+- `npm run web:fallback`<br>MP4 + poster served to slow devices instead of the live canvas.
+- `npm run optimize:model -- file.glb`<br>gltfpack (compress) + gltfjsx (typed component).
+- `npm run typecheck` · `npm run lint`<br>Checks.
 
 ## Formats
 
@@ -162,16 +162,14 @@ zod schema: `<Format>` (1080×1920) and `<Format>Horizontal` (1920×1080), e.g.
 `Revelado` and `ReveladoHorizontal`. A script picks its format in its header
 (`formato: revelado`). Everything is editable from the Remotion Studio sidebar:
 
-| Prop             | Meaning                                                    |
-| ---------------- | ---------------------------------------------------------- |
-| `titulo`         | Headline (`\n` forces a line break)                         |
-| `subtitulo`      | Line under the headline                                     |
-| `guion`          | Script name: loads `public/audio/<guion>.wav` and `.json`   |
-| `narrador`       | `epico`, `cercano` or `energico`                            |
-| `colorPrincipal` | Brand colour: the hero object, the glow, the spoken word    |
-| `colorSecundario`| Second colour: supporting pieces and lights                 |
-| `fondo`          | Background; the text colour is derived from it (WCAG AA)    |
-| `guias`          | Draws Instagram's safe zones (review only)                  |
+- `titulo`: headline (`\n` forces a line break).
+- `subtitulo`: line under the headline.
+- `guion`: name of the script; it loads `public/audio/<guion>.wav` and `.json`.
+- `narrador`: `epico`, `cercano` or `energico`.
+- `colorPrincipal`: brand colour, for the hero object, the glow and the spoken word.
+- `colorSecundario`: second colour, for supporting pieces and lights.
+- `fondo`: background; the text colour is derived from it (WCAG AA).
+- `guias`: draws Instagram's safe zones (review only).
 
 Each format adds its own parameters on top (a product name, a list of
 numbers, layers…). There are no visual styles to choose from: the look belongs
