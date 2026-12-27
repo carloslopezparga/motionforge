@@ -1,15 +1,47 @@
-<p align="center">
-  <img src="docs/hero.svg" width="1200" alt="Motion Forge: 3D motion graphics in React Three Fiber, animated once with one GSAP timeline and shipped to the web and to video">
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="docs/readme/banner-dark.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/banner-light.webp">
+  <source type="image/avif" media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.avif">
+  <source type="image/avif" srcset="docs/readme/banner-light.avif">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.webp">
+  <img src="docs/readme/banner-light.webp" width="100%" alt="A faceted orange core turns inside two rings; a browser window and a phone show the same object at the same instant, driven by one playhead on a timeline.">
+</picture>
 
-## What it is
+# MotionForge
 
-A template for 3D motion graphics built with React Three Fiber and GSAP.
-Each scene is animated once, by one GSAP timeline: a Next.js site plays it live (or scrubbed by scroll) and Remotion renders it frame by frame into a 1080×1920 reel or a 16:9 video.
-It comes with seven ready-made formats (with ready-made templates for each), a script → voice → captions pipeline and a Claude Code skill that holds the rules.
+**Animate a 3D scene once. Get the web page and the video.**
 
-> The website copy, the scripts (`guiones/`) and the project skill are written
-> in Spanish; code and comments are in English.
+[Live site](https://motionforge-gamma.vercel.app) &nbsp;·&nbsp; [Gallery of formats](https://motionforge-gamma.vercel.app/galeria) &nbsp;·&nbsp; [MIT license](LICENSE)
+
+Motion graphics for a website and for a video usually mean animating the same thing twice, in two tools. MotionForge is a template that does it once: each scene is React Three Fiber plus one GSAP timeline. Next.js plays that timeline live, or ties it to the scroll, and Remotion renders it frame by frame into a 1080×1920 reel or a 16:9 video.
+
+It also brings a script → voice → captions pipeline and a Claude Code skill that holds the rules.
+
+## What comes out of it
+
+Seven formats, each a whole scene with its own object, camera and light. These clips are real output, with the default content.
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/revelado.jpg"><source type="image/avif" srcset="docs/readme/revelado.avif"><img src="public/formatos/revelado.jpg" width="100%" alt="A forged core and its rings come together"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/revelado">revelado</a></b><br>A forged core and its rings come together, then the headline.</td>
+    <td width="33%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/producto.jpg"><source type="image/avif" srcset="docs/readme/producto.avif"><img src="public/formatos/producto.jpg" width="100%" alt="A can on a dark studio set"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/producto">producto</a></b><br>A can, a box or a phone; the camera reads its label.</td>
+    <td width="33%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/datos.jpg"><source type="image/avif" srcset="docs/readme/datos.avif"><img src="public/formatos/datos.jpg" width="100%" alt="Figures as towers of a city at night"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/datos">datos</a></b><br>Figures as the towers of a city at night.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/explotada.jpg"><source type="image/avif" srcset="docs/readme/explotada.avif"><img src="public/formatos/explotada.jpg" width="100%" alt="A phone that lifts apart into its layers"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/explotada">explotada</a></b><br>A phone lifts apart into its layers, each one named.</td>
+    <td width="33%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/boceto.jpg"><source type="image/avif" srcset="docs/readme/boceto.avif"><img src="public/formatos/boceto.jpg" width="100%" alt="A pencil drawing rises into the finished object"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/boceto">boceto</a></b><br>A pencil drawing rises into the finished object.</td>
+    <td width="33%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/maqueta.jpg"><source type="image/avif" srcset="docs/readme/maqueta.avif"><img src="public/formatos/maqueta.jpg" width="100%" alt="A neighbourhood at night seen as a scale model"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/maqueta">maqueta</a></b><br>A neighbourhood at night seen as a scale model.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/pasos.jpg"><source type="image/avif" srcset="docs/readme/pasos.avif"><img src="public/formatos/pasos.jpg" width="100%" alt="A floating staircase whose treads light up one by one"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/pasos">pasos</a></b><br>A process in 3 to 5 steps: treads light up one by one up to the goal.</td>
+    <td colspan="2" valign="middle"><b>Twenty templates</b><br>Every format comes with complete scripts (texts, colours, voice-over) to copy and change. Play them live in the <a href="https://motionforge-gamma.vercel.app/galeria">gallery</a>.</td>
+  </tr>
+</table>
+
+Render any of them with, for example, `npm run stills -- Producto` or `npm run stills -- Datos --horizontal`. The example reel uses `guiones/demo.md` and the narration already in `public/audio/demo.wav` (AI-generated speech, see [`public/audio/README.md`](public/audio/README.md)): `npm run reel -- demo` renders it without any voice setup. The other scripts render silent until their narration is made with `npm run voz -- <script>`.
+
+> [!NOTE]
+> The website copy, the scripts (`guiones/`) and the project skill are written in Spanish; code and comments are in English.
 
 ## Run it
 
@@ -38,41 +70,6 @@ Every command is listed in [Commands](#commands).
 | Video     | `src/remotion/`             | One `<X>Video.tsx` per format; `useFrameTimeline` seeks the same timeline to `frame / fps`        |
 | Voice     | `voz/`, `guiones/`          | Script → Qwen3-TTS on Modal (or an imported narration) → Whisper word timings → timeline cues     |
 | Engine    | `src/scenes/parts/`         | Cameras, lights, mirror floor, sky, `<PostFX>` / `<SyncComposer>` effect chain, grain, motion blur |
-
-## Examples
-
-The seven formats, as their posters in `public/formatos/` (each one also has a
-hover clip there). Render any of them with its default content, for example
-`npm run stills -- Producto` or `npm run stills -- Datos --horizontal`.
-
-<table>
-  <tr>
-    <td width="33%"><img src="public/formatos/revelado.jpg" alt="Revelado: a forged core and its rings come together"><br><b><code>revelado</code></b><br>A forged core and its rings come together, then the headline.</td>
-    <td width="33%"><img src="public/formatos/producto.jpg" alt="Producto: a can on a dark studio set"><br><b><code>producto</code></b><br>A can, a box or a phone; the camera reads its label.</td>
-    <td width="33%"><img src="public/formatos/datos.jpg" alt="Datos: figures as towers of a city at night"><br><b><code>datos</code></b><br>Figures as the towers of a city at night.</td>
-  </tr>
-  <tr>
-    <td><img src="public/formatos/explotada.jpg" alt="Explotada: a phone that lifts apart into its layers"><br><b><code>explotada</code></b><br>A phone lifts apart into its layers, each one named.</td>
-    <td><img src="public/formatos/boceto.jpg" alt="Boceto: a pencil drawing rises into the finished object"><br><b><code>boceto</code></b><br>A pencil drawing rises into the finished object.</td>
-    <td><img src="public/formatos/maqueta.jpg" alt="Maqueta: a neighbourhood at night seen as a scale model"><br><b><code>maqueta</code></b><br>A neighbourhood at night seen as a scale model.</td>
-  </tr>
-  <tr>
-    <td><img src="public/formatos/pasos.jpg" alt="Pasos: a floating staircase whose treads light up one by one"><br><b><code>pasos</code></b><br>A process in 3 to 5 steps: floating treads light up one by one up to the goal.</td>
-    <td></td>
-    <td></td>
-  </tr>
-</table>
-
-The example reel uses `guiones/demo.md` and the narration already in
-`public/audio/demo.wav` (AI-generated speech, see `public/audio/README.md`):
-`npm run reel -- demo` renders it without any voice setup. The other scripts in
-`guiones/` render silent until their narration is made with
-`npm run voz -- <script>`.
-
-Each format also ships **templates**: complete scripts in `guiones/` (texts,
-colours, the format's parameters and the voice-over, with an invented brand)
-marked with a `plantilla:` header. `/galeria/<id>` lists them and plays them
-live; to make a video, copy the closest one and change brand, texts and colours.
 
 ## How it works
 
@@ -192,6 +189,7 @@ to the format, the three colours belong to the video.
 | `explotada`| A phone lifts apart into its layers, each one named                   | `capas`, `marca`                                       |
 | `boceto`   | A pencil draws an object on paper and the object rises out of the drawing | `objeto`, `acabado`, `alto`, `ancho`, `plano`      |
 | `maqueta`  | A neighbourhood at night seen as a scale model; the camera comes down to a shop and its neon sign lights up | `rotulo`, `local`, `lluvia`, `antetitulo`, `direccion`, `horario` |
+| `pasos`    | A process in 3 to 5 steps: floating treads light up one by one up to the goal | `pasos`, `antetitulo` |
 
 The label of a product and the screen of a phone are painted by code from
 those parameters (`src/scenes/producto/artwork.ts`), so a new brand needs no
@@ -266,8 +264,10 @@ voice. Listen to a clip before building on it, and re-create one with
 ## Loops for a GitHub profile
 
 `src/remotion/perfil/` holds a second kind of output: **seamless loops** for a
-README, built from the same engine. They are what animates
-[github.com/carloslopezparga](https://github.com/carloslopezparga).
+README, built from the same engine. They animated
+[github.com/carloslopezparga](https://github.com/carloslopezparga) in its first
+3D version; its current scenes are
+[made with Blender](https://github.com/carloslopezparga/carloslopezparga/tree/main/scripts/blender).
 
 - One set (`src/scenes/perfil/Stage.tsx`), in two themes
   (`PERFIL_THEMES` in `src/perfil/look.ts`): a night-blue room with a
@@ -291,9 +291,8 @@ npm run perfil -- hero quant   # only some
 npm run perfil -- reel         # 1.5 s of each format, in English, for the showreel
 ```
 
-The profile repo lays its own typography over the frames and writes one
-animated WebP and one still per theme
-(`python scripts/motion.py <piece> --frames out/perfil`).
+Each piece comes out as PNG frames, ready to be packed as an animated WebP or
+AVIF.
 
 ## Output quality
 
@@ -356,7 +355,7 @@ The official Remotion agent skills are installed alongside it
   [GSAP standard license](https://gsap.com/community/standard-license/).
 - **Fonts:** Big Shoulders Display and IBM Plex (scenes and videos), Syne and
   Instrument Sans (website), all SIL Open Font License
-  (`public/fonts/LICENSES.md`). The hero image embeds subsets of the last two.
+  (`public/fonts/LICENSES.md`). `docs/hero.svg` embeds subsets of the last two.
 - **Website design system:** `.design/DESIGN.md`.
 - **Qwen3-TTS:** Apache-2.0. **whisper.cpp:** MIT.
 - **Demo narration:** AI-generated speech made with Higgsfield; source and
@@ -364,3 +363,7 @@ The official Remotion agent skills are installed alongside it
 - **3D assets:** none bundled. Every format is generated by code. Only add
   CC0 or self-made models/HDRIs and record their source in
   `public/models/README.md` / `public/hdri/README.md`.
+
+---
+
+<sub>By <a href="https://github.com/carloslopezparga">Carlos López Parga</a> · <a href="https://www.linkedin.com/in/carloslopezparga">LinkedIn</a></sub>
