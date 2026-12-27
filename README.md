@@ -23,18 +23,20 @@ Seven formats, each a whole scene with its own object, camera and light. These c
 
 <table>
   <tr>
-    <td width="33%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/revelado.jpg"><source type="image/avif" srcset="docs/readme/revelado.avif"><img src="public/formatos/revelado.jpg" width="100%" alt="A forged core and its rings come together"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/revelado">revelado</a></b><br>A forged core and its rings come together, then the headline.</td>
-    <td width="33%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/producto.jpg"><source type="image/avif" srcset="docs/readme/producto.avif"><img src="public/formatos/producto.jpg" width="100%" alt="A can on a dark studio set"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/producto">producto</a></b><br>A can, a box or a phone; the camera reads its label.</td>
-    <td width="33%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/datos.jpg"><source type="image/avif" srcset="docs/readme/datos.avif"><img src="public/formatos/datos.jpg" width="100%" alt="Figures as towers of a city at night"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/datos">datos</a></b><br>Figures as the towers of a city at night.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/revelado.jpg"><source type="image/avif" srcset="docs/readme/revelado.avif"><img src="public/formatos/revelado.jpg" width="100%" alt="A forged core and its rings come together"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/revelado">revelado</a></b><br>A forged core and its rings come together, then the headline.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/producto.jpg"><source type="image/avif" srcset="docs/readme/producto.avif"><img src="public/formatos/producto.jpg" width="100%" alt="A can on a dark studio set"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/producto">producto</a></b><br>A can, a box or a phone; the camera reads its label.</td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/explotada.jpg"><source type="image/avif" srcset="docs/readme/explotada.avif"><img src="public/formatos/explotada.jpg" width="100%" alt="A phone that lifts apart into its layers"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/explotada">explotada</a></b><br>A phone lifts apart into its layers, each one named.</td>
-    <td width="33%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/boceto.jpg"><source type="image/avif" srcset="docs/readme/boceto.avif"><img src="public/formatos/boceto.jpg" width="100%" alt="A pencil drawing rises into the finished object"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/boceto">boceto</a></b><br>A pencil drawing rises into the finished object.</td>
-    <td width="33%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/maqueta.jpg"><source type="image/avif" srcset="docs/readme/maqueta.avif"><img src="public/formatos/maqueta.jpg" width="100%" alt="A neighbourhood at night seen as a scale model"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/maqueta">maqueta</a></b><br>A neighbourhood at night seen as a scale model.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/datos.jpg"><source type="image/avif" srcset="docs/readme/datos.avif"><img src="public/formatos/datos.jpg" width="100%" alt="Figures as towers of a city at night"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/datos">datos</a></b><br>Figures as the towers of a city at night.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/explotada.jpg"><source type="image/avif" srcset="docs/readme/explotada.avif"><img src="public/formatos/explotada.jpg" width="100%" alt="A phone that lifts apart into its layers"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/explotada">explotada</a></b><br>A phone lifts apart into its layers, each one named.</td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/pasos.jpg"><source type="image/avif" srcset="docs/readme/pasos.avif"><img src="public/formatos/pasos.jpg" width="100%" alt="A floating staircase whose treads light up one by one"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/pasos">pasos</a></b><br>A process in 3 to 5 steps: treads light up one by one up to the goal.</td>
-    <td colspan="2" valign="middle"><b>Twenty templates</b><br>Every format comes with complete scripts (texts, colours, voice-over) to copy and change. Play them live in the <a href="https://motionforge-gamma.vercel.app/galeria">gallery</a>.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/boceto.jpg"><source type="image/avif" srcset="docs/readme/boceto.avif"><img src="public/formatos/boceto.jpg" width="100%" alt="A pencil drawing rises into the finished object"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/boceto">boceto</a></b><br>A pencil drawing rises into the finished object.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/maqueta.jpg"><source type="image/avif" srcset="docs/readme/maqueta.avif"><img src="public/formatos/maqueta.jpg" width="100%" alt="A neighbourhood at night seen as a scale model"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/maqueta">maqueta</a></b><br>A neighbourhood at night seen as a scale model.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/pasos.jpg"><source type="image/avif" srcset="docs/readme/pasos.avif"><img src="public/formatos/pasos.jpg" width="100%" alt="A floating staircase whose treads light up one by one"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/pasos">pasos</a></b><br>A process in 3 to 5 steps: treads light up one by one up to the goal.</td>
+    <td width="50%" valign="middle"><b>Twenty templates</b><br>Every format comes with complete scripts (texts, colours, voice-over) to copy and change. Play them live in the <a href="https://motionforge-gamma.vercel.app/galeria">gallery</a>.</td>
   </tr>
 </table>
 
@@ -51,9 +53,9 @@ and a [Modal](https://modal.com) account.
 ```bash
 npm install
 npm run dev                  # website → http://localhost:3000 (/ and /galeria)
-npm run studio               # Remotion Studio: edit a video's texts, colours and parameters
-npm run stills -- Revelado   # 4 key frames of a format → out/stills/ (add --borrador for 1080 px)
-npm run reel -- demo         # guiones/demo.md → out/demo-master.mp4 + out/demo-instagram.mp4
+npm run studio               # Remotion Studio: texts, colours, parameters
+npm run stills -- Revelado   # 4 key frames of a format → out/stills/
+npm run reel -- demo         # guiones/demo.md → two MP4 files in out/
 npm run typecheck && npm run lint
 ```
 
@@ -61,27 +63,21 @@ Every command is listed in [Commands](#commands).
 
 ## Architecture
 
-| Piece     | Where                       | What it does                                                                                     |
-| --------- | --------------------------- | ------------------------------------------------------------------------------------------------ |
-| Scene     | `src/scenes/<X>.tsx`        | React Three Fiber component that draws its final pose and never moves by itself                   |
-| Timeline  | `src/timelines/<id>.ts`     | `buildX(tl, refs, options)`: all the motion, deterministic, with labelled beats                   |
-| Format    | `src/formats/<id>.ts`       | Data only: name, when to use it, default colours, look (light, post-processing, pace), parameters |
-| Web       | `src/app/`                  | Next.js App Router: GSAP plays the timeline on `/`; `/galeria` lists the formats with a live player |
-| Video     | `src/remotion/`             | One `<X>Video.tsx` per format; `useFrameTimeline` seeks the same timeline to `frame / fps`        |
-| Voice     | `voz/`, `guiones/`          | Script → Qwen3-TTS on Modal (or an imported narration) → Whisper word timings → timeline cues     |
-| Engine    | `src/scenes/parts/`         | Cameras, lights, mirror floor, sky, `<PostFX>` / `<SyncComposer>` effect chain, grain, motion blur |
+- **Scene** (`src/scenes/<X>.tsx`). React Three Fiber component that draws its final pose and never moves by itself.
+- **Timeline** (`src/timelines/<id>.ts`). `buildX(tl, refs, options)`: all the motion, deterministic, with labelled beats.
+- **Format** (`src/formats/<id>.ts`). Data only: name, when to use it, default colours, look (light, post-processing, pace), parameters.
+- **Web** (`src/app/`). Next.js App Router: GSAP plays the timeline on `/`; `/galeria` lists the formats with a live player.
+- **Video** (`src/remotion/`). One `<X>Video.tsx` per format; `useFrameTimeline` seeks the same timeline to `frame / fps`.
+- **Voice** (`voz/`, `guiones/`). Script → Qwen3-TTS on Modal (or an imported narration) → Whisper word timings → timeline cues.
+- **Engine** (`src/scenes/parts/`). Cameras, lights, mirror floor, sky, `<PostFX>` / `<SyncComposer>` effect chain, grain, motion blur.
 
 ## How it works
 
-```
-src/scenes/ObjectReveal.tsx        the scene: draws its final pose, never moves
-src/timelines/objectReveal.ts      buildObjectReveal(tl, refs, options): all the motion
-                │
-                ├── web    src/app/_components/SceneStage.tsx
-                │          useGSAP(() => buildObjectReveal(gsap.timeline(), refs, …))
-                │
-                └── video  src/remotion/ObjectRevealVideo.tsx
-                           <ThreeCanvas><FrameTimeline build={…}>…  →  tl.totalTime(frame / fps)
+```mermaid
+flowchart LR
+    S["<b>Scene</b><br/>ObjectReveal.tsx<br/>its final pose, still"] --> B["<b>Builder</b><br/>buildObjectReveal(tl, refs)<br/>all the motion"]
+    B --> W["<b>Web</b><br/>useGSAP plays<br/>the timeline"]
+    B --> V["<b>Video</b><br/>Remotion sets it<br/>to frame / fps"]
 ```
 
 The rules that keep both outputs identical:
@@ -181,15 +177,13 @@ Each format adds its own parameters on top (a product name, a list of
 numbers, layers…). There are no visual styles to choose from: the look belongs
 to the format, the three colours belong to the video.
 
-| Format     | What it shows                                                        | Its own parameters                                     |
-| ---------- | -------------------------------------------------------------------- | ------------------------------------------------------ |
-| `revelado` | A forged core and its rings come together, then the headline          | —                                                      |
-| `producto` | A can, a box or a phone drops onto a plinth; the camera reads its label | `producto`, `nombre`, `eslogan`, `detalle`, `logo`, `pantalla`, `notas` |
-| `datos`    | Figures as the towers of a city at night; a counter runs with them    | `datos`, `etiquetas`, `unidad`, `contador`, `nota`     |
-| `explotada`| A phone lifts apart into its layers, each one named                   | `capas`, `marca`                                       |
-| `boceto`   | A pencil draws an object on paper and the object rises out of the drawing | `objeto`, `acabado`, `alto`, `ancho`, `plano`      |
-| `maqueta`  | A neighbourhood at night seen as a scale model; the camera comes down to a shop and its neon sign lights up | `rotulo`, `local`, `lluvia`, `antetitulo`, `direccion`, `horario` |
-| `pasos`    | A process in 3 to 5 steps: floating treads light up one by one up to the goal | `pasos`, `antetitulo` |
+- **`revelado`**. A forged core and its rings come together, then the headline.
+- **`producto`**. A can, a box or a phone drops onto a plinth; the camera reads its label. Parameters: `producto`, `nombre`, `eslogan`, `detalle`, `logo`, `pantalla`, `notas`.
+- **`datos`**. Figures as the towers of a city at night; a counter runs with them. Parameters: `datos`, `etiquetas`, `unidad`, `contador`, `nota`.
+- **`explotada`**. A phone lifts apart into its layers, each one named. Parameters: `capas`, `marca`.
+- **`boceto`**. A pencil draws an object on paper and the object rises out of the drawing. Parameters: `objeto`, `acabado`, `alto`, `ancho`, `plano`.
+- **`maqueta`**. A neighbourhood at night seen as a scale model; the camera comes down to a shop and its neon sign lights up. Parameters: `rotulo`, `local`, `lluvia`, `antetitulo`, `direccion`, `horario`.
+- **`pasos`**. A process in 3 to 5 steps: floating treads light up one by one up to the goal. Parameters: `pasos`, `antetitulo`.
 
 The label of a product and the screen of a phone are painted by code from
 those parameters (`src/scenes/producto/artwork.ts`), so a new brand needs no
@@ -210,8 +204,8 @@ full reel costs a few cents.
 
 ```bash
 npm run voz:setup     # installs the Modal client into .venv (once)
-npm run voz:login     # opens modal.com: sign in, then press "Authorize" on "Create token" (once)
-npm run voz:voces     # VoiceDesign → voz/voces/<narrator>/referencia.wav + .txt (once)
+npm run voz:login     # opens modal.com: sign in and authorize (once)
+npm run voz:voces     # reference clip of each narrator (once)
 npm run voz -- demo   # clones the narrator's voice over guiones/demo.md
 ```
 
@@ -286,7 +280,7 @@ README, built from the same engine. They animated
   (`--concurrency=1`, as the script does) or they can land in the wrong place.
 
 ```bash
-npm run perfil                 # every loop, dark and light → out/perfil/<piece>-<theme>/ (PNG frames)
+npm run perfil                 # every loop, dark and light → out/perfil/
 npm run perfil -- hero quant   # only some
 npm run perfil -- reel         # 1.5 s of each format, in English, for the showreel
 ```

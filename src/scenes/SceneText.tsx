@@ -71,6 +71,8 @@ export const SceneText: React.FC<Props> = ({
       {lead}
 
       <Heading
+        // Without a heading level (inside a video player) a name needs a role to hang from.
+        role={Heading === "div" ? "group" : undefined}
         aria-label={title.replace(/\n/g, " ")}
         className={`mf-title ${titleClassName ?? ""}`}
         style={{
@@ -94,7 +96,11 @@ export const SceneText: React.FC<Props> = ({
       </Heading>
 
       {subtitle ? (
-        <p data-mf="subtitle" className={subtitleClassName} style={subtitleStyle}>
+        <p
+          data-mf="subtitle"
+          className={subtitleClassName}
+          style={subtitleStyle}
+        >
           {subtitle}
         </p>
       ) : null}

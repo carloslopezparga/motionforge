@@ -80,150 +80,162 @@ export default function Home() {
     <>
       <div className="relative">
         <SiteHeader overlay />
-        <SceneStage className="flex min-h-svh flex-col justify-end">
-          <SceneText
-            as="h1"
-            title={"Una timeline.\nWeb y vídeo."}
-            subtitle="Plantilla de motion graphics 3D. Cada escena se anima con una única timeline de GSAP que se reproduce igual en Next.js y en Remotion."
-            uppercase
-            weight={800}
-            className="px-[var(--mf-gutter)] pt-28 pb-9 lg:max-w-[58%]"
-            titleClassName="m-0 text-[clamp(3.25rem,8.6vw,8.25rem)]"
-            subtitleClassName="mt-5 mb-0 max-w-[34rem] text-lg leading-relaxed text-[var(--mf-stage-muted)] lg:text-xl"
+        {/* The hero carries the page's <h1>, so it belongs inside <main>. */}
+        <main id="contenido">
+          <SceneStage className="flex min-h-svh flex-col justify-end">
+            <SceneText
+              as="h1"
+              title={"Una timeline.\nWeb y vídeo."}
+              subtitle="Plantilla de motion graphics 3D. Cada escena se anima con una única timeline de GSAP que se reproduce igual en Next.js y en Remotion."
+              uppercase
+              weight={800}
+              className="px-[var(--mf-gutter)] pt-28 pb-9 lg:max-w-[58%]"
+              titleClassName="m-0 text-[clamp(3.25rem,8.6vw,8.25rem)]"
+              subtitleClassName="mt-5 mb-0 max-w-[34rem] text-lg leading-relaxed text-[var(--mf-stage-muted)] lg:text-xl"
+            >
+              <div
+                data-mf="extra"
+                className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2"
+              >
+                <Link href="/galeria" className="mf-button">
+                  Ver los formatos
+                </Link>
+                <a href="#flujo" className="mf-link">
+                  Cómo se hace un reel
+                </a>
+              </div>
+            </SceneText>
+          </SceneStage>
+
+          <section
+            aria-labelledby="formatos-titulo"
+            className="border-t border-iron px-[var(--mf-gutter)] py-20 lg:py-28"
           >
-            <div data-mf="extra" className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2">
-              <Link href="/galeria" className="mf-button">
-                Ver los formatos
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <h2
+                id="formatos-titulo"
+                className="m-0 font-display text-5xl leading-[0.92] font-extrabold uppercase lg:text-7xl"
+              >
+                Formatos de serie
+              </h2>
+              <Link href="/galeria" className="mf-link">
+                Abrir la galería
               </Link>
-              <a href="#flujo" className="mf-link">
-                Cómo se hace un reel
-              </a>
             </div>
-          </SceneText>
-        </SceneStage>
-      </div>
+            <p className="m-0 mt-5 max-w-[38rem] text-lg leading-relaxed text-ash">
+              Cada formato es una escena distinta, con su objeto, su cámara y su
+              animación. Los colores y los textos son de cada vídeo, y cada uno
+              trae plantillas listas para empezar.
+            </p>
+            <p className="m-0 mt-3 font-mono text-sm text-bone tabular-nums">
+              {pad(FORMAT_IDS.length)} formatos · {pad(plantillas.length)}{" "}
+              plantillas
+            </p>
 
-      <main id="contenido">
-        <section
-          aria-labelledby="formatos-titulo"
-          className="border-t border-iron px-[var(--mf-gutter)] py-20 lg:py-28"
-        >
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2
-              id="formatos-titulo"
-              className="m-0 font-display text-5xl leading-[0.92] font-extrabold uppercase lg:text-7xl"
-            >
-              Formatos de serie
-            </h2>
-            <Link href="/galeria" className="mf-link">
-              Abrir la galería
-            </Link>
-          </div>
-          <p className="m-0 mt-5 max-w-[38rem] text-lg leading-relaxed text-ash">
-            Cada formato es una escena distinta, con su objeto, su cámara y su animación. Los
-            colores y los textos son de cada vídeo, y cada uno trae plantillas listas para empezar.
-          </p>
-          <p className="m-0 mt-3 font-mono text-sm text-bone tabular-nums">
-            {pad(FORMAT_IDS.length)} formatos · {pad(plantillas.length)} plantillas
-          </p>
+            <ul className="m-0 mt-12 grid list-none gap-x-6 gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              {FORMAT_IDS.map((id, i) => (
+                <li key={id}>
+                  <FormatTile
+                    id={id}
+                    priority={i < 3}
+                    plantillas={
+                      plantillas.filter((plantilla) => plantilla.formato === id)
+                        .length
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section
+            aria-labelledby="una-funcion"
+            className="border-t border-iron px-[var(--mf-gutter)] py-20 lg:py-28"
+          >
+            <div className="grid gap-8 lg:grid-cols-12">
+              <h2
+                id="una-funcion"
+                className="m-0 font-display text-5xl leading-[0.92] font-extrabold uppercase lg:col-span-5 lg:text-7xl"
+              >
+                Una función.
+                <br />
+                Dos relojes.
+              </h2>
+              <div className="flex max-w-[38rem] flex-col gap-4 text-lg leading-relaxed text-ash lg:col-span-6 lg:col-start-7">
+                <p className="m-0">
+                  La escena es un componente de React Three Fiber que no sabe
+                  moverse: dibuja su pose final. El movimiento vive aparte, en
+                  una función que recibe una timeline de GSAP y la rellena.
+                </p>
+                <p className="m-0">
+                  En la web esa timeline la reproduce el reloj de GSAP, sola o
+                  atada al scroll. En el vídeo, Remotion la coloca en el
+                  instante exacto de cada fotograma. Mismo código, mismo
+                  resultado, sin animar nada dos veces.
+                </p>
+              </div>
+            </div>
 
-          <ul className="m-0 mt-12 grid list-none gap-x-6 gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-3">
-            {FORMAT_IDS.map((id, i) => (
-              <li key={id}>
-                <FormatTile
-                  id={id}
-                  priority={i < 3}
-                  plantillas={plantillas.filter((plantilla) => plantilla.formato === id).length}
+            <div className="mt-12 grid gap-px border border-iron bg-iron lg:grid-cols-2">
+              <div className="lg:col-span-2">
+                <CodeBlock
+                  title="La animación, una sola vez"
+                  code={BUILDER}
+                  highlight="buildObjectReveal"
                 />
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section
-          aria-labelledby="una-funcion"
-          className="border-t border-iron px-[var(--mf-gutter)] py-20 lg:py-28"
-        >
-          <div className="grid gap-8 lg:grid-cols-12">
-            <h2
-              id="una-funcion"
-              className="m-0 font-display text-5xl leading-[0.92] font-extrabold uppercase lg:col-span-5 lg:text-7xl"
-            >
-              Una función.
-              <br />
-              Dos relojes.
-            </h2>
-            <div className="flex max-w-[38rem] flex-col gap-4 text-lg leading-relaxed text-ash lg:col-span-6 lg:col-start-7">
-              <p className="m-0">
-                La escena es un componente de React Three Fiber que no sabe moverse: dibuja su pose
-                final. El movimiento vive aparte, en una función que recibe una timeline de GSAP y
-                la rellena.
-              </p>
-              <p className="m-0">
-                En la web esa timeline la reproduce el reloj de GSAP, sola o atada al scroll. En el
-                vídeo, Remotion la coloca en el instante exacto de cada fotograma. Mismo código,
-                mismo resultado, sin animar nada dos veces.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-12 grid gap-px border border-iron bg-iron lg:grid-cols-2">
-            <div className="lg:col-span-2">
+              </div>
               <CodeBlock
-                title="La animación, una sola vez"
-                code={BUILDER}
+                title="src/app → sección de la web"
+                code={WEB}
+                highlight="buildObjectReveal"
+              />
+              <CodeBlock
+                title="src/remotion → composición de vídeo"
+                code={VIDEO}
                 highlight="buildObjectReveal"
               />
             </div>
-            <CodeBlock
-              title="src/app → sección de la web"
-              code={WEB}
-              highlight="buildObjectReveal"
-            />
-            <CodeBlock
-              title="src/remotion → composición de vídeo"
-              code={VIDEO}
-              highlight="buildObjectReveal"
-            />
-          </div>
-        </section>
+          </section>
 
-        <section
-          id="flujo"
-          aria-labelledby="flujo-titulo"
-          className="scroll-mt-6 border-t border-iron px-[var(--mf-gutter)] py-20 lg:py-28"
-        >
-          <h2
-            id="flujo-titulo"
-            className="m-0 font-display text-5xl leading-[0.92] font-extrabold uppercase lg:text-7xl"
+          <section
+            id="flujo"
+            aria-labelledby="flujo-titulo"
+            className="scroll-mt-6 border-t border-iron px-[var(--mf-gutter)] py-20 lg:py-28"
           >
-            De un guion a un MP4
-          </h2>
-          <ol className="m-0 mt-12 list-none p-0">
-            {STEPS.map((step, i) => (
-              <li
-                key={step.name}
-                className="grid gap-x-8 gap-y-2 border-t border-iron py-6 md:grid-cols-[5rem_minmax(0,1fr)_minmax(0,19rem)] md:items-baseline"
-              >
-                <span
-                  aria-hidden="true"
-                  className="font-display text-4xl leading-none font-extrabold text-ember tabular-nums"
+            <h2
+              id="flujo-titulo"
+              className="m-0 font-display text-5xl leading-[0.92] font-extrabold uppercase lg:text-7xl"
+            >
+              De un guion a un MP4
+            </h2>
+            <ol className="m-0 mt-12 list-none p-0">
+              {STEPS.map((step, i) => (
+                <li
+                  key={step.name}
+                  className="grid gap-x-8 gap-y-2 border-t border-iron py-6 md:grid-cols-[5rem_minmax(0,1fr)_minmax(0,19rem)] md:items-baseline"
                 >
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3 className="m-0 font-display text-3xl leading-none font-bold uppercase">
-                    {step.name}
-                  </h3>
-                  <p className="m-0 mt-2 max-w-[36rem] leading-relaxed text-ash">{step.text}</p>
-                </div>
-                <code className="font-mono text-sm break-words text-bone md:text-right">
-                  {step.command}
-                </code>
-              </li>
-            ))}
-          </ol>
-        </section>
-      </main>
+                  <span
+                    aria-hidden="true"
+                    className="font-display text-4xl leading-none font-extrabold text-ember tabular-nums"
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3 className="m-0 font-display text-3xl leading-none font-bold uppercase">
+                      {step.name}
+                    </h3>
+                    <p className="m-0 mt-2 max-w-[36rem] leading-relaxed text-ash">
+                      {step.text}
+                    </p>
+                  </div>
+                  <code className="font-mono text-sm break-words text-bone md:text-right">
+                    {step.command}
+                  </code>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </main>
+      </div>
 
       <SiteFooter />
     </>

@@ -1,0 +1,17 @@
+name: a11y
+
+# axe (WCAG 2.2 AA) and sideways scroll, on a computer and on a phone.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  a11y:
+    uses: carloslopezparga/carloslopezparga/.github/workflows/a11y.yml@main
+    with:
+      paths: / /galeria /galeria/revelado /galeria/producto /galeria/datos /galeria/explotada /galeria/boceto /galeria/maqueta /galeria/pasos
