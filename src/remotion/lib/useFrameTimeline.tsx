@@ -1,7 +1,10 @@
 import gsap from "gsap";
 import { useCallback, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
+import { startOnOwnClock } from "../../lib/gsapTime";
 import { SubFrameClock, type SubFrameSeek } from "../../scenes/parts/SubFrameRenderPass";
+import { useNudge } from "../../scenes/parts/useNudge";
+import { TIMELINE_EVENT } from "./timelineEvent";
 
 /**
  * useFrameTimeline — drives a GSAP timeline from the Remotion frame.
@@ -24,16 +27,6 @@ import { SubFrameClock, type SubFrameSeek } from "../../scenes/parts/SubFrameRen
  */
 
 type Build = (timeline: gsap.core.Timeline) => void;
-
-const startOnOwnClock = (child: gsap.core.Animation, root: gsap.core.Timeline) => {
-  let time = child.startTime();
-  let parent = child.parent;
-  while (parent && parent !== root) {
-    time = parent.startTime() + time / (parent.timeScale() || 1);
-    parent = parent.parent;
-  }
-  return time;
-};
 
 /**
  * Visit every tween's start in chronological order once, so each `to()` reads
@@ -60,6 +53,7 @@ export const useFrameTimeline = (build: Build, deps: readonly unknown[]): SubFra
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const seconds = frame / fps;
+  const nudge = useNudge();
 
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const latest = useRef({ build, seconds, fps });
@@ -77,6 +71,8 @@ export const useFrameTimeline = (build: Build, deps: readonly unknown[]): SubFra
     prime(created);
     renderAt(created, latest.current.seconds);
     timeline.current = created;
+    nudge();
+    window.dispatchEvent(new CustomEvent(TIMELINE_EVENT, { detail: created }));
     return () => {
       timeline.current = null;
       context.revert();
@@ -88,8 +84,9 @@ export const useFrameTimeline = (build: Build, deps: readonly unknown[]): SubFra
   useLayoutEffect(() => {
     if (timeline.current) {
       renderAt(timeline.current, seconds);
+      nudge();
     }
-  }, [seconds]);
+  }, [seconds, nudge]);
 
   // Motion blur draws each frame several times, a fraction of a frame apart:
   // this is how the composer asks for those moments. An offset of 0 is the

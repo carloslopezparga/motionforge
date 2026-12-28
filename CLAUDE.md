@@ -37,7 +37,7 @@ sale por defecto; `--borrador` solo para pruebas intermedias.
 | `npm run web:fallback`           | MP4 y póster de reserva para móviles lentos           |
 | `npm run optimize:model -- x.glb`| gltfpack + gltfjsx                                    |
 | `npm run taller -- carpeta`      | Trae al taller las máquinas exportadas de Blender. Cómo funciona: `docs/workshop.md` |
-| `npm run typecheck` / `lint`     | Comprobaciones                                        |
+| `npm run typecheck` / `lint` / `npm test` | Comprobaciones. Las pruebas (`tests/`) comparan los experimentos del taller con el Python del que salen |
 
 ## Convenciones
 

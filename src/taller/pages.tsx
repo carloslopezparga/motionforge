@@ -3,9 +3,11 @@ import Link from "next/link";
 import { SiteFooter } from "../app/_components/SiteFooter";
 import { SiteHeader } from "../app/_components/SiteHeader";
 import { TEXT, UI } from "./content";
+import { BacktestLab } from "./extras/backtest/BacktestLab";
 import { EvolveLab } from "./extras/evolve/EvolveLab";
 import { OpenDemo } from "./extras/OpenDemo";
 import { QuantLab } from "./extras/QuantLab";
+import { ScoreLab } from "./extras/score/ScoreLab";
 import { readMachine } from "./files";
 import { MACHINES, MACHINE_IDS } from "./machines";
 import type { Lang, MachineMeta } from "./types";
@@ -193,7 +195,9 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
         </Viewer>
         {machine.id === "racks" ? <EvolveLab lang={lang} /> : null}
         {machine.id === "slices" ? <QuantLab lang={lang} /> : null}
+        {machine.id === "slices" ? <BacktestLab lang={lang} /> : null}
         {machine.id === "slices" ? <OpenDemo lang={lang} demo="panel" /> : null}
+        {machine.id === "sorter" ? <ScoreLab lang={lang} /> : null}
         {machine.id === "sorter" ? <OpenDemo lang={lang} demo="informe" /> : null}
         <nav
           aria-label={ui.taller}

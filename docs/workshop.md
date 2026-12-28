@@ -28,10 +28,19 @@ npm run taller -- ../carloslopezparga/out/web kiln
 Under a machine there can be something to try, in `src/taller/extras/`:
 
 - **CoolEvolve:** a toy of its loop. Programs evolve in the browser, and the best one can be read in Python (`evolve/`).
-- **Quant Vol Stack:** a calculator with its model, and its dashboard playing a recording of the demo mode.
-- **Job Hunt Copilot:** a real report.
+- **Quant Vol Stack:** a calculator with its model, its backtest to slice by month and minute (`backtest/`), and its dashboard playing a recording of the demo mode.
+- **Job Hunt Copilot:** its scoring, to change a posting and see why it gets what it gets (`score/`), and a real report.
 
-The dashboard and the report are whole pages, in `public/demo/`: [where they come from](../public/demo/README.md). `extra`, in `src/taller/content.ts`, puts its link at the top of the page and in the index.
+The dashboard and the report are whole pages, in `public/demo/`: [where they come from](../public/demo/README.md). The calculator and the scoring are copies in TypeScript of code that lives in another repository. `npm test` compares them with what the Python gives. The backtest is 1.5 million decisions kept as 360 sums, so any slice of it is exact; `npm test` checks that the whole says what the README of Quant Vol Stack says. When the Python changes, write their data again and see what fails:
+
+```bash
+python scripts/web_backtest.py --out ../motionforge/src/taller/extras/backtest/cells.json     # in quant-vol-stack
+python scripts/web_data.py rules > ../motionforge/src/taller/extras/score/rules.json        # in job-hunt-copilot
+python scripts/web_data.py cases 200 > ../motionforge/tests/fixtures/score-cases.json
+python tests/fixtures/price_cases.py ../quant-vol-stack > tests/fixtures/price-cases.json   # here
+```
+
+`extra`, in `src/taller/content.ts`, puts its link at the top of the page and in the index.
 
 ## Why it runs smoothly
 

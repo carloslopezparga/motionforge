@@ -50,11 +50,10 @@ export const ExplotadaVideo: React.FC<ExplotadaProps> = ({
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {
-      buildExplotada(
-        timeline,
-        { three: three.current, dom: collectSceneDom(overlay.current) },
-        { palette, look, cues, duration },
-      );
+      const refs = { three: three.current, dom: collectSceneDom(overlay.current) };
+      // What it moves, by name: see TIMELINE_EVENT.
+      timeline.data = refs;
+      buildExplotada(timeline, refs, { palette, look, cues, duration });
     },
     [palette, look, cues, duration],
   );

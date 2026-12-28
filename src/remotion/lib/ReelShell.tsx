@@ -102,6 +102,9 @@ export const ReelShell: React.FC<ShellProps> = ({
         gl={{ antialias: false, powerPreference: "high-performance" }}
         // Soft shadows for the scenes that have a light casting them (<SunLight>).
         shadows="percentage"
+        // In the web player and in Studio, one drawing for each frame of the
+        // video and none while it is stopped (see useNudge). A render draws by hand.
+        frameloop="demand"
       >
         <ContextGuard />
         <FrameTimeline build={build} deps={deps}>

@@ -49,11 +49,10 @@ export const MaquetaVideo: React.FC<MaquetaProps> = ({
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {
-      buildMaqueta(
-        timeline,
-        { three: three.current, dom: collectSceneDom(overlay.current) },
-        { palette, look, cues, duration },
-      );
+      const refs = { three: three.current, dom: collectSceneDom(overlay.current) };
+      // What it moves, by name: see TIMELINE_EVENT.
+      timeline.data = refs;
+      buildMaqueta(timeline, refs, { palette, look, cues, duration });
     },
     [palette, look, cues, duration],
   );

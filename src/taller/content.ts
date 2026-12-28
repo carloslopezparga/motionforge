@@ -392,10 +392,18 @@ export const UI = {
       racks: [{ a: "#evoluciona", texto: "Evoluciona uno" }],
       slices: [
         { a: "#precio", texto: "Ponle precio tú" },
+        { a: "#backtest", texto: "Explora el backtest" },
         { a: "#panel", texto: "Abre el panel" },
       ],
-      sorter: [{ a: "#informe", texto: "Abre un informe" }],
-      forge: [{ a: "/galeria/revelado", texto: "Salta de golpe en golpe" }],
+      sorter: [
+        { a: "#puntua", texto: "Puntúa una oferta" },
+        { a: "#informe", texto: "Abre un informe" },
+      ],
+      forge: [
+        { a: "/galeria/revelado", texto: "Salta de golpe en golpe" },
+        { a: "/galeria/revelado#lo-tuyo", texto: "Ponle tu título y tus colores" },
+        { a: "/galeria/revelado#timeline", texto: "Abre su timeline" },
+      ],
       kiln: [{ a: "https://oleacarb.vercel.app/#simulador", texto: "Abre el simulador" }],
     } as Extras,
     codigo: "Ver el código",
@@ -442,10 +450,18 @@ export const UI = {
       racks: [{ a: "#evoluciona", texto: "Evolve one" }],
       slices: [
         { a: "#precio", texto: "Price it yourself" },
+        { a: "#backtest", texto: "Explore the backtest" },
         { a: "#panel", texto: "Open the dashboard" },
       ],
-      sorter: [{ a: "#informe", texto: "Open a report" }],
-      forge: [{ a: "/galeria/revelado", texto: "Jump from beat to beat" }],
+      sorter: [
+        { a: "#puntua", texto: "Score a posting" },
+        { a: "#informe", texto: "Open a report" },
+      ],
+      forge: [
+        { a: "/galeria/revelado", texto: "Jump from beat to beat" },
+        { a: "/galeria/revelado#lo-tuyo", texto: "Give it your title and colours" },
+        { a: "/galeria/revelado#timeline", texto: "Open its timeline" },
+      ],
       kiln: [{ a: "https://oleacarb.vercel.app/#simulador", texto: "Open the simulator" }],
     } as Extras,
     codigo: "See the code",

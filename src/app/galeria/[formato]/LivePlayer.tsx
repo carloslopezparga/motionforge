@@ -25,6 +25,8 @@ type Props = {
   still: number;
   /** Called at every frame, in seconds. Must not change between renders. */
   onTime: (seconds: number) => void;
+  /** Docked on a phone: no room for the controls. A tap on it plays and stops it. */
+  small: boolean;
 };
 
 /**
@@ -44,6 +46,7 @@ export function LivePlayer({
   player,
   still,
   onTime,
+  small,
 }: Props) {
   const box = useRef<HTMLDivElement>(null);
   /** Decided on the client: the server only sends the poster. */
@@ -74,6 +77,26 @@ export function LivePlayer({
     el.addEventListener(FIRST_DRAW_EVENT, onDraw);
     return () => el.removeEventListener(FIRST_DRAW_EVENT, onDraw);
   }, []);
+
+  // Out of sight it waits, and it goes on when it comes back.
+  useEffect(() => {
+    const el = box.current;
+    if (!live || !el) return;
+    let waiting = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      const current = player.current;
+      if (!current) return;
+      if (!entry.isIntersecting) {
+        waiting = current.isPlaying();
+        current.pause();
+      } else if (waiting) {
+        waiting = false;
+        current.play();
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [live, player]);
 
   const errorFallback = useCallback(() => <Failed onFail={onUnavailable} />, [onUnavailable]);
 
@@ -118,7 +141,11 @@ export function LivePlayer({
           compositionHeight={height}
           style={{ width: "100%", aspectRatio: `${width} / ${height}` }}
           errorFallback={errorFallback}
-          controls
+          controls={!small}
+          clickToPlay
+          // Left on, the play button grabs the focus every time the video starts
+          // or stops, even from somebody writing. It is a button: the space bar works on it anyway.
+          spaceKeyToPlayOrPause={false}
           loop
           autoPlay={!calm}
           initialFrame={calm ? Math.round(still * FPS) : 0}

@@ -100,7 +100,8 @@ su luz y su postprocesado. No es un color ni un filtro.
   cuáles y por qué, y propón uno.
 - El formato se indica en la cabecera del guion: `formato: datos`.
 - Si ninguno encaja, no fuerces el más parecido: crea uno nuevo (sección 6).
-- La web los enseña en `/galeria`; el botón «Usar este formato» copia un
+- La web los enseña en `/galeria`, donde se prueban con otro título y otros
+  colores («Ponle lo tuyo»); el botón «Usar este formato» copia un
   encargo con los parámetros que hay que rellenar. Cuando el usuario pegue ese
   texto, es el punto de partida: pregunta solo por lo que falte.
 
@@ -255,9 +256,11 @@ Un formato son estas piezas. Copia las de uno que se parezca.
    con `<ReelTitle>`. Su esquema zod en `src/remotion/schema.ts` amplía
    `baseFields` con los parámetros del formato. Dos composiciones en
    `Root.tsx` (`<Id>` y `<Id>Horizontal`) con `defaultProps` escritos ahí
-   mismo (iguales al `ejemplo` del formato).
+   mismo (iguales al `ejemplo` del formato). Su `build` deja las refs en
+   `timeline.data`: de ahí salen los nombres de «La timeline por dentro» de la
+   galería.
 5. `src/app/galeria/[formato]/players.ts`: añade su cargador para la vista en
-   directo.
+   directo, y en `FormatLive.tsx` el archivo de su timeline (`TIMELINE_FILES`).
 6. Texto que acompaña al 3D (etiquetas, contadores): DOM dentro de
    `<ReelShell>`, con `data-mf="…"`, animado por la timeline. Un contador se
    anima con un tween de GSAP sobre `textContent` con `snap`. Una etiqueta
@@ -462,7 +465,10 @@ hecha. Hacen falta las dos. Detalle y valores de partida en
   con fondo claro; nada depende de un color escrito a mano en la escena.
 - **Rendimiento web:** canvas con carga diferida, `PerformanceMonitor` +
   `AdaptiveDpr`, DPR ≤ 1,5, pausa fuera de pantalla, vídeo/póster de reserva
-  generados (`npm run web:fallback`), `prefers-reduced-motion` respetado.
+  generados (`npm run web:fallback`), `prefers-reduced-motion` respetado. En la
+  galería solo se dibuja cuando cambia el fotograma (`frameloop="demand"`): si
+  una pieza cambia la imagen por su cuenta, fuera de React y de la timeline,
+  tiene que pedir otro dibujo con `useNudge`.
 
 ## 10. Referencias
 
