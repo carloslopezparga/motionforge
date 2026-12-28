@@ -48,6 +48,9 @@ export type Baked = BakedHead & {
   parts: Record<string, Track>;
 };
 
+/** Something to keep a label on: a moving part, by its name, or a point of the scene (z is up). */
+export type Follow = string | Vec3;
+
 /** A place to look from: degrees around the machine and above it; `zoom` 1 = all of it. */
 export type View = { azimuth: number; elevation: number; zoom: number; target: Vec3 };
 

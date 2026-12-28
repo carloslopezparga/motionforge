@@ -419,6 +419,7 @@ export const UI = {
     comoTexto:
       "Son escenas de Blender escritas en Python, sin modelar a mano. El mismo código que hace las imágenes del perfil exporta la geometría, el movimiento fotograma a fotograma y la sombra de cada rincón, y aquí una timeline de GSAP las mueve.",
     comoEnlace: "Ver los scripts",
+    comoPasos: "Verlo paso a paso, con la máquina delante",
     deQuien: "Las figuras son originales y el código es abierto.",
   },
   en: {
@@ -461,6 +462,7 @@ export const UI = {
     comoTexto:
       "They are Blender scenes written in Python, with nothing modelled by hand. The same code that makes the pictures of the profile exports the geometry, the motion frame by frame and the shade of every corner, and here a GSAP timeline moves them.",
     comoEnlace: "See the scripts",
+    comoPasos: "See it step by step, with the machine in front of you",
     deQuien: "The figures are original and the code is open.",
   },
 } as const;

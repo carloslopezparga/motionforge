@@ -8,7 +8,7 @@ import { Anchor } from "../scenes/parts/Anchor";
 import { SunLight } from "../scenes/parts/lights";
 import { Machine, type MachineClock, type Skin } from "./Machine";
 import type { Shot } from "./timeline";
-import type { BakedHead, MachineMeta } from "./types";
+import type { BakedHead, Follow, MachineMeta } from "./types";
 
 /**
  * The WebGL half of the workshop: one machine, its light and its camera. It is
@@ -32,6 +32,8 @@ type Props = {
   /** Most device pixels per CSS pixel: the page lowers it if the device cannot keep up. */
   sharpness: number;
   skin: Skin;
+  /** What to keep the labels `data-mf-anchor="follow-<n>"` on. */
+  follow: readonly Follow[];
   clock: RefObject<MachineClock | null>;
   api: RefObject<StageApi | null>;
   /** The layer with the numbered buttons that float over the parts. */
@@ -137,7 +139,7 @@ function StudioLight() {
   );
 }
 
-function Workbench({ machine, head, skin, clock, api, labels, onReady }: Omit<Props, "sharpness">) {
+function Workbench({ machine, head, skin, follow, clock, api, labels, onReady }: Omit<Props, "sharpness">) {
   const invalidate = useThree((state) => state.invalidate);
   const onMove = useCallback(() => invalidate(), [invalidate]);
   const anchors = useMemo(
@@ -153,10 +155,28 @@ function Workbench({ machine, head, skin, clock, api, labels, onReady }: Omit<Pr
       <CameraMan head={head} height={machine.height} api={api} />
       <StudioLight />
       <Suspense fallback={null}>
-        <Machine id={machine.id} skin={skin} clock={clock} onMove={onMove} onReady={onReady} />
+        <Machine
+          id={machine.id}
+          skin={skin}
+          follow={follow}
+          labels={labels}
+          clock={clock}
+          onMove={onMove}
+          onReady={onReady}
+        />
         {anchors.map(({ id, position }) => (
           <Anchor key={id} name={id} container={labels} position={position} />
         ))}
+        {follow.map((target, i) =>
+          typeof target === "string" ? null : (
+            <Anchor
+              key={target.join()}
+              name={`follow-${i}`}
+              container={labels}
+              position={[target[0], target[2], -target[1]]}
+            />
+          ),
+        )}
       </Suspense>
     </>
   );

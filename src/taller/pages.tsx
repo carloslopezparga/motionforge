@@ -20,6 +20,8 @@ const OTHER: Record<Lang, Lang> = { es: "en", en: "es" };
 
 const SCRIPTS = "https://github.com/carloslopezparga/carloslopezparga/tree/main/scripts/blender";
 
+const MAKING: Record<Lang, string> = { es: "/taller/como-se-hace", en: "/workshop/making-of" };
+
 const alternates = (lang: Lang, slug = ""): Metadata["alternates"] => ({
   canonical: `${HOME[lang]}${slug}`,
   languages: { es: `${HOME.es}${slug}`, en: `${HOME.en}${slug}` },
@@ -119,9 +121,14 @@ export function WorkshopPage({ lang }: { lang: Lang }) {
           <div className="max-w-[38rem] text-lg leading-relaxed text-ash lg:col-span-6 lg:col-start-7">
             <p className="m-0">{ui.comoTexto}</p>
             <p className="m-0 mt-3">{ui.deQuien}</p>
-            <a href={SCRIPTS} className="mf-link mt-2 text-bone">
-              {ui.comoEnlace}
-            </a>
+            <p className="m-0 mt-2 flex flex-wrap gap-x-6 text-bone">
+              <Link href={MAKING[lang]} className="mf-link">
+                {ui.comoPasos}
+              </Link>
+              <a href={SCRIPTS} className="mf-link">
+                {ui.comoEnlace}
+              </a>
+            </p>
           </div>
         </section>
       </main>

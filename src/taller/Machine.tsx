@@ -1,6 +1,6 @@
 "use client";
 
-import { useLoader } from "@react-three/fiber";
+import { createPortal, useLoader } from "@react-three/fiber";
 import { memo, useEffect, useLayoutEffect, useMemo, type RefObject } from "react";
 import {
   Color,
@@ -19,8 +19,9 @@ import {
 } from "three";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { Anchor } from "../scenes/parts/Anchor";
 import { createPose, type Crowd, type Light } from "./pose";
-import type { Baked, Finish, MachineId } from "./types";
+import type { Baked, Finish, Follow, MachineId } from "./types";
 
 /**
  * Machine — one of the machines of public/taller, resting at the start of its
@@ -34,8 +35,8 @@ import type { Baked, Finish, MachineId } from "./types";
 /** What the timeline may tween. */
 export type MachineClock = { t: number };
 
-/** The finished machine, plain clay, or just its triangles. */
-export type Skin = "acabado" | "arcilla" | "malla";
+/** The finished machine, plain clay (with its shade or without it), or just its triangles. */
+export type Skin = "acabado" | "arcilla" | "barro" | "malla";
 
 /** From this many equal parts on, they are drawn in one go. */
 const CROWD = 6;
@@ -43,6 +44,9 @@ const CROWD = 6;
 type Props = {
   id: MachineId;
   skin: Skin;
+  /** The moving parts here take the label `data-mf-anchor="follow-<n>"` with them. */
+  follow: readonly Follow[];
+  labels: RefObject<HTMLElement | null>;
   clock: RefObject<MachineClock | null>;
   /** Asks for a new frame: called whenever the clock moves. */
   onMove: () => void;
@@ -144,6 +148,7 @@ const assemble = (source: Object3D, baked: Baked) => {
 
   return {
     root,
+    nodes,
     dressed,
     pose: createPose(baked, (name) => nodes.get(name), lights, crowds),
     dispose: () => {
@@ -153,12 +158,15 @@ const assemble = (source: Object3D, baked: Baked) => {
   };
 };
 
+const clay = () => new MeshStandardMaterial({ color: "#cdc6bb", roughness: 0.9 });
+
 const SPARE = {
-  arcilla: () => new MeshStandardMaterial({ color: "#cdc6bb", roughness: 0.9 }),
+  arcilla: clay,
+  barro: clay,
   malla: () => new MeshBasicMaterial({ color: "#d9a441", wireframe: true, transparent: true, opacity: 0.32 }),
 };
 
-export const Machine = memo(function Machine({ id, skin, clock, onMove, onReady }: Props) {
+export const Machine = memo(function Machine({ id, skin, follow, labels, clock, onMove, onReady }: Props) {
   const file = useLoader(GLTFLoader, `/taller/${id}.glb`, (loader) => {
     loader.setMeshoptDecoder(MeshoptDecoder);
   });
@@ -214,11 +222,18 @@ export const Machine = memo(function Machine({ id, skin, clock, onMove, onReady 
     };
   }, [built, skin, onMove]);
 
+  useLayoutEffect(() => onMove(), [follow, onMove]);
+
   const [x0, y0, x1, y1] = baked.base;
   return (
     <group>
       <primitive object={built.root} dispose={null} />
-      {skin === "malla" ? null : (
+      {follow.map((target, i) => {
+        const node = typeof target === "string" ? built.nodes.get(target) : undefined;
+        const label = <Anchor name={`follow-${i}`} container={labels} />;
+        return node ? createPortal(label, node) : null;
+      })}
+      {skin === "malla" || skin === "barro" ? null : (
         <mesh
           position={[(x0 + x1) / 2, 0.003, -(y0 + y1) / 2]}
           rotation-x={-Math.PI / 2}
