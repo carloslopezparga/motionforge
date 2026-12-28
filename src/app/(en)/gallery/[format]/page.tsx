@@ -1,4 +1,4 @@
-import { FormatPage, formatMetadata, formatParams } from "../../../../galeria/pages";
+import { FormatPage, formatMetadata, formatParams } from "../../../../galeria/formato/page";
 
 type Params = { params: Promise<{ format: string }> };
 

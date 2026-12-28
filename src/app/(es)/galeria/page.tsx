@@ -1,4 +1,4 @@
-import { GalleryPage, galleryMetadata } from "../../../galeria/pages";
+import { GalleryPage, galleryMetadata } from "../../../galeria/page";
 
 export const metadata = galleryMetadata("es");
 

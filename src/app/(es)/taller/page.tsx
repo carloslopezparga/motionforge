@@ -1,4 +1,4 @@
-import { WorkshopPage, workshopMetadata } from "../../../taller/pages";
+import { WorkshopPage, workshopMetadata } from "../../../taller/page";
 
 export const metadata = workshopMetadata("es");
 

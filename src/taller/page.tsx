@@ -4,20 +4,10 @@ import { SiteFooter } from "../app/_components/SiteFooter";
 import { SiteHeader } from "../app/_components/SiteHeader";
 import { alternates, LOCALE, OTHER, pathOf } from "../i18n/lang";
 import { TEXT, UI } from "./content";
-import { BacktestLab } from "./extras/backtest/BacktestLab";
-import { EvolveLab } from "./extras/evolve/EvolveLab";
-import { OpenDemo } from "./extras/OpenDemo";
-import { QuantLab } from "./extras/QuantLab";
-import { ScoreLab } from "./extras/score/ScoreLab";
-import { readMachine } from "./files";
 import { MACHINES, MACHINE_IDS } from "./machines";
 import type { Lang, MachineMeta } from "./types";
-import { Viewer } from "./Viewer";
 
-/**
- * The two pages of the workshop, written once for both languages:
- * /taller in Spanish and /workshop in English.
- */
+/** The index of the workshop, written once for both languages: /taller in Spanish and /workshop in English. */
 
 const SCRIPTS = "https://github.com/carloslopezparga/carloslopezparga/tree/main/scripts/blender";
 
@@ -34,18 +24,6 @@ export const workshopMetadata = (lang: Lang): Metadata => ({
     type: "website",
     siteName: "MotionForge",
     images: [{ url: `/taller/og/taller-${lang}.jpg`, width: 1200, height: 630 }],
-  },
-});
-
-export const machineMetadata = (lang: Lang, machine: MachineMeta): Metadata => ({
-  title: `${machine.nombre} · ${UI[lang].taller}`,
-  description: TEXT[lang][machine.id].resumen,
-  alternates: alternates("taller", lang, machine.slug),
-  openGraph: {
-    locale: LOCALE[lang],
-    type: "website",
-    siteName: "MotionForge",
-    images: [{ url: `/taller/og/${machine.id}.jpg`, width: 1200, height: 630 }],
   },
 });
 
@@ -139,74 +117,5 @@ export function WorkshopPage({ lang }: { lang: Lang }) {
       </main>
       <SiteFooter lang={lang} />
     </>
-  );
-}
-
-export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMeta }) {
-  const ui = UI[lang];
-  const text = TEXT[lang][machine.id];
-  const { head, facts } = readMachine(machine.id, lang);
-  const at = MACHINE_IDS.indexOf(machine.id);
-  const next = MACHINES[MACHINE_IDS[(at + 1) % MACHINE_IDS.length]];
-  const before = MACHINES[MACHINE_IDS[(at + MACHINE_IDS.length - 1) % MACHINE_IDS.length]];
-
-  return (
-    <div className="relative">
-      <SiteHeader
-        current="taller"
-        lang={lang}
-        other={pathOf("taller", OTHER[lang], machine.slug)}
-        overlay="lg"
-      />
-      <main id="contenido">
-        <Viewer lang={lang} machine={machine} head={head} text={text} facts={facts}>
-          <p className="m-0">
-            <Link href={pathOf("taller", lang)} className="mf-link">
-              {ui.todas}
-            </Link>
-          </p>
-          <h1 className="m-0 mt-6 font-display text-[clamp(2.5rem,11.5vw,3.25rem)] leading-[0.98]">{machine.nombre}</h1>
-          <p className="m-0 mt-5 text-lg leading-relaxed text-bone">{text.entrada}</p>
-          <p className="m-0 mt-5 flex flex-wrap items-center gap-x-6 gap-y-1">
-            <a href={machine.repo} className="mf-button">
-              {ui.repo}
-            </a>
-            {ui.extra[machine.id].map(({ a, texto }) => (
-              <a key={a} href={a} className="mf-link">
-                {texto}
-              </a>
-            ))}
-            {machine.web ? (
-              <a href={machine.web.startsWith("/") ? pathOf("galeria", lang) : machine.web} className="mf-link">
-                {machine.web.startsWith("/") ? ui.galeria : ui.web}
-              </a>
-            ) : null}
-          </p>
-        </Viewer>
-        {machine.id === "racks" ? <EvolveLab lang={lang} /> : null}
-        {machine.id === "slices" ? <QuantLab lang={lang} /> : null}
-        {machine.id === "slices" ? <BacktestLab lang={lang} /> : null}
-        {machine.id === "slices" ? <OpenDemo lang={lang} demo="panel" /> : null}
-        {machine.id === "sorter" ? <ScoreLab lang={lang} /> : null}
-        {machine.id === "sorter" ? <OpenDemo lang={lang} demo="informe" /> : null}
-        <nav
-          aria-label={ui.taller}
-          className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-iron px-[var(--mf-gutter)] py-10"
-        >
-          {[
-            { to: before, label: ui.anterior },
-            { to: next, label: ui.siguiente },
-          ].map(({ to, label }, i) => (
-            <Link key={label} href={pathOf("taller", lang, to.slug)} className={`group ${i ? "text-right" : ""}`}>
-              <span className="block text-sm text-ash">{label}</span>
-              <span className="mt-1 block font-display text-2xl underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover:decoration-ember lg:text-3xl">
-                {to.nombre}
-              </span>
-            </Link>
-          ))}
-        </nav>
-      </main>
-      <SiteFooter lang={lang} />
-    </div>
   );
 }

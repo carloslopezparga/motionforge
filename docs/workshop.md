@@ -52,4 +52,4 @@ python tests/fixtures/price_cases.py ../quant-vol-stack > tests/fixtures/price-c
 
 ## Take it out of your copy of the template
 
-Delete `src/taller`, `src/app/(es)/taller`, `src/app/(en)/workshop`, `public/taller`, `scripts/taller.mjs` and this file. Then remove the "Taller" entry from `src/app/_components/SiteHeader.tsx`, its section from `src/portada/pages.tsx`, its lines from `src/app/sitemap.ts`, its styles from `src/app/globals.css`, the `taller` script from `package.json` and its paths from `.github/workflows/a11y.yml`.
+Delete `src/taller`, `src/app/(es)/taller`, `src/app/(en)/workshop`, `public/taller`, `scripts/taller.mjs` and this file. Then remove the "Taller" entry from `src/app/_components/SiteHeader.tsx`, its section from `src/portada/page.tsx`, its lines from `src/app/sitemap.ts`, its styles from `src/app/globals.css`, the `taller` script from `package.json` and its paths from `.github/workflows/a11y.yml`.

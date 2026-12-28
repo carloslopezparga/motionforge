@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MACHINES, MACHINE_IDS, machineBySlug } from "../../../../taller/machines";
-import { MachinePage, machineMetadata } from "../../../../taller/pages";
+import { MachinePage, machineMetadata } from "../../../../taller/maquina/page";
 
 type Params = { params: Promise<{ machine: string }> };
 

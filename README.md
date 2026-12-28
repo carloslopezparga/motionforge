@@ -66,7 +66,7 @@ Every one has something to try:
 - [Evolve a controller](https://motionforge-gamma.vercel.app/workshop/coolevolve#evoluciona) for a toy server hall, and read it in Python (CoolEvolve).
 - [Price a contract](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#precio) with the model of Quant Vol Stack, [explore its backtest](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#backtest), 1.5 million decisions by month and minute, or [open its dashboard](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#panel) with made-up data.
 - [Score a posting](https://motionforge-gamma.vercel.app/workshop/job-hunt-copilot#puntua) by the rules of Job Hunt Copilot, or [open a real report](https://motionforge-gamma.vercel.app/demo/job-hunt/report.html).
-- [Give a video your title and your colours](https://motionforge-gamma.vercel.app/gallery/revelado#lo-tuyo), or [open its timeline](https://motionforge-gamma.vercel.app/gallery/revelado#timeline) and drag the playhead (MotionForge).
+- [Give a video your title and your colours](https://motionforge-gamma.vercel.app/gallery/revelado#lo-tuyo) and take the MP4 with you, or [open its timeline](https://motionforge-gamma.vercel.app/gallery/revelado#timeline) and drag the playhead (MotionForge).
 - [Run the plant's numbers](https://oleacarb.vercel.app/#simulador) (Oleacarb, in Spanish).
 
 And [how a machine is made](https://motionforge-gamma.vercel.app/workshop/making-of) goes through one step by step, with it in front of you.
@@ -89,7 +89,10 @@ npm run typecheck && npm run lint && npm test
 
 Every command is listed in [Commands](#commands).
 
-**Nothing installed?** GitHub can draw the video. Fork the repository, open *Actions → [render](https://github.com/carloslopezparga/motionforge/actions/workflows/render.yml) → Run workflow*, pick a script and, if you like, give it another title and other colours. Two minutes later the MP4 is at the foot of the run: it is drawn on one of GitHub's Macs, which have a graphics card.
+### With nothing installed
+
+- **In your browser.** Open [a format](https://motionforge-gamma.vercel.app/gallery/producto#lo-tuyo), write your title, pick your colours and press "Download the video". Your own browser draws it frame by frame and hands you a 1080×1920 (or 1920×1080) MP4. Nothing is uploaded.
+- **On GitHub.** Fork the repository, open *Actions → [render](https://github.com/carloslopezparga/motionforge/actions/workflows/render.yml) → Run workflow* and pick a script; it can have another title and other colours. Two minutes later the MP4 is at the foot of the run, drawn on one of GitHub's Macs, which have a graphics card. This way takes scripts with a voice and the final quality, in about ten minutes.
 
 ## Architecture
 
@@ -201,7 +204,9 @@ copies a ready-made brief to hand to Claude, and `/gallery/<id>` plays the real
 video component live (click a `[[mark]]` of its script and the video jumps to
 that beat), with its templates one click away. Type your title and pick your
 three colours under "Make it yours" and the video changes as you do; "Use this
-template" copies a brief already filled in with all of it. "Inside the
+template" copies a brief already filled in with all of it, and "Download the
+video" makes the MP4 right there, with Remotion's
+[web renderer](https://www.remotion.dev/docs/web-renderer/). "Inside the
 timeline" draws the GSAP timeline that is moving the video, read from the
 player: one track for each thing that moves, a playhead to drag, and from where
 to where each one goes. Add `?ajustes=1` there for a leva panel that edits

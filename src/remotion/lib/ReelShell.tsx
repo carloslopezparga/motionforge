@@ -1,7 +1,7 @@
 import { Audio } from "@remotion/media";
 import { ThreeCanvas } from "@remotion/three";
 import type { CSSProperties, ReactNode, RefObject } from "react";
-import { AbsoluteFill, getRemotionEnvironment, staticFile, useVideoConfig } from "remotion";
+import { AbsoluteFill, staticFile, useRemotionEnvironment, useVideoConfig } from "remotion";
 import type { Look, Palette } from "../../formats/types";
 import { SceneText } from "../../scenes/SceneText";
 import { Captions } from "../Captions";
@@ -19,13 +19,13 @@ export const resolveAsset = (path: string) => staticFile(path);
 
 /**
  * How many device pixels the frame is being rendered at per composition pixel.
- * `npm run reel` renders at 2 (2160×3840) and reduces for delivery; Studio and
- * the web player draw at 1.
+ * `npm run reel` renders at 2 (2160×3840) and reduces for delivery; Studio, the
+ * web player and a file made in the browser are drawn at 1, whatever the screen.
  */
-export const useRenderScale = (): number =>
-  getRemotionEnvironment().isRendering && typeof window !== "undefined"
-    ? window.devicePixelRatio || 1
-    : 1;
+export const useRenderScale = (): number => {
+  const { isRendering, isClientSideRendering } = useRemotionEnvironment();
+  return isRendering && !isClientSideRendering ? window.devicePixelRatio || 1 : 1;
+};
 
 export type ReelLayout = {
   width: number;
