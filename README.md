@@ -1,3 +1,4 @@
+<a href="https://motionforge-gamma.vercel.app/workshop/motionforge">
 <picture>
   <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="docs/readme/banner-dark.webp">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/banner-light.webp">
@@ -6,12 +7,13 @@
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.webp">
   <img src="docs/readme/banner-light.webp" width="100%" alt="A faceted orange core turns inside two rings; a browser window and a phone show the same object at the same instant, driven by one playhead on a timeline.">
 </picture>
+</a>
 
 # MotionForge
 
 **Animate a 3D scene once. Get the web page and the video.**
 
-[Live site](https://motionforge-gamma.vercel.app) &nbsp;·&nbsp; [Gallery of formats](https://motionforge-gamma.vercel.app/galeria) &nbsp;·&nbsp; [MIT license](LICENSE)
+[Live site](https://motionforge-gamma.vercel.app) &nbsp;·&nbsp; [Gallery of formats](https://motionforge-gamma.vercel.app/galeria) &nbsp;·&nbsp; [Workshop](https://motionforge-gamma.vercel.app/workshop) &nbsp;·&nbsp; [MIT license](LICENSE)
 
 Motion graphics for a website and for a video usually mean animating the same thing twice, in two tools. MotionForge is a template that does it once: each scene is React Three Fiber plus one GSAP timeline. Next.js plays that timeline live, or ties it to the scroll, and Remotion renders it frame by frame into a 1080×1920 reel or a 16:9 video.
 
@@ -44,6 +46,22 @@ Render any of them with, for example, `npm run stills -- Producto` or `npm run s
 
 > [!NOTE]
 > The website copy, the scripts (`guiones/`) and the project skill are written in Spanish; code and comments are in English.
+
+## The workshop
+
+Scenes made in Blender with Python, alive in the page. Drag to turn one, stop it, drag its time back and forth, click a part and the camera takes you there. Each machine is one of my projects, and its parts tell how that project works.
+
+<a href="https://motionforge-gamma.vercel.app/workshop/coolevolve">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/workshop.webp">
+  <source type="image/avif" srcset="docs/readme/workshop.avif">
+  <img src="docs/readme/workshop.webp" width="100%" alt="The page of a machine: a pointer drags a small data hall round, clicks the controller and then the simulator, the camera flies to each one while its explanation opens, and the machine turns into a wireframe and back.">
+</picture>
+</a>
+
+Open one: [CoolEvolve](https://motionforge-gamma.vercel.app/workshop/coolevolve) &nbsp;·&nbsp; [Job Hunt Copilot](https://motionforge-gamma.vercel.app/workshop/job-hunt-copilot) &nbsp;·&nbsp; [Quant Vol Stack](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack) &nbsp;·&nbsp; [MotionForge](https://motionforge-gamma.vercel.app/workshop/motionforge) &nbsp;·&nbsp; [Oleacarb](https://motionforge-gamma.vercel.app/workshop/oleacarb)
+
+The motion is worked out once in Blender and played by the rules of this template: nothing moves by itself, one GSAP timeline runs the clock and the pose depends on that instant alone. A machine weighs under half a megabyte, motion included. To bring in a scene of yours, read [`docs/workshop.md`](docs/workshop.md).
 
 ## Run it
 
