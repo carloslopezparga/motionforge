@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SiteFooter } from "../app/_components/SiteFooter";
 import { SiteHeader } from "../app/_components/SiteHeader";
 import { TEXT, UI } from "./content";
+import { EvolveLab } from "./extras/evolve/EvolveLab";
 import { JobHuntReport } from "./extras/JobHuntReport";
 import { QuantLab } from "./extras/QuantLab";
 import { readMachine } from "./files";
@@ -21,6 +22,9 @@ const OTHER: Record<Lang, Lang> = { es: "en", en: "es" };
 const SCRIPTS = "https://github.com/carloslopezparga/carloslopezparga/tree/main/scripts/blender";
 
 const MAKING: Record<Lang, string> = { es: "/taller/como-se-hace", en: "/workshop/making-of" };
+
+/** What can be tried is under the machine, or somewhere else if it has its own place. */
+const extraHref = (lang: Lang, slug: string, to: string) => (to.startsWith("#") ? `${HOME[lang]}/${slug}${to}` : to);
 
 const alternates = (lang: Lang, slug = ""): Metadata["alternates"] => ({
   canonical: `${HOME[lang]}${slug}`,
@@ -94,21 +98,32 @@ export function WorkshopPage({ lang }: { lang: Lang }) {
         <ul className="m-0 grid list-none gap-x-6 gap-y-14 p-0 md:grid-cols-2">
           {MACHINE_IDS.map((id, i) => {
             const machine = MACHINES[id];
+            const extra = ui.extra[id];
             return (
-              <li key={id} className={i === 0 ? "md:col-span-2" : undefined}>
-                <Link
-                  href={`${HOME[lang]}/${machine.slug}`}
-                  className={`group grid gap-x-10 gap-y-4 ${i === 0 ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-center" : ""}`}
-                >
-                  <div className="overflow-hidden rounded-[var(--mf-radius)] bg-[#0d1117] p-4 sm:p-6">
-                    <Loop machine={machine} lazy={i > 0} />
-                  </div>
-                  <div>
-                    <h2 className="m-0 font-display text-3xl lg:text-4xl">{machine.nombre}</h2>
-                    <p className="m-0 mt-2 max-w-[34rem] leading-relaxed text-ash">{TEXT[lang][id].resumen}</p>
-                    <span className="mf-link mt-1 decoration-ember">{ui.abrir}</span>
-                  </div>
-                </Link>
+              <li
+                key={id}
+                className={`group relative grid content-start gap-x-10 gap-y-4 ${i === 0 ? "md:col-span-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-center" : ""}`}
+              >
+                <div className="overflow-hidden rounded-[var(--mf-radius)] bg-[#0d1117] p-4 sm:p-6">
+                  <Loop machine={machine} lazy={i > 0} />
+                </div>
+                <div>
+                  <h2 className="m-0 font-display text-3xl lg:text-4xl">
+                    {/* The whole card is the link, except for what can be tried. */}
+                    <Link href={`${HOME[lang]}/${machine.slug}`} className="after:absolute after:inset-0">
+                      {machine.nombre}
+                    </Link>
+                  </h2>
+                  <p className="m-0 mt-2 max-w-[34rem] leading-relaxed text-ash">{TEXT[lang][id].resumen}</p>
+                  <p className="m-0 mt-1 flex flex-wrap gap-x-6">
+                    <span className="mf-link decoration-ember">{ui.abrir}</span>
+                    {extra ? (
+                      <Link href={extraHref(lang, machine.slug, extra.a)} className="mf-link relative">
+                        {extra.texto}
+                      </Link>
+                    ) : null}
+                  </p>
+                </div>
               </li>
             );
           })}
@@ -177,6 +192,7 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
             ) : null}
           </p>
         </Viewer>
+        {machine.id === "racks" ? <EvolveLab lang={lang} /> : null}
         {machine.id === "slices" ? <QuantLab lang={lang} /> : null}
         {machine.id === "sorter" ? <JobHuntReport lang={lang} /> : null}
         <nav

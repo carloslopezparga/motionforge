@@ -25,7 +25,13 @@ npm run taller -- ../carloslopezparga/out/web kiln
 3. Write its texts in `src/taller/content.ts`, in Spanish and in English. A plan is told as a plan, and every figure comes from its repository.
 4. Look at it part by part in `/workshop/<slug>`, on a computer and at 375 px wide.
 
-Under a machine there can be something to try: `src/taller/extras/` has a calculator with the model of Quant Vol Stack, and the way into a report of Job Hunt Copilot (`public/demo/`). `extra`, in `src/taller/content.ts`, puts its link at the top of the page.
+Under a machine there can be something to try, in `src/taller/extras/`:
+
+- **CoolEvolve:** a toy of its loop. Programs evolve in the browser, and the best one can be read in Python (`evolve/`).
+- **Quant Vol Stack:** a calculator with its model.
+- **Job Hunt Copilot:** the way into a real report (`public/demo/`).
+
+`extra`, in `src/taller/content.ts`, puts its link at the top of the page and in the index.
 
 ## Why it runs smoothly
 

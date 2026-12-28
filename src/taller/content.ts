@@ -387,10 +387,13 @@ export const UI = {
     piezasPista: "Pulsa una pieza y la cámara te lleva.",
     verTodo: "Ver la máquina entera",
     luego: "Siguiente",
-    /** What can be tried under the machine, if anything. */
+    /** What can be tried: under the machine, or in its own place. */
     extra: {
+      racks: { a: "#evoluciona", texto: "Evoluciona uno" },
       slices: { a: "#precio", texto: "Ponle precio tú" },
       sorter: { a: "#informe", texto: "Abre un informe" },
+      forge: { a: "/galeria/revelado", texto: "Salta de golpe en golpe" },
+      kiln: { a: "https://oleacarb.vercel.app/#simulador", texto: "Abre el simulador" },
     } as Extras,
     codigo: "Ver el código",
     documento: "Leer el documento",
@@ -433,8 +436,11 @@ export const UI = {
     verTodo: "See the whole machine",
     luego: "Next",
     extra: {
+      racks: { a: "#evoluciona", texto: "Evolve one" },
       slices: { a: "#precio", texto: "Price it yourself" },
       sorter: { a: "#informe", texto: "Open a report" },
+      forge: { a: "/galeria/revelado", texto: "Jump from beat to beat" },
+      kiln: { a: "https://oleacarb.vercel.app/#simulador", texto: "Open the simulator" },
     } as Extras,
     codigo: "See the code",
     documento: "Read the document",
