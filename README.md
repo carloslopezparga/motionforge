@@ -13,7 +13,7 @@
 
 **Animate a 3D scene once. Get the web page and the video.**
 
-[Live site](https://motionforge-gamma.vercel.app/en) &nbsp;·&nbsp; [Gallery of formats](https://motionforge-gamma.vercel.app/gallery) &nbsp;·&nbsp; [Workshop](https://motionforge-gamma.vercel.app/workshop) &nbsp;·&nbsp; [Case study](docs/CASE_STUDY.md) &nbsp;·&nbsp; [MIT license](LICENSE)
+[En español](README.es.md) &nbsp;·&nbsp; [Live site](https://motionforge-gamma.vercel.app/en) &nbsp;·&nbsp; [Gallery of formats](https://motionforge-gamma.vercel.app/gallery) &nbsp;·&nbsp; [Workshop](https://motionforge-gamma.vercel.app/workshop) &nbsp;·&nbsp; [Case study](docs/CASE_STUDY.md) &nbsp;·&nbsp; [MIT license](LICENSE)
 
 Motion graphics for a website and for a video usually mean animating the same thing twice, in two tools. MotionForge is a template that does it once: each scene is React Three Fiber plus one GSAP timeline. Next.js plays that timeline live, or ties it to the scroll, and Remotion renders it frame by frame into a 1080×1920 reel or a 16:9 video.
 
@@ -120,7 +120,7 @@ That timeline can be opened. Under every video of the gallery it is drawn track 
   <source type="image/avif" media="(max-width: 600px)" srcset="docs/readme/timeline-tall.avif">
   <source type="image/avif" srcset="docs/readme/timeline-wide.avif">
   <source media="(max-width: 600px)" srcset="docs/readme/timeline-tall.webp">
-  <img src="docs/readme/timeline-wide.webp" width="100%" alt="Five towers rise one after another, and next to them the timeline that moves them: a track for the camera, with a dot for each of its shots, others for the towers, their windows and their lights, each one a staircase of five short bars, and a playhead that goes over all of them.">
+  <img src="docs/readme/timeline-wide.webp" width="100%" alt="Five towers rise one after another, and next to them the timeline that moves them: its four beats on top, as diamonds; a track for the camera, with a dot for each of its shots, others for the towers, their windows and their lights, each one a staircase of five short bars, and a playhead that goes over all of them.">
 </picture>
 </a>
 

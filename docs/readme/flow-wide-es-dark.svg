@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 178" width="830" height="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" text-anchor="middle">
+<path d="M218 89L290 89" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<path d="M290 89L282 84.5L282 93.5Z" fill="#9198a1"/>
+<path d="M520 89L554 89Q563 89 563 80L563 48Q563 39 572 39L606 39" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<path d="M606 39L598 34.5L598 43.5Z" fill="#9198a1"/>
+<path d="M520 89L554 89Q563 89 563 98L563 130Q563 139 572 139L606 139" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<path d="M606 139L598 134.5L598 143.5Z" fill="#9198a1"/>
+<rect x="4.75" y="56.75" width="212.5" height="64.5" rx="7" fill="#151b23" stroke="#ff6a2b" stroke-width="1.5"/>
+<text x="111" y="85.5" font-size="15" font-weight="600" fill="#f0f6fc">Escena</text>
+<text x="111" y="103.5" font-size="13" fill="#9198a1">en su pose final, quieta</text>
+<rect x="290.75" y="56.75" width="228.5" height="64.5" rx="7" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text x="405" y="77" font-size="15" font-weight="600" fill="#f0f6fc">Builder</text>
+<text x="405" y="95" font-size="13" fill="#9198a1">todo el movimiento,</text>
+<text x="405" y="111" font-size="13" fill="#9198a1">en una línea de tiempo</text>
+<rect x="606.75" y="6.75" width="218.5" height="64.5" rx="7" fill="#151b23" stroke="#3fd0e0" stroke-width="1.5"/>
+<text x="716" y="35.5" font-size="15" font-weight="600" fill="#f0f6fc">Web</text>
+<text x="716" y="53.5" font-size="13" fill="#9198a1">GSAP recorre la línea</text>
+<rect x="606.75" y="106.75" width="218.5" height="64.5" rx="7" fill="#151b23" stroke="#3fd0e0" stroke-width="1.5"/>
+<text x="716" y="135.5" font-size="15" font-weight="600" fill="#f0f6fc">Vídeo</text>
+<text x="716" y="153.5" font-size="13" fill="#9198a1">Remotion pide cada fotograma</text>
+</svg>
