@@ -18,8 +18,10 @@ import type { Tuned } from "./LookTuner";
 import { Export } from "./Export";
 import { LivePlayer } from "./LivePlayer";
 import { Timeline } from "./timeline/Timeline";
+import { fileName, readOwn, writeOwn, type Own } from "./own";
+import { SendLink } from "./SendLink";
 import { useDock } from "./useDock";
-import { Yours, type Own } from "./Yours";
+import { Yours } from "./Yours";
 
 /** leva is a development tool: only downloaded with `?ajustes=1`. */
 const LookTuner = dynamic(() => import("./LookTuner"), { ssr: false });
@@ -47,12 +49,16 @@ const pad = (value: number) => String(value).padStart(2, "0");
 type Neighbour = { id: FormatId; nombre: string };
 
 /** Keeps the page's address in step with what is on screen, without a reload. */
-const setQuery = (name: string, value: string | null) => {
+const changeQuery = (change: (query: URLSearchParams) => void) => {
   const url = new URL(window.location.href);
-  if (value === null) url.searchParams.delete(name);
-  else url.searchParams.set(name, value);
+  change(url.searchParams);
   window.history.replaceState(window.history.state, "", url);
 };
+const setQuery = (name: string, value: string | null) =>
+  changeQuery((query) => {
+    if (value === null) query.delete(name);
+    else query.set(name, value);
+  });
 
 /**
  * A format, live: the real video component inside Remotion's player, so what
@@ -87,6 +93,11 @@ export function FormatLive({
   /** The visitor's own title and colours. The 3D catches up when it can: typing never waits for it. */
   const [own, setOwn] = useState<Own>({});
   const shownOwn = useDeferredValue(own);
+  /** They may have come in the address, in a link somebody sent. */
+  const dropOwn = useCallback(() => {
+    setOwn({});
+    changeQuery((query) => writeOwn({}, query));
+  }, []);
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
@@ -94,6 +105,7 @@ export function FormatLive({
     const wanted = query.get("plantilla");
     if (wanted && plantillas.some((plantilla) => plantilla.id === wanted)) setPlantillaId(wanted);
     if (query.get("formato") === "16:9") setShape("horizontal");
+    setOwn(readOwn(query));
   }, [plantillas]);
 
   /** The [[mark]] the video is at. Only changes when the video gets to another one. */
@@ -161,10 +173,10 @@ export function FormatLive({
       setPlantillaId(id);
       // The template brings its own texts and colours: drop what was there.
       setTuned(null);
-      setOwn({});
+      dropOwn();
       setQuery("plantilla", id === plantillas[0]?.id ? null : id);
     },
-    [plantillas],
+    [plantillas, dropOwn],
   );
 
   const inputProps = useMemo(() => {
@@ -191,6 +203,15 @@ export function FormatLive({
     subtitulo: own.subtitulo ?? String(content.subtitulo ?? ""),
     colores: own.colores ?? plantilla?.colores ?? format.colores,
   };
+
+  /** This page, with this title and these colours. */
+  const linkToMine = useCallback(() => {
+    const url = new URL(window.location.href);
+    url.hash = "";
+    url.searchParams.delete("ajustes");
+    writeOwn(own, url.searchParams);
+    return url.href;
+  }, [own]);
 
   const size = SIZES[clip ? "horizontal" : shape];
   const { titulo, subtitulo, colores } = mine;
@@ -383,18 +404,19 @@ export function FormatLive({
                 changed={Object.keys(own).length > 0}
                 onChange={(part) => setOwn((now) => ({ ...now, ...part }))}
                 onText={onText}
-                onReset={() => setOwn({})}
+                onReset={dropOwn}
               >
                 <Export
                   lang={lang}
                   formatId={formatId}
-                  name={plantilla?.id ?? formatId}
+                  name={fileName(own.titulo ?? "") || (plantilla?.id ?? formatId)}
                   width={size.width}
                   height={size.height}
                   inputProps={inputProps}
                   onStart={rest}
                   onEnd={goOn}
                 />
+                <SendLink words={words.enlace} title={titulo.replace(/\n/g, " ")} href={linkToMine} />
               </Yours>
             )}
 

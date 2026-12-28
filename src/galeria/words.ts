@@ -103,6 +103,13 @@ export const WORDS = {
       noPuede: "Este navegador no sabe hacer vídeos. Con Chrome, Edge o Safari al día, sí.",
       fallo: "No ha podido terminarlo. Suele faltarle memoria: cierra otras pestañas y prueba otra vez.",
     },
+    enlace: {
+      enviar: "Enviar un enlace a este vídeo",
+      nota: "Quien lo abra verá tu título y tus colores. Van dentro del enlace: aquí no se guarda nada.",
+      copiado: "Enlace copiado. Pégalo donde quieras.",
+      aMano: "El navegador no deja copiarlo solo. Está aquí:",
+      direccion: "Enlace a este vídeo",
+    },
 
     cargando: "Cargando el 3D…",
     sin3d:
@@ -208,6 +215,13 @@ export const WORDS = {
       otraVez: "Save it again",
       noPuede: "This browser cannot make videos. An up-to-date Chrome, Edge or Safari can.",
       fallo: "It could not finish. It is usually short of memory: close other tabs and try again.",
+    },
+    enlace: {
+      enviar: "Send a link to this video",
+      nota: "Whoever opens it sees your title and your colours. They travel inside the link: nothing is stored here.",
+      copiado: "Link copied. Paste it wherever you like.",
+      aMano: "The browser would not copy it by itself. Here it is:",
+      direccion: "Link to this video",
     },
 
     cargando: "Loading the 3D…",

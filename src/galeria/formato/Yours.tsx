@@ -3,11 +3,7 @@
 import { useId, type ReactNode } from "react";
 import type { Colors } from "../../formats";
 import type { Words } from "../words";
-
-/** What a visitor has changed of the video on screen. Whatever is missing comes from the template. */
-export type Own = { titulo?: string; subtitulo?: string; colores?: Colors };
-
-const COLORS = ["colorPrincipal", "colorSecundario", "fondo"] as const;
+import { COLORS, ROOM, type Own } from "./own";
 
 const FIELD = "block w-full border border-iron bg-coal px-3 text-base text-bone hover:border-ash";
 
@@ -59,7 +55,7 @@ export function Yours({
           <textarea
             id={`${id}-t`}
             rows={2}
-            maxLength={48}
+            maxLength={ROOM.titulo}
             value={titulo}
             className={`${FIELD} resize-none py-2 leading-snug`}
             onChange={(event) => onChange({ titulo: event.target.value })}
@@ -73,7 +69,7 @@ export function Yours({
           <input
             id={`${id}-s`}
             type="text"
-            maxLength={80}
+            maxLength={ROOM.subtitulo}
             value={subtitulo}
             className={`${FIELD} min-h-11`}
             onChange={(event) => onChange({ subtitulo: event.target.value })}

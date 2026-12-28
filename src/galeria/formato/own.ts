@@ -1,0 +1,51 @@
+import type { Colors } from "../../formats";
+
+/** What a visitor has changed of the video on screen. Whatever is missing comes from the template. */
+export type Own = { titulo?: string; subtitulo?: string; colores?: Colors };
+
+/** The room each text has, in the form and in an address. */
+export const ROOM = { titulo: 48, subtitulo: 80 } as const;
+
+export const COLORS = ["colorPrincipal", "colorSecundario", "fondo"] as const;
+
+const TEXTS = ["titulo", "subtitulo"] as const;
+const COLOR = /^[0-9a-f]{6}$/;
+
+/** Writes it in the query of an address: `?titulo=My+first%0Avideo&colores=ff5a1f-2a9d8f-0b0b0b`. */
+export const writeOwn = (own: Own, query: URLSearchParams): void => {
+  for (const name of TEXTS) {
+    const text = own[name];
+    if (text === undefined) query.delete(name);
+    else query.set(name, text);
+  }
+  const { colores } = own;
+  if (colores) query.set("colores", COLORS.map((name) => colores[name].slice(1).toLowerCase()).join("-"));
+  else query.delete("colores");
+};
+
+/**
+ * Reads it back. An address can say anything: a text is cut to its room, and
+ * three colours are three colours or none.
+ */
+export const readOwn = (query: URLSearchParams): Own => {
+  const own: Own = {};
+  for (const name of TEXTS) {
+    const text = query.get(name);
+    if (text !== null) own[name] = text.slice(0, ROOM[name]);
+  }
+  const colors = query.get("colores")?.toLowerCase().split("-") ?? [];
+  if (colors.length === COLORS.length && colors.every((color) => COLOR.test(color))) {
+    const [colorPrincipal, colorSecundario, fondo] = colors.map((color) => `#${color}`);
+    own.colores = { colorPrincipal, colorSecundario, fondo };
+  }
+  return own;
+};
+
+/** A title as the name of a file: "Mi vídeo,\nen números" → "mi-video-en-numeros". Empty if nothing is left of it. */
+export const fileName = (title: string): string =>
+  title
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");

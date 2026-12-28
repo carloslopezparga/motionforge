@@ -2,30 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { Lang } from "../i18n/lang";
+import { copyText } from "../lib/copy";
 import { WORDS } from "./words";
-
-/**
- * Copies through a selected, off-screen textarea. It still works in places
- * where the page is not allowed to use the async clipboard (embedded browsers).
- */
-const copyBySelection = (text: string): boolean => {
-  const area = document.createElement("textarea");
-  area.value = text;
-  area.readOnly = true;
-  area.style.position = "fixed";
-  area.style.top = "0";
-  area.style.opacity = "0";
-  document.body.appendChild(area);
-  area.select();
-  let done = false;
-  try {
-    done = document.execCommand("copy");
-  } catch {
-    done = false;
-  }
-  area.remove();
-  return done;
-};
 
 /**
  * «Usar este formato»: copies a ready-made request for Claude Code.
@@ -61,15 +39,7 @@ export function CopyPrompt({
   const copy = useCallback(async () => {
     if (timer.current !== null) window.clearTimeout(timer.current);
 
-    let done = false;
-    try {
-      await navigator.clipboard.writeText(prompt);
-      done = true;
-    } catch {
-      done = copyBySelection(prompt);
-    }
-
-    if (done) {
+    if (await copyText(prompt)) {
       setState("copied");
       timer.current = window.setTimeout(() => setState("idle"), 2600);
       return;
