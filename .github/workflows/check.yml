@@ -25,6 +25,28 @@ jobs:
       - run: npm run lint
       - run: npm test
 
+  # Videos are also made on Windows: the same tests there, and one frame drawn from start to finish.
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run stills -- Revelado --borrador --frames=60
+      - uses: actions/upload-artifact@v5
+        with:
+          name: windows-still
+          path: out/stills/
+          retention-days: 7
+
   # What "Download the video" gives on the website is a video, and not an empty one.
   download:
     runs-on: ubuntu-latest
