@@ -30,7 +30,7 @@ Under a machine there can be something to try, in `src/taller/extras/`:
 - **CoolEvolve:** a toy of its loop. Programs evolve in the browser, and the best one can be read in Python (`evolve/`).
 - **Quant Vol Stack:** a calculator with its model, its backtest to slice by month and minute (`backtest/`), and its dashboard playing a recording of the demo mode.
 - **Job Hunt Copilot:** its scoring, to change a posting and see why it gets what it gets (`score/`), and a real report.
-- **At PropHero:** two lists of invoices, matched one by one (`match/`). The idea of one of the tools, written from scratch and with made-up figures: the code is private, and nothing in the page comes from it.
+- **At PropHero:** a small machine for each project (`six/`), and two lists of invoices, matched one by one (`match/`). The idea of one of the tools, written from scratch and with made-up figures: the code is private, and nothing in the page comes from it.
 
 The dashboard and the report are whole pages, in `public/demo/`: [where they come from](../public/demo/README.md). The calculator and the scoring are copies in TypeScript of code that lives in another repository. `npm test` compares them with what the Python gives. The backtest is 1.5 million decisions kept as 360 sums, so any slice of it is exact; `npm test` checks that the whole says what the README of Quant Vol Stack says. When the Python changes, write their data again and see what fails:
 
