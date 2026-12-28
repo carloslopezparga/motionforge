@@ -50,8 +50,9 @@ export function SiteHeader({
         className={cn(
           "z-20 flex items-center justify-between gap-3 px-[var(--mf-gutter)] py-4 sm:gap-6",
           overlay === true && "absolute inset-x-0 top-0",
-          // Over the scene on a computer, above it on a phone.
-          overlay === "lg" && "lg:absolute lg:inset-x-0 lg:top-0",
+          // Over the scene on a computer, above it on a phone. There the menu ends where the
+          // text of the side panel does, clear of the line between the two.
+          overlay === "lg" && "lg:absolute lg:inset-x-0 lg:top-0 lg:pr-10",
           !overlay && "border-b border-iron",
         )}
       >
