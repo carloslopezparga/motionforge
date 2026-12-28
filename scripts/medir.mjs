@@ -24,7 +24,7 @@
  * things stay still, how bright and how saturated it is, where the detail
  * sits), never its brands, texts or exact colours.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { positional, readFlag, root } from "./lib/cli.mjs";
 import { createCanvas, probeVideo, readFrames, readPixels, writePng } from "./lib/pixels.mjs";
@@ -395,14 +395,26 @@ ${m.video} → ${path.relative(root, folder)}
   Paleta      ${m.paleta.map((entry) => `${entry.color} ${entry.pct} %`).join(" · ")}`);
 };
 
+/** Measures already taken, or nothing if that file is not there. */
+const readMeasures = (file) => {
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT" || error.code === "ENOTDIR") return null;
+    throw error;
+  }
+};
+
+/** A folder of measures, its JSON, or a video that is measured now. */
 const loadReference = (value) => {
   const target = path.resolve(root, value);
-  if (!existsSync(target)) throw new Error(`No existe ${value}`);
-  const json = statSync(target).isDirectory() ? path.join(target, "medidas.json") : target;
-  if (json.endsWith(".json")) {
-    const sheet = path.join(path.dirname(json), "hoja.png");
-    return { measures: JSON.parse(readFileSync(json, "utf8")), folder: path.dirname(json), sheetFile: sheet };
+  const json = target.endsWith(".json") ? target : path.join(target, "medidas.json");
+  const measures = readMeasures(json);
+  if (measures) {
+    const folder = path.dirname(json);
+    return { measures, folder, sheetFile: path.join(folder, "hoja.png") };
   }
+  if (json === target || !existsSync(target)) throw new Error(`No existe ${value}`);
   const measured = measure(value);
   describe(measured);
   return { ...measured, sheetFile: path.join(measured.folder, "hoja.png") };
