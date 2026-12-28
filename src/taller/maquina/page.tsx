@@ -6,6 +6,7 @@ import { alternates, LOCALE, OTHER, pathOf } from "../../i18n/lang";
 import { TEXT, UI } from "../content";
 import { BacktestLab } from "../extras/backtest/BacktestLab";
 import { EvolveLab } from "../extras/evolve/EvolveLab";
+import { MatchLab } from "../extras/match/MatchLab";
 import { OpenDemo } from "../extras/OpenDemo";
 import { QuantLab } from "../extras/QuantLab";
 import { ScoreLab } from "../extras/score/ScoreLab";
@@ -78,6 +79,7 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
         {machine.id === "slices" ? <OpenDemo lang={lang} demo="panel" /> : null}
         {machine.id === "sorter" ? <ScoreLab lang={lang} /> : null}
         {machine.id === "sorter" ? <OpenDemo lang={lang} demo="informe" /> : null}
+        {machine.id === "sheets" ? <MatchLab lang={lang} /> : null}
         <nav
           aria-label={ui.taller}
           className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-iron px-[var(--mf-gutter)] py-10"
