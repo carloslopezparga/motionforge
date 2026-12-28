@@ -1,0 +1,36 @@
+# The workshop: Blender scenes, alive in the page
+
+[`/workshop`](https://motionforge-gamma.vercel.app/workshop) (and [`/taller`](https://motionforge-gamma.vercel.app/taller), in Spanish) shows machines made in Blender with Python. They are not videos: they turn, stop, can be dragged through time, and every part can be clicked.
+
+## How it works
+
+1. **The scene is written in Python**, in the profile repository: [`scripts/blender/scenes`](https://github.com/carloslopezparga/carloslopezparga/tree/main/scripts/blender/scenes). Each one has `build(studio)`, which puts it together, and `pose(t)`, which places everything at the moment `t` of the loop, from 0 to 1.
+2. **It is exported** with [`scripts/blender/web.py`](https://github.com/carloslopezparga/carloslopezparga/blob/main/scripts/blender/web.py), also there. It goes through every frame and writes down what changes: where each part is, whether it shows and how much each light glows. Whatever stays still is joined into one mesh per material, with the shade of its corners already worked out in the vertices.
+3. **It is brought here** with `npm run taller`, which compresses the geometry.
+4. **The page plays it** by the usual rules: the component (`src/taller/Machine.tsx`) never moves by itself, it publishes a clock, and a GSAP timeline (`src/taller/timeline.ts`) runs it. The pose depends on `t` alone (`src/taller/pose.ts`), so time can be dragged both ways.
+
+```bash
+# in the profile repository
+python scripts/blender/web.py kiln --dest out/web
+# here
+npm run taller -- ../carloslopezparga/out/web kiln
+```
+
+## Add a machine
+
+1. Bring it with the commands above. Add its picture and its loop to `public/taller/` too: `<id>.webp` and `<id>.avif`.
+2. Add it to `src/taller/types.ts` (`MachineId`) and to `src/taller/machines.ts`: repository, height and, for each part, where its number goes, where to look at it from and which file does that job. Coordinates are Blender's.
+3. Write its texts in `src/taller/content.ts`, in Spanish and in English. A plan is told as a plan, and every figure comes from its repository.
+4. Look at it part by part in `/workshop/<slug>`, on a computer and at 375 px wide.
+
+## Why it runs smoothly
+
+- No post-processing: contact shadows are in the geometry, and only one light casts a shadow.
+- Repeated parts (the balls of air, the ones that roll down the sheets) are drawn in one go.
+- It only draws when something changes. A stopped machine costs nothing.
+- Below 26 frames per second it draws fewer pixels. A phone saving battery runs at 30 and stays as it is.
+- Without WebGL there is the picture, and every text is still there.
+
+## Take it out of your copy of the template
+
+Delete `src/taller`, `src/app/taller`, `src/app/workshop`, `public/taller`, `scripts/taller.mjs` and this file. Then remove the "Taller" entry from `src/app/_components/SiteHeader.tsx`, the "El taller" section from `src/app/page.tsx`, its styles from `src/app/globals.css`, the `taller` script from `package.json` and its paths from `.github/workflows/a11y.yml`.

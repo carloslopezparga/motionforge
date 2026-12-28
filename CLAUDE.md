@@ -23,7 +23,7 @@ sale por defecto; `--borrador` solo para pruebas intermedias.
 
 | Comando                          | Qué hace                                              |
 | -------------------------------- | ----------------------------------------------------- |
-| `npm run dev`                    | Web en http://localhost:3000 (`/` y `/galeria`)       |
+| `npm run dev`                    | Web en http://localhost:3000 (`/`, `/galeria`, `/taller` y su versión inglesa, `/workshop`) |
 | `npm run studio`                 | Remotion Studio                                       |
 | `npm run stills -- Revelado`     | Fotogramas clave en `out/stills/` a calidad final. `--guion=demo`, `--horizontal`, `--borrador` (1080 px), `--prop.producto=caja` (cambia un parámetro) |
 | `npm run reel -- demo`           | Calidad final: `out/demo-master.mp4` (2160×3840) y `out/demo-instagram.mp4` (1080×1920). `--horizontal`, `--borrador` |
@@ -36,6 +36,7 @@ sale por defecto; `--borrador` solo para pruebas intermedias.
 | `npm run formatos:thumbs`        | Póster y miniatura animada de cada formato + sincroniza la skill |
 | `npm run web:fallback`           | MP4 y póster de reserva para móviles lentos           |
 | `npm run optimize:model -- x.glb`| gltfpack + gltfjsx                                    |
+| `npm run taller -- carpeta`      | Trae al taller las máquinas exportadas de Blender. Cómo funciona: `docs/workshop.md` |
 | `npm run typecheck` / `lint`     | Comprobaciones                                        |
 
 ## Convenciones

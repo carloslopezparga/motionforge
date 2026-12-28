@@ -72,7 +72,8 @@ Todo lo demás de este documento existe para proteger esa idea.
 | `src/scenes/`            | Componentes R3F declarativos. `parts/` = el motor compartido: cámaras, luces, suelo espejo, cielo, texturas, partículas, postprocesado. Qué pieza da qué: [motor.md](motor.md). |
 | `src/timelines/`         | Un `buildX(tl, refs, options)` por escena. `shared.ts` = tipos y piezas comunes (`addTitle`, `addGrain`, `cameraMove`, `addCallout`, `addClock`, `cuesFromVoice`). |
 | `src/remotion/`          | Un `<X>Video.tsx` por formato, el esquema zod (`schema.ts`), `Root.tsx` (composiciones) y `lib/ReelShell.tsx` (el marco común). |
-| `src/app/`               | Web (Next.js App Router): `/` y `/galeria` (formatos, en directo, ajustes). |
+| `src/app/`               | Web (Next.js App Router): `/`, `/galeria` (formatos, en directo, ajustes) y `/taller` (en inglés, `/workshop`). |
+| `src/taller/`            | El taller: escenas de Blender con el movimiento ya calculado, que la web reproduce con las mismas reglas (el componente no se mueve, una timeline de GSAP lleva el reloj). Solo web, sin Remotion. Cómo añadir una: `docs/workshop.md`. |
 | `guiones/`               | Guiones `.md` (formato en `guiones/README.md`).                      |
 | `voz/`                   | App de Modal (Qwen3-TTS) y voces de referencia en `voz/voces/`.      |
 | `public/audio/`          | `<guion>.wav` + `<guion>.json` (palabras y cues).                    |
