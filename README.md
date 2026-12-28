@@ -129,7 +129,7 @@ That timeline can be opened. Under every video of the gallery it is drawn track 
 
 For the scene of the home page, those are `src/scenes/ObjectReveal.tsx`, `src/timelines/objectReveal.ts`, `src/app/_components/SceneStage.tsx` and `src/remotion/ObjectRevealVideo.tsx`.
 
-The rules that keep both outputs identical, and [the five things that got in the way](docs/CASE_STUDY.md):
+The rules that keep both outputs identical, and [what got in the way](docs/CASE_STUDY.md):
 
 1. **A scene = a declarative R3F component + a `buildX(tl, refs)` function.**
    The builder only adds tweens to the timeline it is given.
