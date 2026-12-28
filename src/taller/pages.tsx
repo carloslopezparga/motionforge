@@ -4,7 +4,7 @@ import { SiteFooter } from "../app/_components/SiteFooter";
 import { SiteHeader } from "../app/_components/SiteHeader";
 import { TEXT, UI } from "./content";
 import { EvolveLab } from "./extras/evolve/EvolveLab";
-import { JobHuntReport } from "./extras/JobHuntReport";
+import { OpenDemo } from "./extras/OpenDemo";
 import { QuantLab } from "./extras/QuantLab";
 import { readMachine } from "./files";
 import { MACHINES, MACHINE_IDS } from "./machines";
@@ -98,7 +98,6 @@ export function WorkshopPage({ lang }: { lang: Lang }) {
         <ul className="m-0 grid list-none gap-x-6 gap-y-14 p-0 md:grid-cols-2">
           {MACHINE_IDS.map((id, i) => {
             const machine = MACHINES[id];
-            const extra = ui.extra[id];
             return (
               <li
                 key={id}
@@ -117,11 +116,11 @@ export function WorkshopPage({ lang }: { lang: Lang }) {
                   <p className="m-0 mt-2 max-w-[34rem] leading-relaxed text-ash">{TEXT[lang][id].resumen}</p>
                   <p className="m-0 mt-1 flex flex-wrap gap-x-6">
                     <span className="mf-link decoration-ember">{ui.abrir}</span>
-                    {extra ? (
-                      <Link href={extraHref(lang, machine.slug, extra.a)} className="mf-link relative">
-                        {extra.texto}
+                    {ui.extra[id].map(({ a, texto }) => (
+                      <Link key={a} href={extraHref(lang, machine.slug, a)} className="mf-link relative">
+                        {texto}
                       </Link>
-                    ) : null}
+                    ))}
                   </p>
                 </div>
               </li>
@@ -180,11 +179,11 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
             <a href={machine.repo} className="mf-button">
               {ui.repo}
             </a>
-            {ui.extra[machine.id] ? (
-              <a href={ui.extra[machine.id]?.a} className="mf-link">
-                {ui.extra[machine.id]?.texto}
+            {ui.extra[machine.id].map(({ a, texto }) => (
+              <a key={a} href={a} className="mf-link">
+                {texto}
               </a>
-            ) : null}
+            ))}
             {machine.web ? (
               <a href={machine.web} className="mf-link">
                 {machine.web.startsWith("/") ? ui.galeria : ui.web}
@@ -194,7 +193,8 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
         </Viewer>
         {machine.id === "racks" ? <EvolveLab lang={lang} /> : null}
         {machine.id === "slices" ? <QuantLab lang={lang} /> : null}
-        {machine.id === "sorter" ? <JobHuntReport lang={lang} /> : null}
+        {machine.id === "slices" ? <OpenDemo lang={lang} demo="panel" /> : null}
+        {machine.id === "sorter" ? <OpenDemo lang={lang} demo="informe" /> : null}
         <nav
           aria-label={ui.taller}
           className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-iron px-[var(--mf-gutter)] py-10"

@@ -64,7 +64,7 @@ Open one: [CoolEvolve](https://motionforge-gamma.vercel.app/workshop/coolevolve)
 Every one has something to try:
 
 - [Evolve a controller](https://motionforge-gamma.vercel.app/workshop/coolevolve#evoluciona) for a toy server hall, and read it in Python (CoolEvolve).
-- [Price a contract](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#precio) with the model of Quant Vol Stack.
+- [Price a contract](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#precio) with the model of Quant Vol Stack, or [open its dashboard](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#panel) with made-up data.
 - [Open a real report](https://motionforge-gamma.vercel.app/demo/job-hunt/report.html) of Job Hunt Copilot.
 - [Jump from beat to beat](https://motionforge-gamma.vercel.app/galeria/revelado) of a video (MotionForge).
 - [Run the plant's numbers](https://oleacarb.vercel.app/#simulador) (Oleacarb, in Spanish).
