@@ -49,7 +49,9 @@ python tests/fixtures/price_cases.py ../quant-vol-stack > tests/fixtures/price-c
 - Repeated parts (the balls of air, the ones that roll down the sheets) are drawn in one go.
 - It only draws when something changes. A stopped machine costs nothing.
 - Below 26 frames per second it draws fewer pixels. A phone saving battery runs at 30 and stays as it is.
-- Without WebGL there is the loop that Blender rendered, and every text is still there.
+- Below 9, with as few pixels as possible, there is no point in insisting (a remote desktop, a computer without a graphics card): in a few seconds it changes to the loop that Blender rendered. `?modo=3d` insists.
+- Without WebGL it starts with that loop. Every text is still there in both cases.
+- The studio light is made with [`LightBox.tsx`](../src/scenes/parts/LightBox.tsx) instead of drei's `<Environment>`: the same picture, pixel by pixel, without 105 kB of HDRI readers.
 
 ## Take it out of your copy of the template
 

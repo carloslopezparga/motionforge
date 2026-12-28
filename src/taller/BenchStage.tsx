@@ -97,6 +97,7 @@ export function BenchStage({
           alt={live ? "" : words.alt}
           width={960}
           height={480}
+          fetchPriority="high"
           onError={() => setNoAvif(true)}
           className={cn(
             "absolute inset-x-0 top-1/2 mx-auto w-full max-w-4xl -translate-y-1/2 px-6 transition-opacity duration-500",
@@ -139,7 +140,7 @@ export function BenchStage({
           ready ? "opacity-100" : "opacity-0",
         )}
       >
-        {overlay}
+        {live ? overlay : null}
       </div>
 
       {children}

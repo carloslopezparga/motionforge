@@ -1,9 +1,12 @@
 "use client";
 
-import { Environment, Lightformer } from "@react-three/drei";
-import { memo } from "react";
+import { Lightformer } from "@react-three/drei";
+import { lazy, memo } from "react";
 import { resolveLookColor } from "../../formats/palette";
 import type { Look, Palette } from "../../formats/types";
+import { LightBox } from "./LightBox";
+
+const Hdri = lazy(() => import("./Hdri"));
 
 type Props = {
   lighting: Look["lighting"];
@@ -24,19 +27,15 @@ type Props = {
 export const StudioLights = memo(function StudioLights({ lighting, palette, resolveAsset }: Props) {
   if (lighting.hdri) {
     return (
-      <Environment
-        files={resolveAsset(`hdri/${lighting.hdri}`)}
-        environmentIntensity={lighting.environmentIntensity}
+      <Hdri
+        file={resolveAsset(`hdri/${lighting.hdri}`)}
+        intensity={lighting.environmentIntensity}
       />
     );
   }
 
   return (
-    <Environment
-      resolution={256}
-      frames={1}
-      environmentIntensity={lighting.environmentIntensity}
-    >
+    <LightBox intensity={lighting.environmentIntensity}>
       <color attach="background" args={["#000000"]} />
       {lighting.lightformers.map((light, i) => (
         <Lightformer
@@ -49,6 +48,6 @@ export const StudioLights = memo(function StudioLights({ lighting, palette, reso
           target={[0, 0, 0]}
         />
       ))}
-    </Environment>
+    </LightBox>
   );
 });

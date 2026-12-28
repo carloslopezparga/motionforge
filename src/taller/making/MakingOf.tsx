@@ -312,7 +312,7 @@ export function MakingOf({ lang, machine, head, score, weights, finishes }: Prop
           </p>
           <h1 className="m-0 mt-6 font-display text-[clamp(2.5rem,11vw,4.5rem)] leading-[0.95]">{words.titulo}</h1>
           <p className="m-0 mt-6 max-w-[34rem] text-lg leading-relaxed">
-            {bench.mode === "photo" ? `${words.resumen} ${ui.sin3d}` : words.entrada}
+            {bench.mode === "photo" ? `${words.resumen} ${bench.struggling ? ui.lento : ui.sin3d}` : words.entrada}
           </p>
           <nav aria-label={words.indice}>
             <ol className="m-0 mt-5 flex list-none flex-wrap gap-x-6 p-0">
