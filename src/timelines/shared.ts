@@ -135,17 +135,20 @@ export const collectSceneDom = (scope: ParentNode | null): SceneDom => {
   };
 };
 
-/** Voice cues are in ms and may be partial; the timelines want seconds. */
-export const cuesFromVoice = <Cues extends Record<string, number>>(
+/**
+ * When the beats of a video fall, in seconds: where its voice says the words
+ * (it comes in ms) or, without a voice, where somebody has moved them. The
+ * ones nobody mentions keep their default.
+ */
+export const cuesFrom = <Cues extends Record<string, number>>(
   defaults: Cues,
-  voice: Record<string, number> | undefined | null,
+  voz: { cues: Record<string, number> } | null | undefined,
+  golpes: Record<string, number> | null | undefined,
 ): Partial<Cues> => {
   const out: Partial<Cues> = {};
-  if (!voice) return out;
   for (const key of Object.keys(defaults) as (keyof Cues & string)[]) {
-    if (typeof voice[key] === "number") {
-      out[key] = (voice[key] / 1000) as Cues[typeof key];
-    }
+    const at = voz ? voz.cues[key] / 1000 : golpes?.[key];
+    if (typeof at === "number" && Number.isFinite(at)) out[key] = at as Cues[typeof key];
   }
   return out;
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useId } from "react";
+import type { Beats } from "../../timelines/pace";
 import type { Words } from "../words";
 import { asWritten, type Field, type Written } from "./fields";
 import { FIELD } from "./Yours";
@@ -11,6 +12,8 @@ type Props = {
   written: Written;
   /** What the video shows now, for what nobody has touched. */
   shown: Record<string, unknown>;
+  /** When the beats of the video fall. */
+  beats: Beats;
   onChange: (part: Written) => void;
   /** Somebody is on a field: the video should rest where it is seen, at that second if there is one. */
   onText: (writing: boolean, at?: number) => void;
@@ -21,7 +24,7 @@ export function FieldsForm({ fields, ...props }: Props & { fields: readonly Fiel
   return fields.map((field) => <One key={field.name} field={field} {...props} />);
 }
 
-function One({ field, words, written, shown, onChange, onText }: Props & { field: Field }) {
+function One({ field, words, written, shown, beats, onChange, onText }: Props & { field: Field }) {
   const id = useId();
   const value = { ...asWritten(field, shown), ...(field.name in written ? written : {}) };
   const label = words.propios[field.name as keyof Words["propios"]];
@@ -55,7 +58,7 @@ function One({ field, words, written, shown, onChange, onText }: Props & { field
             maxLength={field.room}
             {...common}
             onChange={(event) => onChange({ [field.name]: event.target.value })}
-            {...resting(field.at)}
+            {...resting(field.at?.(beats))}
           />
         ) : (
           <select {...common} onChange={(event) => onChange({ [field.name]: event.target.value })} {...resting()}>
@@ -99,7 +102,7 @@ function One({ field, words, written, shown, onChange, onText }: Props & { field
                     onChange={(event) =>
                       change((column, at) => (at === which ? column.with(row, event.target.value) : column))
                     }
-                    {...resting(field.kind === "names" ? field.at(row, count) : undefined)}
+                    {...resting(field.kind === "names" ? field.at(beats, row, count) : undefined)}
                   />
                 </Fragment>
               );

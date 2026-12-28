@@ -553,6 +553,66 @@ body {
   margin: 0 -0.75rem;
 }
 
+/* The beats: handles over the dashed lines. Their names go under and over them
+ * in turn: two that are close together can still be read. */
+.mf-tl-beats {
+  position: relative;
+  z-index: 1;
+  height: 3.75rem;
+}
+
+.mf-tl-beat {
+  position: absolute;
+  top: 0;
+  display: grid;
+  grid-template: 1.25rem 1.25rem 1.25rem / minmax(0, 1fr);
+  place-items: center;
+  width: 2.5rem;
+  margin-left: -1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: var(--color-ash);
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.mf-tl-beat i {
+  grid-row: 2;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--color-soot);
+  border: 1.5px solid var(--color-bone);
+  transform: rotate(45deg);
+  transition: background-color 0.15s;
+}
+
+.mf-tl-beat span {
+  grid-row: 3;
+  padding: 0.2rem 0.15rem;
+  white-space: nowrap;
+  background: var(--color-soot);
+}
+
+.mf-tl-beat:nth-child(even) span {
+  grid-row: 1;
+}
+
+.mf-tl-beat:is(:hover, :focus-visible, [data-held]) {
+  z-index: 1;
+  color: var(--color-bone);
+}
+
+.mf-tl-beat:is(:hover, :focus-visible, [data-held]) i {
+  background: var(--color-ember);
+  border-color: var(--color-ember);
+}
+
+.mf-tl-beat[data-held] {
+  cursor: grabbing;
+}
+
 @media (min-width: 40rem) {
   .mf-tl {
     --mf-tl-name: 12.25rem;
@@ -894,7 +954,10 @@ fieldset:disabled .mf-tool {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
+    /* None, and not "a very short one": with a duration, every change of any style is a
+     * transition, and whoever reads it at once gets the value from before. The renderer
+     * behind "Download the video" does, and drew everything in black. */
+    transition: none !important;
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

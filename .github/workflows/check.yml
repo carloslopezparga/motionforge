@@ -24,3 +24,18 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+
+  # What "Download the video" gives on the website is a video, and not an empty one.
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:download

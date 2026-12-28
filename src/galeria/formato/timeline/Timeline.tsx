@@ -3,8 +3,10 @@
 import type { PlayerRef } from "@remotion/player";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { Lang } from "../../../i18n/lang";
-import { FPS } from "../../../remotion/schema";
+import { FPS, SILENT_SECONDS } from "../../../remotion/schema";
 import { TIMELINE_EVENT } from "../../../remotion/lib/timelineEvent";
+import type { Beats, Pace } from "../../../timelines/pace";
+import { BeatsLane } from "./BeatsLane";
 import { readTimeline, type Sheet, type Track } from "./read";
 import { GROUPS, WORDS, easeInWords, seconds, tell, valuesInWords } from "./words";
 
@@ -26,14 +28,28 @@ export function Timeline({
   player,
   clock,
   code,
+  beats,
+  pace,
+  moved,
   onPlayFrom,
+  onBeat,
+  onBeatDone,
+  onBeatsBack,
 }: {
   lang: Lang;
   player: RefObject<PlayerRef | null>;
   clock: Clock;
   /** The file it is written in. */
   code: string;
+  /** When each beat falls, and how close to each other they can be. */
+  beats: Beats;
+  pace: Pace<Beats>;
+  /** Some beat is not where it was. */
+  moved: boolean;
   onPlayFrom: (seconds: number) => void;
+  onBeat: (name: string, to: number) => void;
+  onBeatDone: (name: string) => void;
+  onBeatsBack: () => void;
 }) {
   const words = WORDS[lang];
   const [sheet, setSheet] = useState<Sheet | null>(null);
@@ -47,7 +63,7 @@ export function Timeline({
   // The video builds its timeline when it starts, and again when a text or a colour changes.
   useEffect(() => {
     const onTimeline = (event: WindowEventMap[typeof TIMELINE_EVENT]) =>
-      setSheet(readTimeline(event.detail));
+      setSheet(readTimeline(event.detail, SILENT_SECONDS));
     window.addEventListener(TIMELINE_EVENT, onTimeline);
     return () => window.removeEventListener(TIMELINE_EVENT, onTimeline);
   }, []);
@@ -159,6 +175,16 @@ export function Timeline({
             />
           </div>
           <div className="relative">
+            <BeatsLane
+              lang={lang}
+              beats={beats}
+              pace={pace}
+              duration={duration}
+              moved={moved}
+              onMove={onBeat}
+              onDone={onBeatDone}
+              onBack={onBeatsBack}
+            />
             <div aria-hidden="true" className="mf-tl-over">
               {marks.map((mark) => (
                 <i key={mark.name} style={{ left: `${(mark.at / duration) * 100}%` }} />
@@ -195,7 +221,8 @@ export function Timeline({
               ) : null;
             })}
           </div>
-          <a href={code} className="mf-link mt-3">
+          <p className="m-0 mt-5 max-w-[34rem] text-sm leading-relaxed text-ash">{words.golpesTexto}</p>
+          <a href={code} className="mf-link mt-1">
             {words.codigo}
           </a>
         </div>

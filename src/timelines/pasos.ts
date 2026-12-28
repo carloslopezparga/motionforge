@@ -1,3 +1,4 @@
+import { resolveTiming, type Pace } from "./pace";
 import {
   addCallout,
   addClock,
@@ -93,21 +94,15 @@ const SLIDE_EASE = "back.out(1.5)";
 /** Level the LED of a step that has been named drops to while the next one speaks. */
 const PAST = 0.55;
 
-export const resolvePasosTiming = (
-  options: Pick<PasosOptions, "cues" | "duration">,
-) => {
-  const cues = { ...PASOS_CUES, ...options.cues };
-  // Keep the beats in order even if a voice cue lands oddly.
-  cues.pasos = Math.max(0.1, cues.pasos);
-  cues.meta = Math.max(cues.pasos + 2.4, cues.meta);
-  cues.titulo = Math.max(cues.meta + 1, cues.titulo);
-  cues.cierre = Math.max(cues.titulo + 1, cues.cierre);
-  const duration = Math.max(
-    options.duration ?? cues.cierre + 1.1,
-    cues.cierre + 0.8,
-  );
-  return { cues, duration };
+/** What each beat needs of the one before it to be seen. */
+export const PASOS_PACE: Pace<PasosCues> = {
+  gaps: { pasos: 0.1, meta: 2.4, titulo: 1, cierre: 1 },
+  hold: 0.8,
+  tail: 1.1,
 };
+
+export const resolvePasosTiming = (options: Pick<PasosOptions, "cues" | "duration">) =>
+  resolveTiming(PASOS_CUES, PASOS_PACE, options);
 
 export const buildPasos = (
   tl: gsap.core.Timeline,

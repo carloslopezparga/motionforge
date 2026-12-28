@@ -1,3 +1,4 @@
+import { resolveTiming, type Pace } from "./pace";
 import {
   addCallout,
   addClock,
@@ -108,17 +109,15 @@ export const BOCETO_CUES: BocetoCues = {
   cierre: 7.6,
 };
 
-export const resolveBocetoTiming = (options: Pick<BocetoOptions, "cues" | "duration">) => {
-  const cues = { ...BOCETO_CUES, ...options.cues };
-  // Keep the beats in order even if a voice cue lands oddly.
-  cues.traza = Math.max(0.1, cues.traza);
-  cues.levanta = Math.max(cues.traza + 1.6, cues.levanta);
-  cues.color = Math.max(cues.levanta + 1.3, cues.color);
-  cues.titulo = Math.max(cues.color + 1.1, cues.titulo);
-  cues.cierre = Math.max(cues.titulo + 0.8, cues.cierre);
-  const duration = Math.max(options.duration ?? cues.cierre + 1.4, cues.cierre + 0.8);
-  return { cues, duration };
+/** What each beat needs of the one before it to be seen. */
+export const BOCETO_PACE: Pace<BocetoCues> = {
+  gaps: { traza: 0.1, levanta: 1.6, color: 1.3, titulo: 1.1, cierre: 0.8 },
+  hold: 0.8,
+  tail: 1.4,
 };
+
+export const resolveBocetoTiming = (options: Pick<BocetoOptions, "cues" | "duration">) =>
+  resolveTiming(BOCETO_CUES, BOCETO_PACE, options);
 
 const all = (scope: ParentNode | null, name: string): Element[] =>
   scope ? Array.from(scope.querySelectorAll(`[data-mf="${name}"]`)) : [];

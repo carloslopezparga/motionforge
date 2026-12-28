@@ -3,7 +3,7 @@ import { maqueta as format } from "../formats/maqueta";
 import { patchLook, resolvePalette } from "../formats/palette";
 import { Maqueta, type MaquetaParams } from "../scenes/Maqueta";
 import { MAQUETA_CUES, buildMaqueta, type MaquetaThree } from "../timelines/maqueta";
-import { collectSceneDom, cuesFromVoice } from "../timelines/shared";
+import { collectSceneDom, cuesFrom } from "../timelines/shared";
 import { Callout } from "./lib/Callout";
 import { ReelShell, ReelTitle, resolveAsset, useReelLayout } from "./lib/ReelShell";
 import type { MaquetaProps } from "./schema";
@@ -25,6 +25,7 @@ export const MaquetaVideo: React.FC<MaquetaProps> = ({
   guias,
   voz,
   ajustes,
+  golpes,
   rotulo,
   local,
   lluvia,
@@ -45,7 +46,7 @@ export const MaquetaVideo: React.FC<MaquetaProps> = ({
   const three = useRef<MaquetaThree | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
 
-  const cues = useMemo(() => cuesFromVoice(MAQUETA_CUES, voz?.cues), [voz]);
+  const cues = useMemo(() => cuesFrom(MAQUETA_CUES, voz, golpes), [voz, golpes]);
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {

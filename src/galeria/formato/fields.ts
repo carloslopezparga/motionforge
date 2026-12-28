@@ -4,14 +4,15 @@ import { CONTADORES, DATOS_MAX, DATOS_MIN, ETIQUETA_MAX, NOTA_MAX, UNIDAD_MAX } 
 import { CAPA_NOMBRE_MAX, CAPAS_MAX, CAPAS_MIN, MARCA_MAX } from "../../formats/explotada";
 import { ANTETITULO_MAX, DIRECCION_MAX, ROTULO_MAX } from "../../formats/maqueta";
 import { PASO_NOMBRE_MAX, PASOS_ANTETITULO_MAX, PASOS_MAX, PASOS_MIN } from "../../formats/pasos";
+import type { Beats } from "../../timelines/pace";
 
 /**
  * What a visitor can change of each format besides the title and the colours:
  * the name on the neon sign, the brand on the can, the figures of the towers.
  * Plain data: `FieldsForm.tsx` draws the form, `own.ts` puts it in a link.
  *
- * `at` is the second of the silent video where it can be seen. Without it, the
- * one where the title has settled.
+ * `at` is the second where it can be seen, given when the beats of the video
+ * fall. Without it, the one where the title has settled.
  */
 export type Field = { name: string } & (
   | {
@@ -19,7 +20,7 @@ export type Field = { name: string } & (
       room: number;
       /** The scene cannot do without it: while it is empty, it keeps the template's. */
       needed?: true;
-      at?: number;
+      at?: (beats: Beats) => number;
     }
   | { kind: "choice"; options: readonly string[] }
   | { kind: "switch" }
@@ -31,7 +32,7 @@ export type Field = { name: string } & (
       room: number;
       /** Which ones there are is the template's: only their names can change. */
       fixed?: true;
-      at: (index: number, count: number) => number;
+      at: (beats: Beats, index: number, count: number) => number;
     }
   /** Figures, each with a name of its own in another list. */
   | { kind: "figures"; names: string; least: number; most: number; room: number }
@@ -48,7 +49,7 @@ export const FIELDS: Record<FormatId, readonly Field[]> = {
     { name: "datos", kind: "figures", names: "etiquetas", least: DATOS_MIN, most: DATOS_MAX, room: ETIQUETA_MAX },
     { name: "contador", kind: "choice", options: CONTADORES },
     { name: "unidad", kind: "text", room: UNIDAD_MAX },
-    { name: "nota", kind: "text", room: NOTA_MAX, at: 5.6 },
+    { name: "nota", kind: "text", room: NOTA_MAX, at: ({ destaca }) => destaca + 1.2 },
   ],
   explotada: [
     { name: "marca", kind: "text", room: MARCA_MAX },
@@ -60,19 +61,19 @@ export const FIELDS: Record<FormatId, readonly Field[]> = {
       room: CAPA_NOMBRE_MAX,
       fixed: true,
       // All of them, open, each with its note.
-      at: () => 5.6,
+      at: ({ cierra }) => cierra + 0.3,
     },
   ],
   boceto: [
     { name: "acabado", kind: "choice", options: ACABADOS },
-    { name: "alto", kind: "text", room: MEDIDA_MAX, at: 2.6 },
-    { name: "ancho", kind: "text", room: MEDIDA_MAX, at: 2.6 },
-    { name: "plano", kind: "text", room: PLANO_MAX, at: 3.3 },
+    { name: "alto", kind: "text", room: MEDIDA_MAX, at: ({ levanta }) => levanta - 0.5 },
+    { name: "ancho", kind: "text", room: MEDIDA_MAX, at: ({ levanta }) => levanta - 0.5 },
+    { name: "plano", kind: "text", room: PLANO_MAX, at: ({ levanta }) => levanta + 0.2 },
   ],
   maqueta: [
     { name: "rotulo", kind: "text", room: ROTULO_MAX, needed: true },
     { name: "antetitulo", kind: "text", room: ANTETITULO_MAX },
-    { name: "direccion", kind: "text", room: DIRECCION_MAX, at: 4.2 },
+    { name: "direccion", kind: "text", room: DIRECCION_MAX, at: ({ rotulo }) => rotulo - 0.7 },
     { name: "lluvia", kind: "switch" },
   ],
   pasos: [
@@ -83,7 +84,7 @@ export const FIELDS: Record<FormatId, readonly Field[]> = {
       most: PASOS_MAX,
       room: PASO_NOMBRE_MAX,
       // The camera stops at each step in turn, and its note leaves as it moves on (src/timelines/pasos.ts).
-      at: (index, count) => 0.35 + ((index + 1) * (5.3 - 0.35)) / count - 0.07,
+      at: ({ pasos, meta }, index, count) => pasos + ((index + 1) * (meta - pasos)) / count - 0.07,
     },
     { name: "antetitulo", kind: "text", room: PASOS_ANTETITULO_MAX },
   ],

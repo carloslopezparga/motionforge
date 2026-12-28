@@ -187,6 +187,7 @@ Two details worth knowing if you build your own scenes:
 - `npm run optimize:model -- file.glb`<br>gltfpack (compress) + gltfjsx (typed component).
 - `npm run taller -- folder`<br>Brings machines baked in Blender into the workshop, compressed.
 - `npm run typecheck` · `npm run lint` · `npm test`<br>Checks. The tests compare the experiments of the workshop with the Python they come from.
+- `npm run build && npm run test:download`<br>Presses "Download the video" in a real Chrome and looks at the file it gives.
 
 ## Formats
 
@@ -213,7 +214,8 @@ right there, with Remotion's
 [web renderer](https://www.remotion.dev/docs/web-renderer/). "Inside the
 timeline" draws the GSAP timeline that is moving the video, read from the
 player: one track for each thing that moves, a playhead to drag, and from where
-to where each one goes. Add `?ajustes=1` there for a leva panel that edits
+to where each one goes. Its beats can be dragged too: everything hangs from
+them, so the whole video follows. Add `?ajustes=1` there for a leva panel that edits
 colours, lighting, bloom, depth of field, grain and easing in real time ("Copy
 settings" copies the result as JSON).
 
@@ -252,7 +254,9 @@ screenshot of your app).
 The 9:16 layout keeps text and subject inside Instagram's safe area (250 px
 top, 440 px bottom, 64 px left, 150 px right in the lower half). With a voice
 track the video lasts as long as the narration and the timeline's beats land
-on the words marked in the script.
+on the words marked in the script. Without one, they come at the format's own
+seconds, or where `golpes` puts them (`golpes: {"titulo": 4.5}` in the header
+of the script); `src/timelines/pace.ts` keeps them in order either way.
 
 ## Voice
 
