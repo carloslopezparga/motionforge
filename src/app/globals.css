@@ -251,7 +251,8 @@ body {
   transition: text-decoration-color 0.2s;
 }
 
-.mf-link:hover {
+.mf-link:hover,
+.mf-link[aria-current="step"] {
   text-decoration-color: var(--color-ember);
 }
 
@@ -288,6 +289,54 @@ body {
     linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
     linear-gradient(transparent, #000 9%, #000 91%, transparent);
   mask-composite: intersect;
+}
+
+/* A choice between two or three, with words. */
+.mf-choice {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--color-bone) 40%, transparent);
+  border-radius: var(--mf-radius);
+}
+
+.mf-choice:hover {
+  border-color: var(--color-bone);
+}
+
+.mf-choice:has(:checked) {
+  color: var(--color-soot);
+  background: var(--color-bone);
+  border-color: var(--color-bone);
+}
+
+.mf-choice:has(:focus-visible) {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 3px;
+}
+
+/* Goes with a part, wherever it goes. */
+.mf-ring {
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--color-ember);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgb(11 11 11 / 0.7);
+  transform: translate(-50%, -50%);
+}
+
+/* The moment the machine is at, over the score. */
+.mf-playhead {
+  position: absolute;
+  top: -0.25rem;
+  bottom: -0.25rem;
+  left: var(--mf-at, 0%);
+  width: 2px;
+  background: var(--color-bone);
 }
 
 /* The ring of the focus goes inside: outside there is nothing but the edge. */

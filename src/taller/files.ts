@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { BakedHead, Lang, MachineId } from "./types";
+import type { Baked, BakedHead, Lang, MachineId } from "./types";
 
 /**
  * Reads the files of a machine when the page is built (server only): what the
@@ -41,4 +41,13 @@ export const readMachine = (id: MachineId, lang: Lang) => {
     kb: Math.round((glb.length + raw.length) / 1000).toLocaleString(locale),
   };
   return { head, facts };
+};
+
+/** Some finishes of a machine, to paint their samples. */
+export const readFinishes = (id: MachineId, names: string[]) => {
+  const { materials } = JSON.parse(fs.readFileSync(path.join(folder, `${id}.json`), "utf8")) as Baked;
+  return names.map((name) => {
+    const { color, roughness, metalness } = materials[name];
+    return { name, color, roughness, metal: (metalness ?? 0) > 0.5 };
+  });
 };

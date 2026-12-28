@@ -2,12 +2,14 @@
 
 [`/workshop`](https://motionforge-gamma.vercel.app/workshop) (and [`/taller`](https://motionforge-gamma.vercel.app/taller), in Spanish) shows machines made in Blender with Python. They are not videos: they turn, stop, can be dragged through time, and every part can be clicked.
 
+To see all of this with a machine in front of you: [how a machine is made](https://motionforge-gamma.vercel.app/workshop/making-of).
+
 ## How it works
 
 1. **The scene is written in Python**, in the profile repository: [`scripts/blender/scenes`](https://github.com/carloslopezparga/carloslopezparga/tree/main/scripts/blender/scenes). Each one has `build(studio)`, which puts it together, and `pose(t)`, which places everything at the moment `t` of the loop, from 0 to 1.
 2. **It is exported** with [`scripts/blender/web.py`](https://github.com/carloslopezparga/carloslopezparga/blob/main/scripts/blender/web.py), also there. It goes through every frame and writes down what changes: where each part is, whether it shows and how much each light glows. Whatever stays still is joined into one mesh per material, with the shade of its corners already worked out in the vertices.
 3. **It is brought here** with `npm run taller`, which compresses the geometry.
-4. **The page plays it** by the usual rules: the component (`src/taller/Machine.tsx`) never moves by itself, it publishes a clock, and a GSAP timeline (`src/taller/timeline.ts`) runs it. The pose depends on `t` alone (`src/taller/pose.ts`), so time can be dragged both ways.
+4. **The page plays it** (`src/taller/useBench.ts`: loop, camera and hand) by the usual rules: the component (`src/taller/Machine.tsx`) never moves by itself, it publishes a clock, and a GSAP timeline (`src/taller/timeline.ts`) runs it. The pose depends on `t` alone (`src/taller/pose.ts`), so time can be dragged both ways.
 
 ```bash
 # in the profile repository
