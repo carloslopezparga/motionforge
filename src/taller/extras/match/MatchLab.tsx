@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import type { Lang } from "../../types";
 import { CASES, match, type Amount, type CaseId, type Finding, type Invoice, type Side } from "./match";
 import { WORDS } from "./words";
@@ -50,7 +51,7 @@ export function MatchLab({ lang }: { lang: Lang }) {
             >
               {open.length}
             </span>
-            <span className="max-w-[26rem] text-base leading-snug sm:text-lg">
+            <span className="max-w-[26rem] text-base leading-snug text-pretty sm:text-lg">
               {open.length ? (
                 <>
                   {words.abiertas(open.length)} <span className="text-ash">{apart ? words.apart(apart) : words.iguales}</span>
@@ -122,9 +123,10 @@ export function MatchLab({ lang }: { lang: Lang }) {
                             className="block min-h-[2.75rem] w-full border bg-coal px-2.5 text-right text-base tabular-nums hover:border-bone sm:px-4"
                             style={{ borderColor: fine ? "color-mix(in srgb, var(--color-bone) 40%, transparent)" : OPEN }}
                             onFocus={(event) => {
-                              setTyping({ box, text: invoice[side] === null ? "" : String(invoice[side]) });
                               const field = event.currentTarget;
-                              requestAnimationFrame(() => field.select());
+                              // The bare number has to be in the box before it is selected.
+                              flushSync(() => setTyping({ box, text: String(invoice[side] ?? "") }));
+                              field.select();
                             }}
                             onBlur={() => setTyping(null)}
                             onChange={(event) => {
