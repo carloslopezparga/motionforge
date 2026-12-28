@@ -280,6 +280,16 @@ body {
   background: radial-gradient(ellipse 78% 62% at 50% 46%, #24231f 0%, #141413 52%, var(--color-soot) 100%);
 }
 
+/* The loop comes with the background of GitHub: here only what is lighter shows,
+ * and its edges fade. */
+.mf-loop {
+  mix-blend-mode: lighten;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
+}
+
 /* The ring of the focus goes inside: outside there is nothing but the edge. */
 .mf-hold:focus-visible {
   outline-offset: -6px;

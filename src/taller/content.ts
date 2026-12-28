@@ -6,6 +6,7 @@ import type { Lang, MachineId } from "./types";
  */
 
 type PartText = { titulo: string; texto: string };
+type Extras = Partial<Record<MachineId, { a: string; texto: string }>>;
 
 export type MachineText = {
   /** One line for the index. */
@@ -386,6 +387,11 @@ export const UI = {
     piezasPista: "Pulsa una pieza y la cámara te lleva.",
     verTodo: "Ver la máquina entera",
     luego: "Siguiente",
+    /** What can be tried under the machine, if anything. */
+    extra: {
+      slices: { a: "#precio", texto: "Ponle precio tú" },
+      sorter: { a: "#informe", texto: "Abre un informe" },
+    } as Extras,
     codigo: "Ver el código",
     documento: "Leer el documento",
     datos: "Ver los datos",
@@ -401,7 +407,8 @@ export const UI = {
     escena: "Máquina en 3D. Arrastra para girarla o usa las flechas del teclado.",
     pista: "Arrastra para girar",
     cargando: "Montando la máquina…",
-    sin3d: "Este navegador no puede dibujar en 3D: aquí tienes la máquina en foto y todo lo que cuenta.",
+    sin3d: "Este navegador no puede dibujar en 3D, así que la máquina no se gira. Lo que cuenta está todo aquí.",
+    piezasLeer: "Pulsa una pieza para leer qué hace.",
     siguiente: "Siguiente máquina",
     anterior: "Máquina anterior",
     todas: "Todas las máquinas",
@@ -424,6 +431,10 @@ export const UI = {
     piezasPista: "Click a part and the camera takes you there.",
     verTodo: "See the whole machine",
     luego: "Next",
+    extra: {
+      slices: { a: "#precio", texto: "Price it yourself" },
+      sorter: { a: "#informe", texto: "Open a report" },
+    } as Extras,
     codigo: "See the code",
     documento: "Read the document",
     datos: "See the data",
@@ -439,7 +450,8 @@ export const UI = {
     escena: "Machine in 3D. Drag to turn it, or use the arrow keys.",
     pista: "Drag to turn",
     cargando: "Putting the machine together…",
-    sin3d: "This browser cannot draw in 3D: here is a picture of the machine, and everything it tells.",
+    sin3d: "This browser cannot draw in 3D, so the machine does not turn. Everything it tells is here.",
+    piezasLeer: "Click a part to read what it does.",
     siguiente: "Next machine",
     anterior: "Previous machine",
     todas: "All the machines",

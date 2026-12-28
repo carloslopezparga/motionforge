@@ -394,16 +394,24 @@ export function Viewer({ lang, machine, head, text, facts, children }: Props) {
           {...(live ? grip : {})}
           onKeyDown={live ? onKeyDown : undefined}
         >
-          {/* The picture of the machine holds the place until the real one is there. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`/taller/${machine.id}.webp`}
-            alt={live ? "" : text.alt}
-            width={960}
-            height={480}
-            className="absolute inset-x-0 top-1/2 mx-auto w-full max-w-4xl -translate-y-1/2 px-6 transition-opacity duration-500"
-            style={{ opacity: ready && live ? 0 : 1 }}
-          />
+          {/* The picture of the machine holds the place until the real one is there.
+              Without 3D it stays, and it moves: it is the loop, as Blender drew it. */}
+          <picture>
+            {mode === "photo" && !calm ? (
+              <source type="image/avif" srcSet={`/taller/${machine.id}.avif`} />
+            ) : null}
+            <img
+              src={`/taller/${machine.id}.webp`}
+              alt={live ? "" : text.alt}
+              width={960}
+              height={480}
+              className={cn(
+                "absolute inset-x-0 top-1/2 mx-auto w-full max-w-4xl -translate-y-1/2 px-6 transition-opacity duration-500",
+                mode === "photo" && "mf-loop",
+              )}
+              style={{ opacity: ready && live ? 0 : 1 }}
+            />
+          </picture>
           {live ? (
             <div
               aria-hidden="true"
@@ -504,7 +512,7 @@ export function Viewer({ lang, machine, head, text, facts, children }: Props) {
         {mode === "photo" ? <p className="m-0 mt-6 leading-relaxed text-ash">{ui.sin3d}</p> : null}
 
         <h2 className="m-0 mt-12 font-display text-3xl">{ui.piezas}</h2>
-        <p className="m-0 mt-2 text-ash">{ui.piezasPista}</p>
+        <p className="m-0 mt-2 text-ash">{mode === "photo" ? ui.piezasLeer : ui.piezasPista}</p>
         <ol ref={list} className="m-0 mt-5 list-none border-b border-iron p-0">
           {machine.parts.map((part, i) => {
             const words = text.parts[part.id];

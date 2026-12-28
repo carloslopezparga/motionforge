@@ -3,6 +3,8 @@ import Link from "next/link";
 import { SiteFooter } from "../app/_components/SiteFooter";
 import { SiteHeader } from "../app/_components/SiteHeader";
 import { TEXT, UI } from "./content";
+import { JobHuntReport } from "./extras/JobHuntReport";
+import { QuantLab } from "./extras/QuantLab";
 import { readMachine } from "./files";
 import { MACHINES, MACHINE_IDS } from "./machines";
 import type { Lang, MachineMeta } from "./types";
@@ -29,7 +31,9 @@ export const workshopMetadata = (lang: Lang): Metadata => ({
   alternates: alternates(lang),
   openGraph: {
     locale: lang === "es" ? "es_ES" : "en_GB",
-    images: [{ url: "/taller/slices.webp", width: 960, height: 480 }],
+    type: "website",
+    siteName: "MotionForge",
+    images: [{ url: `/taller/og/taller-${lang}.jpg`, width: 1200, height: 630 }],
   },
 });
 
@@ -39,7 +43,9 @@ export const machineMetadata = (lang: Lang, machine: MachineMeta): Metadata => (
   alternates: alternates(lang, `/${machine.slug}`),
   openGraph: {
     locale: lang === "es" ? "es_ES" : "en_GB",
-    images: [{ url: `/taller/${machine.id}.webp`, width: 960, height: 480 }],
+    type: "website",
+    siteName: "MotionForge",
+    images: [{ url: `/taller/og/${machine.id}.jpg`, width: 1200, height: 630 }],
   },
 });
 
@@ -152,6 +158,11 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
             <a href={machine.repo} className="mf-button">
               {ui.repo}
             </a>
+            {ui.extra[machine.id] ? (
+              <a href={ui.extra[machine.id]?.a} className="mf-link">
+                {ui.extra[machine.id]?.texto}
+              </a>
+            ) : null}
             {machine.web ? (
               <a href={machine.web} className="mf-link">
                 {machine.web.startsWith("/") ? ui.galeria : ui.web}
@@ -159,6 +170,8 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
             ) : null}
           </p>
         </Viewer>
+        {machine.id === "slices" ? <QuantLab lang={lang} /> : null}
+        {machine.id === "sorter" ? <JobHuntReport lang={lang} /> : null}
         <nav
           aria-label={ui.taller}
           className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-iron px-[var(--mf-gutter)] py-10"
