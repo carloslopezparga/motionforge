@@ -3,6 +3,7 @@ import { useCallback, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { startOnOwnClock } from "../../lib/gsapTime";
 import { SubFrameClock, type SubFrameSeek } from "../../scenes/parts/SubFrameRenderPass";
+import { useNudge } from "../../scenes/parts/useNudge";
 import { TIMELINE_EVENT } from "./timelineEvent";
 
 /**
@@ -52,6 +53,7 @@ export const useFrameTimeline = (build: Build, deps: readonly unknown[]): SubFra
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const seconds = frame / fps;
+  const nudge = useNudge();
 
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const latest = useRef({ build, seconds, fps });
@@ -69,6 +71,7 @@ export const useFrameTimeline = (build: Build, deps: readonly unknown[]): SubFra
     prime(created);
     renderAt(created, latest.current.seconds);
     timeline.current = created;
+    nudge();
     window.dispatchEvent(new CustomEvent(TIMELINE_EVENT, { detail: created }));
     return () => {
       timeline.current = null;
@@ -81,8 +84,9 @@ export const useFrameTimeline = (build: Build, deps: readonly unknown[]): SubFra
   useLayoutEffect(() => {
     if (timeline.current) {
       renderAt(timeline.current, seconds);
+      nudge();
     }
-  }, [seconds]);
+  }, [seconds, nudge]);
 
   // Motion blur draws each frame several times, a fraction of a frame apart:
   // this is how the composer asks for those moments. An offset of 0 is the

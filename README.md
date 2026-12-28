@@ -355,6 +355,9 @@ The before/after sharpness check and how to repeat it are documented in
 - Slow phones and browsers without WebGL 2 get a pre-rendered MP4 of the same
   timeline; `prefers-reduced-motion` and data-saver get a poster.
   Force a mode with `?modo=3d|video|poster`; freeze the timeline with `?t=2.5`.
+- In the gallery the 3D is drawn once for each frame of the video, and not at
+  all while the video is stopped: nothing moves outside the timeline, so
+  nothing else can change the picture. Out of sight, the video waits.
 
 ## Working with Claude Code
 

@@ -17,6 +17,7 @@ import { use, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { HalfFloatType, NoToneMapping, Vector2, type Camera, type Group } from "three";
 import { FIRST_DRAW_EVENT } from "./drawEvent";
 import { SubFrameClock, SubFrameRenderPass } from "./SubFrameRenderPass";
+import { useNudge } from "./useNudge";
 
 /**
  * Synchronous replacement for <EffectComposer> from @react-three/postprocessing.
@@ -122,6 +123,7 @@ export function SyncComposer({
   const camera = useThree((state) => state.camera);
   const group = useRef<Group>(null);
   const live = useRef<Live | null>(null);
+  const nudge = useNudge();
 
   // 1. Composer + render pass, inside the first commit.
   useLayoutEffect(() => {
@@ -167,6 +169,7 @@ export function SyncComposer({
   useLayoutEffect(() => {
     const state = live.current;
     if (!state || !group.current) return;
+    nudge();
 
     const nodes = readGroupChildren(group.current, isNode);
     const unchanged =

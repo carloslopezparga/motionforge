@@ -465,7 +465,10 @@ hecha. Hacen falta las dos. Detalle y valores de partida en
   con fondo claro; nada depende de un color escrito a mano en la escena.
 - **Rendimiento web:** canvas con carga diferida, `PerformanceMonitor` +
   `AdaptiveDpr`, DPR ≤ 1,5, pausa fuera de pantalla, vídeo/póster de reserva
-  generados (`npm run web:fallback`), `prefers-reduced-motion` respetado.
+  generados (`npm run web:fallback`), `prefers-reduced-motion` respetado. En la
+  galería solo se dibuja cuando cambia el fotograma (`frameloop="demand"`): si
+  una pieza cambia la imagen por su cuenta, fuera de React y de la timeline,
+  tiene que pedir otro dibujo con `useNudge`.
 
 ## 10. Referencias
 

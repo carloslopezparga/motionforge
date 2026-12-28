@@ -78,6 +78,26 @@ export function LivePlayer({
     return () => el.removeEventListener(FIRST_DRAW_EVENT, onDraw);
   }, []);
 
+  // Out of sight it waits, and it goes on when it comes back.
+  useEffect(() => {
+    const el = box.current;
+    if (!live || !el) return;
+    let waiting = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      const current = player.current;
+      if (!current) return;
+      if (!entry.isIntersecting) {
+        waiting = current.isPlaying();
+        current.pause();
+      } else if (waiting) {
+        waiting = false;
+        current.play();
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [live, player]);
+
   const errorFallback = useCallback(() => <Failed onFail={onUnavailable} />, [onUnavailable]);
 
   const tall = height > width;
