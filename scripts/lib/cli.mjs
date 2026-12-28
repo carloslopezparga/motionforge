@@ -23,12 +23,25 @@ export const rendererOptions = () => ({
 /** `remotion bundle` output, reused by every render of the same run. */
 export const bundleDir = path.join(root, "node_modules", ".cache", "motionforge", "bundle");
 
-const quote = (value) => (/[\s"&|<>^]/.test(value) ? `"${value.replace(/"/g, '\\"')}"` : value);
+/** For cmd.exe. A backslash only counts right before a quote, and there it has to be doubled. */
+export const quote = (value) =>
+  value === "" || /[\s"&|<>^]/.test(value) ? `"${value.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1")}"` : value;
+
+/**
+ * How a command is started. On Windows `npx` is a script that only cmd.exe
+ * can open, so it goes as one line with quotes. Anywhere else there is no
+ * shell in between, and every argument arrives as it was written.
+ */
+const started = (command, args, options) => {
+  const line = [command, ...args].map(quote).join(" ");
+  const how = process.platform === "win32" ? [line, { ...options, shell: true }] : [command, args, options];
+  return { line, how };
+};
 
 /** Runs a command, streams its output and stops the script if it fails. */
 export const run = (command, args = [], options = {}) => {
-  const line = [command, ...args.map(quote)].join(" ");
-  const result = spawnSync(line, { cwd: root, stdio: "inherit", shell: true, ...options });
+  const { line, how } = started(command, args, { cwd: root, stdio: "inherit", ...options });
+  const result = spawnSync(...how);
   if (result.status !== 0) {
     console.error(`\nFailed: ${line}`);
     process.exit(result.status ?? 1);
@@ -41,8 +54,8 @@ export const run = (command, args = [], options = {}) => {
  */
 export const runCaptured = (command, args = []) =>
   new Promise((resolve) => {
-    const line = [command, ...args.map(quote)].join(" ");
-    const child = spawn(line, { cwd: root, shell: true, stdio: ["inherit", "pipe", "pipe"] });
+    const { line, how } = started(command, args, { cwd: root, stdio: ["inherit", "pipe", "pipe"] });
+    const child = spawn(...how);
     let output = "";
     const tee = (stream) => (chunk) => {
       output += chunk;

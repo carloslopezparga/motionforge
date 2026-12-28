@@ -6,6 +6,13 @@
  * The format is documented in guiones/README.md.
  */
 
+/** The text without its <!-- comments -->. One that is never closed runs to the end. */
+const withoutComments = (text) =>
+  text
+    .split("<!--")
+    .map((piece, i) => (i === 0 ? piece : piece.split("-->").slice(1).join("-->")))
+    .join("");
+
 /**
  * @typedef {{ marca: string } | { texto: string }} Segment
  * @returns {{
@@ -35,8 +42,7 @@ export const parseGuion = (text) => {
     body = body.slice(frontmatter[0].length);
   }
 
-  body = body
-    .replace(/<!--[\s\S]*?-->/g, "")
+  body = withoutComments(body)
     .split("\n")
     .filter((line) => !line.trim().startsWith("#"))
     .join("\n");

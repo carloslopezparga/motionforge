@@ -42,9 +42,9 @@ sale por defecto; `--borrador` solo para pruebas intermedias.
 
 ## Convenciones
 
-- El usuario no usa la terminal: ejecuta tú los comandos y, si hace falta que
-  pulse algo (login de GitHub o Modal), dile exactamente qué.
-- Código y comentarios en inglés; README en inglés; skill y comandos en español. La web y las
+- Ejecuta tú los comandos. Si una persona tiene que pulsar algo (entrar en
+  GitHub o en Modal), di exactamente qué.
+- Código y comentarios en inglés; README y `docs/` en inglés; skill y comandos en español. La web y las
   plantillas van en los dos idiomas: lo que se añada en uno se añade en el otro (`npm test` lo comprueba).
 - Commit con mensaje claro cada vez que algo funcione, y `git push origin main`.
 - Solo assets procedurales, CC0 o propios, anotados en el README de su carpeta.
