@@ -1,6 +1,6 @@
 name: exporta-prueba
 
-# A test branch: the button "Download the video", in Chrome and in Safari on the iPhone simulator.
+# A test branch: the button "Download the video", in Chrome, in Safari on the Mac and in Safari on the iPhone simulator.
 on:
   push:
     branches: [claude/prueba-fallback]
@@ -9,9 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  chrome:
+  mac:
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -19,29 +19,21 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm i --no-save playwright
-      - name: From their pages
+      - name: Chrome
         run: |
           (npx next start -p 3400 >/tmp/next.log 2>&1 &)
           sleep 6
           export PW="$PWD/node_modules/" MAC=1
-          node scripts/exporta-prueba.mjs /gallery revelado,producto,explotada out-exp
-      - uses: actions/upload-artifact@v4
+          node scripts/exporta-prueba.mjs /gallery maqueta,producto,explotada out-exp
+      - name: Safari on the Mac
         if: always()
-        with: { name: chrome, path: out-exp }
-
-  iphone:
-    runs-on: macos-15
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npm run build
-      - run: |
+        run: |
+          (npx next start -p 3400 >/tmp/next.log 2>&1 &)
+          sleep 6
           sudo safaridriver --enable
-          xcrun simctl list devices available | grep -i iphone | head -12
+          ESCRITORIO=1 node scripts/iphone-prueba.mjs out-mac maqueta,revelado
       - name: Safari on an iPhone
+        if: always()
         run: |
           (npx next start -p 3400 >/tmp/next.log 2>&1 &)
           sleep 6
@@ -50,8 +42,12 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b || true
           xcrun simctl openurl "$UDID" http://localhost:3400/gallery || true
           sleep 75
-          xcrun simctl io "$UDID" screenshot out-ip-arranque.png || true
-          node scripts/iphone-prueba.mjs out-ip revelado,datos,maqueta
+          node scripts/iphone-prueba.mjs out-ip maqueta,producto,explotada,boceto,pasos,datos
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: iphone, path: "out-ip*" }
+        with:
+          name: videos
+          path: |
+            out-exp
+            out-mac
+            out-ip
