@@ -52,7 +52,7 @@ and a [Modal](https://modal.com) account.
 
 ```bash
 npm install
-npm run dev                  # website → http://localhost:3000 (/ and /galeria)
+npm run dev                  # website → http://localhost:3000 (/, /galeria and /workshop)
 npm run studio               # Remotion Studio: texts, colours, parameters
 npm run stills -- Revelado   # 4 key frames of a format → out/stills/
 npm run reel -- demo         # guiones/demo.md → two MP4 files in out/
@@ -68,6 +68,7 @@ Every command is listed in [Commands](#commands).
 - **Format** (`src/formats/<id>.ts`). Data only: name, when to use it, default colours, look (light, post-processing, pace), parameters.
 - **Web** (`src/app/`). Next.js App Router: GSAP plays the timeline on `/`; `/galeria` lists the formats with a live player.
 - **Video** (`src/remotion/`). One `<X>Video.tsx` per format; `useFrameTimeline` seeks the same timeline to `frame / fps`.
+- **Workshop** (`src/taller/`). Scenes baked in Blender and played live by the same rules, at `/workshop` and `/taller`: [`docs/workshop.md`](docs/workshop.md).
 - **Voice** (`voz/`, `guiones/`). Script → Qwen3-TTS on Modal (or an imported narration) → Whisper word timings → timeline cues.
 - **Engine** (`src/scenes/parts/`). Cameras, lights, mirror floor, sky, `<PostFX>` / `<SyncComposer>` effect chain, grain, motion blur.
 
@@ -135,6 +136,7 @@ Two details worth knowing if you build your own scenes:
 - `npm run formatos:thumbs`<br>Poster and hover clip of every format, for `/galeria` and the skill.
 - `npm run web:fallback`<br>MP4 + poster served to slow devices instead of the live canvas.
 - `npm run optimize:model -- file.glb`<br>gltfpack (compress) + gltfjsx (typed component).
+- `npm run taller -- folder`<br>Brings machines baked in Blender into the workshop, compressed.
 - `npm run typecheck` · `npm run lint`<br>Checks.
 
 ## Formats

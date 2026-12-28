@@ -148,6 +148,46 @@ export default function Home() {
             </ul>
           </section>
           <section
+            aria-labelledby="taller-titulo"
+            className="grid gap-x-12 gap-y-10 border-t border-iron px-[var(--mf-gutter)] py-20 lg:grid-cols-12 lg:items-center lg:py-28"
+          >
+            <div className="lg:col-span-5">
+              <h2 id="taller-titulo" className="m-0 font-display text-5xl leading-[0.92] lg:text-7xl">
+                El taller
+              </h2>
+              <p className="m-0 mt-5 max-w-[34rem] text-lg leading-relaxed text-ash">
+                Cinco máquinas hechas en Blender con Python, vivas en la página:
+                gíralas, para el tiempo y pulsa sus piezas. Cada una es un proyecto
+                de verdad y cuenta cómo funciona. Tu propia escena de Blender entra
+                igual.
+              </p>
+              <p className="m-0 mt-4">
+                <Link href="/taller" className="mf-button">
+                  Entrar al taller
+                </Link>
+              </p>
+            </div>
+            <Link
+              href="/taller/quant-vol-stack"
+              className="overflow-hidden rounded-[var(--mf-radius)] bg-[#0d1117] p-4 sm:p-8 lg:col-span-7"
+            >
+              <picture>
+                <source media="(prefers-reduced-motion: reduce)" srcSet="/taller/slices.webp" />
+                <source type="image/avif" srcSet="/taller/slices.avif" />
+                <img
+                  src="/taller/slices.webp"
+                  alt="Abrir la máquina de Quant Vol Stack: doce láminas translúcidas con forma de campana, partidas en una mitad cian y otra naranja."
+                  width={960}
+                  height={434}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto w-full"
+                />
+              </picture>
+            </Link>
+          </section>
+
+          <section
             aria-labelledby="una-funcion"
             className="border-t border-iron px-[var(--mf-gutter)] py-20 lg:py-28"
           >

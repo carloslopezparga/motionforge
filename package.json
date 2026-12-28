@@ -81,6 +81,7 @@
     "subtitulos": "node scripts/subtitulos.mjs",
     "skills:sync": "node scripts/sync-skill.mjs",
     "optimize:model": "node scripts/optimize-model.mjs",
+    "taller": "node scripts/taller.mjs",
     "perfil": "node scripts/perfil.mjs"
   },
   "allowScripts": {

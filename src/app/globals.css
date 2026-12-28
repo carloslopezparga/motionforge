@@ -272,6 +272,166 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
+ * The workshop (src/taller/Viewer.tsx)
+ * ------------------------------------------------------------------------ */
+
+/* A pool of light on the wall behind the machine: the only backdrop it has. */
+.mf-bench {
+  background: radial-gradient(ellipse 78% 62% at 50% 46%, #24231f 0%, #141413 52%, var(--color-soot) 100%);
+}
+
+/* The ring of the focus goes inside: outside there is nothing but the edge. */
+.mf-hold:focus-visible {
+  outline-offset: -6px;
+}
+
+/* Keeps the controls readable (and the name of the site, on a computer)
+ * whatever part of the machine passes behind them. */
+.mf-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--color-soot) 0, rgb(11 11 11 / 0.72) 3.5rem, transparent 7.5rem);
+}
+
+@media (min-width: 64rem) {
+  .mf-veil {
+    background:
+      linear-gradient(to top, var(--color-soot) 0, rgb(11 11 11 / 0.72) 4rem, transparent 9rem),
+      linear-gradient(to bottom, rgb(11 11 11 / 0.85) 0, transparent 7rem);
+  }
+}
+
+/* The number of a part, floating over it and next to its name in the list. */
+.mf-spot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1;
+  color: var(--color-bone);
+  background: var(--color-soot);
+  border: 1px solid color-mix(in srgb, var(--color-bone) 45%, transparent);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+/* Centred on its point. On a phone it covers less of the machine, but the
+ * part you can tap stays at 44 px. */
+.mf-spot-float {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.mf-spot-float::after {
+  position: absolute;
+  inset: -0.4rem;
+  content: "";
+}
+
+@media (max-width: 47.99rem) {
+  .mf-spot-float {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.75rem;
+  }
+
+  .mf-spot-float::after {
+    inset: -0.65rem;
+  }
+}
+
+.mf-spot:hover {
+  border-color: var(--color-ember);
+}
+
+.mf-spot[data-on],
+.mf-spot.is-on {
+  color: var(--color-soot);
+  background: var(--color-ember);
+  border-color: var(--color-ember);
+}
+
+.mf-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-bone);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.mf-tool:hover {
+  color: var(--color-ember);
+}
+
+.mf-tool:has(:checked) {
+  color: var(--color-ember);
+}
+
+.mf-tool:has(:focus-visible) {
+  outline: 2px solid var(--color-ember);
+  outline-offset: -4px;
+}
+
+.mf-tool:disabled,
+fieldset:disabled .mf-tool {
+  color: var(--color-ash);
+  cursor: default;
+}
+
+/* The slider is the ruler of the home page with a handle. */
+.mf-range {
+  --mf-at: 0%;
+  height: 2.75rem;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(var(--color-ember) 0 0) 0 50% / var(--mf-at) 2px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--color-bone) 28%, transparent) 0 0) 0 50% / 100% 1px no-repeat;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.mf-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--color-ember);
+  border: 6px solid var(--color-soot);
+  border-radius: 999px;
+}
+
+.mf-range::-moz-range-thumb {
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--color-ember);
+  border: 6px solid var(--color-soot);
+  border-radius: 999px;
+}
+
+/* Without JavaScript every part is told. */
+@media (scripting: none) {
+  .mf-part[hidden] {
+    display: block;
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * Design system (.design/DESIGN.md), website chrome only
  * ------------------------------------------------------------------------ */
 
