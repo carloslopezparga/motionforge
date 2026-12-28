@@ -1,0 +1,47 @@
+name: render-prueba
+
+# A test branch: the English clips of the gallery, and how fast each machine draws.
+on:
+  push:
+    branches: [claude/prueba-fallback]
+
+permissions:
+  contents: read
+
+jobs:
+  clips:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        id: [revelado, producto, datos, explotada, boceto, maqueta, pasos]
+    env:
+      MF_GL: swangle
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: time npm run formatos:thumbs -- ${{ matrix.id }} --idioma=en
+      - uses: actions/upload-artifact@v4
+        with:
+          name: en-${{ matrix.id }}
+          path: public/formatos/en/${{ matrix.id }}*
+
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Draft
+        run: time npm run reel -- demo --borrador
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-borrador, path: out/*.mp4 }
+      - name: Final
+        run: time npm run reel -- demo
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-final, path: out/*.mp4 }
