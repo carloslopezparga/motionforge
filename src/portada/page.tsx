@@ -11,6 +11,7 @@ import { formatIn } from "../i18n/formats";
 import { alternates, mediaOf, OTHER, pathOf, type Lang } from "../i18n/lang";
 import { allPlantillas } from "../lib/plantillas";
 import { SceneText } from "../scenes/SceneText";
+import { display, sans } from "./fonts";
 import { COMMANDS, WORDS } from "./words";
 
 /** The home page, written once for both languages: / in Spanish and /en in English. */
@@ -29,7 +30,7 @@ export function HomePage({ lang }: { lang: Lang }) {
   const words = WORDS[lang];
   const plantillas = allPlantillas(lang);
   return (
-    <>
+    <div className={`${display.variable} ${sans.variable}`}>
       <div className="relative">
         <SiteHeader overlay lang={lang} other={pathOf("inicio", OTHER[lang])} />
         {/* The hero carries the page's <h1>, so it belongs inside <main>. */}
@@ -220,7 +221,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       </div>
 
       <SiteFooter lang={lang} />
-    </>
+    </div>
   );
 }
 

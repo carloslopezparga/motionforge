@@ -48,7 +48,7 @@ export const WORDS = {
       "Cada formato es una escena distinta, con su objeto, su cámara y su animación. Los colores y los textos son de cada vídeo, y cada uno trae plantillas listas para empezar.",
     fotograma: (name: string) => `Fotograma del formato ${name}`,
     prueba: "Escribe tu título, elige tus tres colores y el vídeo cambia delante de ti.",
-    pruebaTexto: "Sin instalar nada: es el mismo componente que se renderiza, en directo.",
+    pruebaTexto: "Sin instalar nada. Cuando te guste, tu navegador te lo guarda en MP4.",
     probar: "Ponle lo tuyo",
 
     taller: "El taller",
@@ -121,7 +121,7 @@ export const WORDS = {
       "Each format is a different scene, with its own object, camera and motion. The colours and the texts belong to each video, and every format comes with templates ready to start from.",
     fotograma: (name: string) => `A frame of the format ${name}`,
     prueba: "Write your title, pick your three colours, and the video changes in front of you.",
-    pruebaTexto: "Nothing to install: it is the same component that gets rendered, live.",
+    pruebaTexto: "Nothing to install. When you like it, your browser saves it for you as an MP4.",
     probar: "Make it yours",
 
     taller: "The workshop",

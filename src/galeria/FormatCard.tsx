@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Colors } from "../formats";
@@ -98,15 +99,14 @@ export function FormatCard({
       }}
     >
       <div className="relative aspect-video overflow-hidden border-b border-iron bg-soot">
-        {/* Already the right size and decorative next to the heading. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        {/* Decorative: the heading is right under it. */}
+        <Image
           src={mediaOf(lang, `${id}.jpg`)}
           alt=""
           width={960}
           height={540}
+          sizes="(min-width: 80rem) 30vw, (min-width: 40rem) 46vw, 100vw"
           loading={priority ? "eager" : "lazy"}
-          decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
         />
         {wanted ? (

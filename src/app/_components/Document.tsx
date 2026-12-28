@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Lang } from "../../i18n/lang";
-import { display, mono, sans, uiDisplay, uiText } from "../fonts";
+import { mono, uiDisplay, uiText } from "../fonts";
 
 /**
  * What goes around every page. There is one per language, `app/(es)` and
@@ -8,10 +8,7 @@ import { display, mono, sans, uiDisplay, uiText } from "../fonts";
  */
 export function Document({ lang, children }: { lang: Lang; children: ReactNode }) {
   return (
-    <html
-      lang={lang}
-      className={`${display.variable} ${sans.variable} ${mono.variable} ${uiDisplay.variable} ${uiText.variable}`}
-    >
+    <html lang={lang} className={`${mono.variable} ${uiDisplay.variable} ${uiText.variable}`}>
       <body>
         {/* Without JavaScript nothing removes the "pending" state: show the text. */}
         <noscript>
