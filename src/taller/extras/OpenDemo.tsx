@@ -2,9 +2,14 @@ import type { Lang } from "../types";
 
 /** Things that run on their own in `public/demo/`, and the picture that goes in front of each one. */
 const DEMOS = {
-  informe: { page: "/demo/job-hunt/report.html", picture: "/demo/job-hunt/report", width: 1200, height: 750 },
-  panel: { page: "/demo/quant/panel.html", picture: "/demo/quant/panel", width: 1000, height: 515 },
-} as const;
+  informe: () => ({ page: "/demo/job-hunt/report.html", picture: "/demo/job-hunt/report", width: 1200, height: 750 }),
+  panel: (lang: Lang) => ({
+    page: `/demo/quant/panel.html?lang=${lang}`,
+    picture: `/demo/quant/panel-${lang}`,
+    width: 1000,
+    height: 580,
+  }),
+};
 
 type Demo = keyof typeof DEMOS;
 type Words = Record<"titulo" | "texto" | "nota" | "abrir" | "alt", string>;
@@ -41,7 +46,7 @@ const WORDS: Record<Demo, Record<Lang, Words>> = {
       titulo: "Open the dashboard",
       texto:
         "The simulator at work: five markets, the order book, what the model thinks and every purchase, twice a second. It is the real dashboard with the made-up data of its demo mode, in a three-minute recording that starts over.",
-      nota: "Nothing in there is a result: not the prices, not the purchases, not the gains. It is in Spanish.",
+      nota: "Nothing in there is a result: not the prices, not the purchases, not the gains.",
       abrir: "Open the dashboard",
       alt: "The core of the dashboard: on the left, what goes into the model; in the middle, a torus of threads with a dot per market; on the right, the formula with the values of now and what it decides.",
     },
@@ -50,7 +55,7 @@ const WORDS: Record<Demo, Record<Lang, Words>> = {
 
 export function OpenDemo({ lang, demo }: { lang: Lang; demo: Demo }) {
   const words = WORDS[demo][lang];
-  const { page, picture, width, height } = DEMOS[demo];
+  const { page, picture, width, height } = DEMOS[demo](lang);
   return (
     <section
       aria-labelledby={demo}
