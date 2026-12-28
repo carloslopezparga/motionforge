@@ -67,7 +67,7 @@ Every one has something to try:
 - [Price a contract](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#precio) with the model of Quant Vol Stack, [explore its backtest](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#backtest), 1.5 million decisions by month and minute, or [open its dashboard](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#panel) with made-up data.
 - [Score a posting](https://motionforge-gamma.vercel.app/workshop/job-hunt-copilot#puntua) by the rules of Job Hunt Copilot, or [open a real report](https://motionforge-gamma.vercel.app/demo/job-hunt/report.html).
 - [Give a video your title and your colours](https://motionforge-gamma.vercel.app/gallery/revelado#lo-tuyo), take the MP4 with you or send it as a link, or [open its timeline](https://motionforge-gamma.vercel.app/gallery/revelado#timeline) and drag the playhead (MotionForge).
-- [Run the plant's numbers](https://oleacarb.vercel.app/#simulador) (Oleacarb, in Spanish).
+- [Run the plant's numbers](https://oleacarb.vercel.app/en#simulador) and see when it creates value (Oleacarb).
 
 And [how a machine is made](https://motionforge-gamma.vercel.app/workshop/making-of) goes through one step by step, with it in front of you.
 

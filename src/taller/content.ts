@@ -461,7 +461,7 @@ export const UI = {
         { a: "/gallery/revelado#lo-tuyo", texto: "Give it your title and colours" },
         { a: "/gallery/revelado#timeline", texto: "Open its timeline" },
       ],
-      kiln: [{ a: "https://oleacarb.vercel.app/#simulador", texto: "Open the simulator" }],
+      kiln: [{ a: "https://oleacarb.vercel.app/en#simulador", texto: "Open the simulator" }],
     } as Extras,
     codigo: "See the code",
     documento: "Read the document",

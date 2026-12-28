@@ -66,8 +66,8 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
               </a>
             ))}
             {machine.web ? (
-              <a href={machine.web.startsWith("/") ? pathOf("galeria", lang) : machine.web} className="mf-link">
-                {machine.web.startsWith("/") ? ui.galeria : ui.web}
+              <a href={machine.web[lang]} className="mf-link">
+                {machine.web[lang].startsWith("/") ? ui.galeria : ui.web}
               </a>
             ) : null}
           </p>

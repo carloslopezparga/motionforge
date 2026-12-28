@@ -11,6 +11,8 @@
  * This file is plain data: no three.js, no React.
  */
 
+import type { Lang } from "../i18n/lang";
+
 export type Vec3 = [number, number, number];
 
 /** How a surface looks, in the words of three.js. */
@@ -71,8 +73,8 @@ export type MachineMeta = {
   slug: string;
   nombre: string;
   repo: string;
-  /** A live site, if there is one. */
-  web?: string;
+  /** A live site, if there is one: ours starts with a slash. */
+  web?: Record<Lang, string>;
   /** Height of what is drawn, to frame it. */
   height: number;
   parts: PartMeta[];
