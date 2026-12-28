@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { SetLines } from "./SetLines";
 
 /**
  * A fine label with a leader line: a dot on the thing it talks about, a thin
@@ -111,7 +112,7 @@ export const Callout: React.FC<Props> = ({
               color,
             }}
           >
-            {text}
+            <SetLines key={`${width * k} ${text}`}>{text}</SetLines>
           </div>
           {detail ? (
             <div
@@ -124,7 +125,7 @@ export const Callout: React.FC<Props> = ({
                 opacity: 0.72,
               }}
             >
-              {detail}
+              <SetLines key={`${width * k} ${detail}`}>{detail}</SetLines>
             </div>
           ) : null}
         </div>

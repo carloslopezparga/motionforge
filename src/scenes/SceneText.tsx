@@ -16,7 +16,7 @@ import type { CSSProperties, ReactNode } from "react";
 type Props = {
   title: string;
   kicker?: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   /** Heading level. One <h1> per page; videos can use "div". */
   as?: "h1" | "h2" | "div";
   uppercase?: boolean;

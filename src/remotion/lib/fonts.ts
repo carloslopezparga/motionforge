@@ -30,3 +30,6 @@ export const loadFonts = () => {
     .then(() => continueRender(handle))
     .catch((error) => cancelRender(error));
 };
+
+/** Settles when the faces can be measured, and at once if nobody asked for them. */
+export const fontsReady = (): Promise<unknown> => loading ?? Promise.resolve();

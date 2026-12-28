@@ -7,6 +7,7 @@ import { SceneText } from "../../scenes/SceneText";
 import { Captions } from "../Captions";
 import { ContextGuard } from "./ContextGuard";
 import { SafeZoneGuide } from "./SafeZoneGuide";
+import { SetLines } from "./SetLines";
 import { loadFonts } from "./fonts";
 import { REEL, REEL_SAFE, WIDE_SAFE } from "./safeZones";
 import { FrameTimeline } from "./useFrameTimeline";
@@ -199,7 +200,7 @@ export const ReelTitle: React.FC<TitleProps> = ({
     <SceneText
       as="div"
       title={titulo}
-      subtitle={subtitulo || undefined}
+      subtitle={subtitulo ? <SetLines key={`${tall} ${k} ${subtitulo}`}>{subtitulo}</SetLines> : undefined}
       kicker={kicker || undefined}
       uppercase={look.type.uppercase}
       weight={look.type.weight}
