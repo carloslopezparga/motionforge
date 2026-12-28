@@ -13,7 +13,7 @@
 
 **Animate a 3D scene once. Get the web page and the video.**
 
-[Live site](https://motionforge-gamma.vercel.app/en) &nbsp;·&nbsp; [Gallery of formats](https://motionforge-gamma.vercel.app/gallery) &nbsp;·&nbsp; [Workshop](https://motionforge-gamma.vercel.app/workshop) &nbsp;·&nbsp; [MIT license](LICENSE)
+[Live site](https://motionforge-gamma.vercel.app/en) &nbsp;·&nbsp; [Gallery of formats](https://motionforge-gamma.vercel.app/gallery) &nbsp;·&nbsp; [Workshop](https://motionforge-gamma.vercel.app/workshop) &nbsp;·&nbsp; [Case study](docs/CASE_STUDY.md) &nbsp;·&nbsp; [MIT license](LICENSE)
 
 Motion graphics for a website and for a video usually mean animating the same thing twice, in two tools. MotionForge is a template that does it once: each scene is React Three Fiber plus one GSAP timeline. Next.js plays that timeline live, or ties it to the scroll, and Remotion renders it frame by frame into a 1080×1920 reel or a 16:9 video.
 
@@ -129,7 +129,7 @@ That timeline can be opened. Under every video of the gallery it is drawn track 
 
 For the scene of the home page, those are `src/scenes/ObjectReveal.tsx`, `src/timelines/objectReveal.ts`, `src/app/_components/SceneStage.tsx` and `src/remotion/ObjectRevealVideo.tsx`.
 
-The rules that keep both outputs identical:
+The rules that keep both outputs identical, and [the five things that got in the way](docs/CASE_STUDY.md):
 
 1. **A scene = a declarative R3F component + a `buildX(tl, refs)` function.**
    The builder only adds tweens to the timeline it is given.
