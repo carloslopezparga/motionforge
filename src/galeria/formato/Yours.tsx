@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import type { Colors } from "../../formats";
 import type { Words } from "../words";
 
@@ -24,6 +24,7 @@ export function Yours({
   onChange,
   onText,
   onReset,
+  children,
 }: {
   words: Words;
   titulo: string;
@@ -34,6 +35,8 @@ export function Yours({
   /** The text is being written: the video should rest where it can be read. */
   onText: (writing: boolean) => void;
   onReset: () => void;
+  /** What can be done with it once it is yours. */
+  children?: ReactNode;
 }) {
   const id = useId();
   const writing = { onFocus: () => onText(true), onBlur: () => onText(false) };
@@ -104,6 +107,7 @@ export function Yours({
       >
         {changed ? words.volver : words.igual}
       </button>
+      {children}
     </section>
   );
 }

@@ -147,6 +147,10 @@ npm run reel -- <x>               6. out/<x>-master.mp4 (2160×3840) + out/<x>-i
 - Los parámetros propios de cada formato (nombre del producto, lista de
   datos, capas…) van en la cabecera del guion; las listas y objetos, como
   JSON en una línea. Qué acepta cada uno: `formatos/README.md`.
+- Sin tarjeta gráfica (una sesión en la nube) o sin ordenador: el flujo
+  `render` de GitHub Actions dibuja un guion que ya esté en el repositorio, con
+  otro título y otros colores si se piden, y deja el MP4 en la ejecución
+  (borrador, unos 2 minutos). Lo dibuja un Mac con gráfica.
 - `npm run studio` abre Remotion Studio para tocar textos, colores y
   parámetros a mano en la barra lateral.
 - `npm run voz -- <x> --prueba` usa la voz de Windows: sirve para probar todo

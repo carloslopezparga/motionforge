@@ -91,6 +91,19 @@ export const WORDS = {
     volver: "Volver a la plantilla",
     igual: "Así viene en la plantilla",
 
+    archivo: {
+      descargar: "Descargar el vídeo",
+      nota: (size: string, seconds: number) =>
+        `${size}, ${seconds} segundos, sin sonido. Lo dibuja tu navegador, fotograma a fotograma, y no se sube nada. Remotion, que es quien sabe hacerlo, cuenta cada vídeo: solo recibe la dirección de esta web.`,
+      dibujando: "Dibujando el vídeo",
+      espera: "Deja esta pestaña a la vista: si se esconde, va mucho más despacio.",
+      cancelar: "Cancelar",
+      listo: (name: string, size: string) => `Hecho: ${name}, ${size}.`,
+      otraVez: "Guardarlo otra vez",
+      noPuede: "Este navegador no sabe hacer vídeos. Con Chrome, Edge o Safari al día, sí.",
+      fallo: "No ha podido terminarlo. Suele faltarle memoria: cierra otras pestañas y prueba otra vez.",
+    },
+
     cargando: "Cargando el 3D…",
     sin3d:
       "Este navegador no puede mostrar el 3D en directo. Este es el ejemplo del formato, ya grabado en 16:9.",
@@ -183,6 +196,19 @@ export const WORDS = {
     },
     volver: "Back to the template",
     igual: "As it comes in the template",
+
+    archivo: {
+      descargar: "Download the video",
+      nota: (size: string, seconds: number) =>
+        `${size}, ${seconds} seconds, no sound. Your browser draws it, frame by frame, and nothing is uploaded. Remotion, which knows how to do it, counts each video: all it gets is the address of this site.`,
+      dibujando: "Drawing the video",
+      espera: "Keep this tab in sight: hidden, it goes much slower.",
+      cancelar: "Cancel",
+      listo: (name: string, size: string) => `Done: ${name}, ${size}.`,
+      otraVez: "Save it again",
+      noPuede: "This browser cannot make videos. An up-to-date Chrome, Edge or Safari can.",
+      fallo: "It could not finish. It is usually short of memory: close other tabs and try again.",
+    },
 
     cargando: "Loading the 3D…",
     sin3d:

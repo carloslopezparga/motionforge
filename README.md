@@ -89,6 +89,8 @@ npm run typecheck && npm run lint && npm test
 
 Every command is listed in [Commands](#commands).
 
+**Nothing installed?** GitHub can draw the video. Fork the repository, open *Actions → [render](https://github.com/carloslopezparga/motionforge/actions/workflows/render.yml) → Run workflow*, pick a script and, if you like, give it another title and other colours. Two minutes later the MP4 is at the foot of the run: it is drawn on one of GitHub's Macs, which have a graphics card.
+
 ## Architecture
 
 - **Scene** (`src/scenes/<X>.tsx`). React Three Fiber component that draws its final pose and never moves by itself.
@@ -108,6 +110,19 @@ Every command is listed in [Commands](#commands).
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-wide-dark.svg">
   <img src="docs/readme/flow-wide-light.svg" width="100%" alt="Flow: a scene, still in its final pose, goes to a builder that puts all the motion on one timeline; the web plays that timeline with GSAP, and the video asks Remotion for each frame of it.">
 </picture>
+
+That timeline can be opened. Under every video of the gallery it is drawn track by track, read from the player while it plays: [open this one](https://motionforge-gamma.vercel.app/gallery/datos#timeline) and drag the playhead.
+
+<a href="https://motionforge-gamma.vercel.app/gallery/datos#timeline">
+<picture>
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="docs/readme/timeline-tall.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/timeline-wide.webp">
+  <source type="image/avif" media="(max-width: 600px)" srcset="docs/readme/timeline-tall.avif">
+  <source type="image/avif" srcset="docs/readme/timeline-wide.avif">
+  <source media="(max-width: 600px)" srcset="docs/readme/timeline-tall.webp">
+  <img src="docs/readme/timeline-wide.webp" width="100%" alt="Five towers rise one after another, and next to them the timeline that moves them: a track for the camera, with a dot for each of its shots, others for the towers, their windows and their lights, each one a staircase of five short bars, and a playhead that goes over all of them.">
+</picture>
+</a>
 
 For the scene of the home page, those are `src/scenes/ObjectReveal.tsx`, `src/timelines/objectReveal.ts`, `src/app/_components/SceneStage.tsx` and `src/remotion/ObjectRevealVideo.tsx`.
 
@@ -148,7 +163,7 @@ Two details worth knowing if you build your own scenes:
 - `npm run studio`<br>Remotion Studio.
 - `npm run stills -- Revelado`<br>Renders 4 key frames of a format to `out/stills/` at final quality.
 - `npm run stills -- --guion=demo`<br>Same for the video of a script; `--borrador` renders them at 1080 px.
-- `… --prop.producto=caja`<br>Same with one parameter changed, without writing a props file.
+- `… --prop.producto=caja`<br>One field changed without touching the script, in `stills` and in `reel`: `--prop.titulo="My town,\nin numbers"`.
 - `npm run reel -- demo`<br>Renders `guiones/demo.md` at final quality: a 2160×3840 master and a 1080×1920 Instagram file.
 - `npm run reel -- demo --borrador`<br>Quick 1080 px check (`out/demo-borrador.mp4`); never for publishing.
 - `npm run reel -- demo --horizontal`<br>Same scene in 16:9 (3840×2160 master + 1920×1080).

@@ -8,6 +8,12 @@ import { Callout } from "./lib/Callout";
 import { ReelShell, ReelTitle, resolveAsset, useReelLayout } from "./lib/ReelShell";
 import type { BocetoProps } from "./schema";
 
+/** What the note next to the drawing says of the sizes. */
+const SIZES = {
+  es: { both: "alto × ancho", height: "de alto", width: "de ancho" },
+  en: { both: "height × width", height: "tall", width: "wide" },
+} satisfies Record<BocetoProps["idioma"], unknown>;
+
 /**
  * The "boceto" format as a video. One component, two framings:
  *   - tall (9:16 reel): the sheet fills the frame while it is drawn; at the
@@ -30,7 +36,9 @@ export const BocetoVideo: React.FC<BocetoProps> = ({
   alto,
   ancho,
   plano,
+  idioma,
 }) => {
+  const words = SIZES[idioma];
   const layout = useReelLayout();
   const { tall, k, duration } = layout;
 
@@ -48,9 +56,9 @@ export const BocetoVideo: React.FC<BocetoProps> = ({
     const sizes = [alto.trim(), ancho.trim()];
     return {
       text: sizes.filter(Boolean).join(" × "),
-      detail: sizes[0] && sizes[1] ? "alto × ancho" : sizes[0] ? "de alto" : "de ancho",
+      detail: sizes[0] && sizes[1] ? words.both : sizes[0] ? words.height : words.width,
     };
-  }, [alto, ancho]);
+  }, [alto, ancho, words]);
 
   const three = useRef<BocetoThree | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
