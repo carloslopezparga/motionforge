@@ -61,7 +61,15 @@ Scenes made in Blender with Python, alive in the page. Drag to turn one, stop it
 
 Open one: [CoolEvolve](https://motionforge-gamma.vercel.app/workshop/coolevolve) &nbsp;·&nbsp; [Job Hunt Copilot](https://motionforge-gamma.vercel.app/workshop/job-hunt-copilot) &nbsp;·&nbsp; [Quant Vol Stack](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack) &nbsp;·&nbsp; [MotionForge](https://motionforge-gamma.vercel.app/workshop/motionforge) &nbsp;·&nbsp; [Oleacarb](https://motionforge-gamma.vercel.app/workshop/oleacarb)
 
-Some have more to try underneath: [price a contract](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#precio) with the model of Quant Vol Stack, or [open a real report](https://motionforge-gamma.vercel.app/demo/job-hunt/report.html) of Job Hunt Copilot. And [how a machine is made](https://motionforge-gamma.vercel.app/workshop/making-of) goes through one step by step, with it in front of you.
+Every one has something to try:
+
+- [Evolve a controller](https://motionforge-gamma.vercel.app/workshop/coolevolve#evoluciona) for a toy server hall, and read it in Python (CoolEvolve).
+- [Price a contract](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#precio) with the model of Quant Vol Stack.
+- [Open a real report](https://motionforge-gamma.vercel.app/demo/job-hunt/report.html) of Job Hunt Copilot.
+- [Jump from beat to beat](https://motionforge-gamma.vercel.app/galeria/revelado) of a video (MotionForge).
+- [Run the plant's numbers](https://oleacarb.vercel.app/#simulador) (Oleacarb, in Spanish).
+
+And [how a machine is made](https://motionforge-gamma.vercel.app/workshop/making-of) goes through one step by step, with it in front of you.
 
 The motion is worked out once in Blender and played by the rules of this template: nothing moves by itself, one GSAP timeline runs the clock and the pose depends on that instant alone. A machine weighs under half a megabyte, motion included. To bring in a scene of yours, read [`docs/workshop.md`](docs/workshop.md).
 
