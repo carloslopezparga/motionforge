@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, type KeyboardEvent, type ReactNode } from "react";
+import { Component, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../lib/utils";
 import type { Skin } from "./Machine";
 import type { BakedHead, Follow, MachineMeta } from "./types";
@@ -63,6 +63,8 @@ export function BenchStage({
   children,
 }: Props) {
   const { mode, live, ready, calm } = bench;
+  const [noAvif, setNoAvif] = useState(false);
+  const recorded = mode === "photo" && !calm && !noAvif;
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape" && onEscape) {
       event.preventDefault();
@@ -87,23 +89,21 @@ export function BenchStage({
         onKeyDown={live ? onKeyDown : undefined}
       >
         {/* The picture of the machine holds the place until the real one is there.
-            Without 3D it stays, and it moves: it is the loop, as Blender drew it. */}
-        <picture>
-          {mode === "photo" && !calm ? (
-            <source type="image/avif" srcSet={`/taller/${machine.id}.avif`} />
-          ) : null}
-          <img
-            src={`/taller/${machine.id}.webp`}
-            alt={live ? "" : words.alt}
-            width={960}
-            height={480}
-            className={cn(
-              "absolute inset-x-0 top-1/2 mx-auto w-full max-w-4xl -translate-y-1/2 px-6 transition-opacity duration-500",
-              mode === "photo" && "mf-loop",
-            )}
-            style={{ opacity: ready && live ? 0 : 1 }}
-          />
-        </picture>
+            Without 3D it stays, and it moves: it is the loop, as Blender drew it.
+            A <source> that arrives late does not count for Safari: the address itself changes. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/taller/${machine.id}.${recorded ? "avif" : "webp"}`}
+          alt={live ? "" : words.alt}
+          width={960}
+          height={480}
+          onError={() => setNoAvif(true)}
+          className={cn(
+            "absolute inset-x-0 top-1/2 mx-auto w-full max-w-4xl -translate-y-1/2 px-6 transition-opacity duration-500",
+            recorded && "mf-loop",
+          )}
+          style={{ opacity: ready && live ? 0 : 1 }}
+        />
         {live ? (
           <div
             aria-hidden="true"
