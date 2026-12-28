@@ -62,11 +62,10 @@ export const ProductoVideo: React.FC<ProductoProps> = ({
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {
-      buildProducto(
-        timeline,
-        { three: three.current, dom: collectSceneDom(overlay.current) },
-        { palette, look, cues, duration },
-      );
+      const refs = { three: three.current, dom: collectSceneDom(overlay.current) };
+      // What it moves, by name: see TIMELINE_EVENT.
+      timeline.data = refs;
+      buildProducto(timeline, refs, { palette, look, cues, duration });
     },
     [palette, look, cues, duration],
   );

@@ -190,9 +190,10 @@ export const counterOf = (
   element: Element,
   format: (value: number) => string,
   rest: number,
-): { value: number } => {
+): { value: number; readonly name: string } => {
   let current = rest;
   return {
+    name: "counter",
     get value() {
       return current;
     },
@@ -298,7 +299,7 @@ export const cameraMove = (
   camera: ShotCameraHandle,
   keys: readonly { at: number; shot: Shot }[],
   options: { drift?: number } = {},
-): { time: number } => {
+): { time: number; readonly name: string; readonly stops: readonly number[] } => {
   const ordered = [...keys].sort((a, b) => a.at - b.at);
   const times = ordered.map((key) => key.at);
   const takes = ordered.map((key) => takeOf(key.shot));
@@ -336,6 +337,9 @@ export const cameraMove = (
   let current = 0;
   const take = {} as Take;
   return {
+    // For whoever draws the timeline (the gallery): what this is and when it gets to each shot.
+    name: "camera",
+    stops: times,
     get time() {
       return current;
     },

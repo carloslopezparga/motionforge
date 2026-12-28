@@ -59,11 +59,10 @@ export const BocetoVideo: React.FC<BocetoProps> = ({
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {
-      buildBoceto(
-        timeline,
-        { three: three.current, dom: collectSceneDom(overlay.current) },
-        { palette, look, cues, duration },
-      );
+      const refs = { three: three.current, dom: collectSceneDom(overlay.current) };
+      // What it moves, by name: see TIMELINE_EVENT.
+      timeline.data = refs;
+      buildBoceto(timeline, refs, { palette, look, cues, duration });
     },
     [palette, look, cues, duration],
   );

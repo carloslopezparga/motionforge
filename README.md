@@ -66,7 +66,7 @@ Every one has something to try:
 - [Evolve a controller](https://motionforge-gamma.vercel.app/workshop/coolevolve#evoluciona) for a toy server hall, and read it in Python (CoolEvolve).
 - [Price a contract](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#precio) with the model of Quant Vol Stack, or [open its dashboard](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#panel) with made-up data.
 - [Score a posting](https://motionforge-gamma.vercel.app/workshop/job-hunt-copilot#puntua) by the rules of Job Hunt Copilot, or [open a real report](https://motionforge-gamma.vercel.app/demo/job-hunt/report.html).
-- [Jump from beat to beat](https://motionforge-gamma.vercel.app/galeria/revelado) of a video (MotionForge).
+- [Give a video your title and your colours](https://motionforge-gamma.vercel.app/galeria/revelado#lo-tuyo), or [open its timeline](https://motionforge-gamma.vercel.app/galeria/revelado#timeline) and drag the playhead (MotionForge, in Spanish).
 - [Run the plant's numbers](https://oleacarb.vercel.app/#simulador) (Oleacarb, in Spanish).
 
 And [how a machine is made](https://motionforge-gamma.vercel.app/workshop/making-of) goes through one step by step, with it in front of you.
@@ -183,8 +183,12 @@ src/remotion/<X>Video.tsx  the video: layout, title, labels, zod schema
 Browse them at `/galeria`: hovering a card plays a preview, "Usar este
 formato" copies a ready-made brief (in Spanish) to hand to Claude, and
 `/galeria/<id>` plays the real video component live (click a `[[mark]]` of its
-script and the video jumps to that beat), with its templates one
-click away ("Usar esta plantilla" copies a brief already filled in with them). Add `?ajustes=1` there
+script and the video jumps to that beat), with its templates one click away.
+Type your title and pick your three colours under "Ponle lo tuyo" and the video
+changes as you do; "Usar esta plantilla" copies a brief already filled in with
+all of it. "La timeline por dentro" draws the GSAP timeline that is moving the
+video, read from the player: one track for each thing that moves, a playhead to
+drag, and from where to where each one goes. Add `?ajustes=1` there
 for a leva panel that edits colours, lighting, bloom, depth of field, grain
 and easing in real time ("Copiar ajustes" copies the result as JSON).
 

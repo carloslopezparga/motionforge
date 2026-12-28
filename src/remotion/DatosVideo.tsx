@@ -76,11 +76,10 @@ export const DatosVideo: React.FC<DatosProps> = ({
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {
-      buildDatos(
-        timeline,
-        { three: three.current, dom: collectSceneDom(overlay.current) },
-        { palette, look, cues, duration, params: timelineParams },
-      );
+      const refs = { three: three.current, dom: collectSceneDom(overlay.current) };
+      // What it moves, by name: see TIMELINE_EVENT.
+      timeline.data = refs;
+      buildDatos(timeline, refs, { palette, look, cues, duration, params: timelineParams });
     },
     [palette, look, cues, duration, timelineParams],
   );

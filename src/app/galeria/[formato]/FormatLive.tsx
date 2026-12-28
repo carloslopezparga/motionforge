@@ -3,7 +3,7 @@
 import type { PlayerRef } from "@remotion/player";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FORMATS, FORMAT_IDS, type FormatId, type FormatMeta } from "../../../formats";
 import { buildPrompt } from "../../../formats/prompt";
 import type { Plantilla } from "../../../lib/plantillas";
@@ -16,6 +16,9 @@ import { Swatches } from "../Swatches";
 import type { Cues } from "./cues";
 import type { Tuned } from "./LookTuner";
 import { LivePlayer } from "./LivePlayer";
+import { Timeline } from "./timeline/Timeline";
+import { useDock } from "./useDock";
+import { Yours, type Own } from "./Yours";
 
 /** leva is a development tool: only downloaded with `?ajustes=1`. */
 const LookTuner = dynamic(() => import("./LookTuner"), { ssr: false });
@@ -24,6 +27,17 @@ const SIZES = {
   vertical: { width: 1080, height: 1920, label: "9:16" },
   horizontal: { width: 1920, height: 1080, label: "16:9" },
 } as const;
+
+/** Where each format's timeline is written. `revelado` was the first scene, before there were formats. */
+const TIMELINE_FILES: Record<FormatId, string> = {
+  revelado: "objectReveal",
+  producto: "producto",
+  datos: "datos",
+  explotada: "explotada",
+  boceto: "boceto",
+  maqueta: "maqueta",
+  pasos: "pasos",
+};
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -57,6 +71,9 @@ export function FormatLive({
   const [tuning, setTuning] = useState(false);
   const [tuned, setTuned] = useState<Tuned | null>(null);
   const [plantillaId, setPlantillaId] = useState<string | null>(plantillas[0]?.id ?? null);
+  /** The visitor's own title and colours. The 3D catches up when it can: typing never waits for it. */
+  const [own, setOwn] = useState<Own>({});
+  const shownOwn = useDeferredValue(own);
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
@@ -74,26 +91,45 @@ export function FormatLive({
     () => Object.entries(cues).sort(([, a], [, b]) => a - b),
     [cues],
   );
+  /** Whoever draws the time: the timeline further down. */
+  const clock = useRef<((seconds: number) => void) | null>(null);
   const onTime = useCallback(
     (seconds: number) => {
+      clock.current?.(seconds);
       const past = beats.filter(([, at]) => at <= seconds + 1 / FPS);
       setMark(past.at(-1)?.[0] ?? null);
     },
     [beats],
   );
+  const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const docked = useDock(screen, !clip);
+  const playFrom = useCallback((seconds: number) => {
+    player.current?.seekTo(Math.round(seconds * FPS));
+    if (!isCalm()) player.current?.play();
+  }, []);
   /** Takes the video to the word where a mark falls. */
   const jump = useCallback(
     (name: string) => {
-      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      player.current?.seekTo(Math.round(cues[name] * FPS));
-      if (!calm) player.current?.play();
+      playFrom(cues[name]);
       const box = screen.current?.getBoundingClientRect();
       // From the end of a long page on a phone, the video is out of sight.
-      if (box && (box.bottom < box.height * 0.5 || box.top > window.innerHeight * 0.6)) {
-        screen.current?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+      if (!docked && box && (box.bottom < box.height * 0.5 || box.top > window.innerHeight * 0.6)) {
+        screen.current?.scrollIntoView({ block: "start", behavior: isCalm() ? "auto" : "smooth" });
       }
     },
-    [cues],
+    [cues, docked, playFrom],
+  );
+  /** While somebody writes, the video waits with the title in place. */
+  const still = (cues.titulo ?? 0) + 1.2;
+  const onText = useCallback(
+    (writing: boolean) => {
+      if (writing) {
+        // In this order: a jump made while playing goes on playing afterwards.
+        player.current?.seekTo(Math.round(still * FPS));
+        player.current?.pause();
+      } else if (!isCalm()) player.current?.play();
+    },
+    [still],
   );
   const onMark = clip ? undefined : jump;
 
@@ -105,34 +141,48 @@ export function FormatLive({
   const choose = useCallback(
     (id: string) => {
       setPlantillaId(id);
-      // The template brings its own colours: drop what the tuner had.
+      // The template brings its own texts and colours: drop what was there.
       setTuned(null);
+      setOwn({});
       setQuery("plantilla", id === plantillas[0]?.id ? null : id);
     },
     [plantillas],
   );
 
-  const inputProps = useMemo(
-    () => ({
+  const inputProps = useMemo(() => {
+    const { colores, ...text } = shownOwn;
+    return {
       ...format.ejemplo,
       ...plantilla?.contenido,
+      ...text,
       // No voice: the preview plays silent, at the format's default beats.
       guion: "",
       narrador: format.narradorSugerido,
       guias: false,
       voz: null,
-      ...(tuned?.colors ?? plantilla?.colores ?? format.colores),
+      ...(tuned?.colors ?? colores ?? plantilla?.colores ?? format.colores),
       ajustes: tuned?.ajustes ?? null,
-    }),
-    [format, plantilla, tuned],
-  );
+    };
+  }, [format, plantilla, tuned, shownOwn]);
+
+  /** What the form shows: the template's, until somebody changes it. */
+  const content: Record<string, unknown> = { ...format.ejemplo, ...plantilla?.contenido };
+  const mine = {
+    titulo: own.titulo ?? String(content.titulo ?? ""),
+    subtitulo: own.subtitulo ?? String(content.subtitulo ?? ""),
+    colores: own.colores ?? plantilla?.colores ?? format.colores,
+  };
 
   const size = SIZES[clip ? "horizontal" : shape];
   const index = FORMAT_IDS.indexOf(formatId);
   const count = FORMAT_IDS.length;
   const previous = FORMATS[FORMAT_IDS[(index - 1 + count) % count]];
   const next = FORMATS[FORMAT_IDS[(index + 1) % count]];
-  const prompt = useMemo(() => buildPrompt(format, plantilla ?? undefined), [format, plantilla]);
+  const { titulo, subtitulo, colores } = mine;
+  const prompt = buildPrompt(
+    format,
+    plantilla ? { ...plantilla, colores, contenido: { ...plantilla.contenido, titulo, subtitulo } } : undefined,
+  );
 
   const parametros = [
     { nombre: "titulo", que: "Texto grande del vídeo." },
@@ -171,21 +221,31 @@ export function FormatLive({
               style={{
                 // Never taller than the window, whatever the shape.
                 maxWidth: `calc((100svh - 10rem) * ${size.width / size.height})`,
+                // Keeps its place while the video is docked. The clip has a caption under it.
+                aspectRatio: clip ? undefined : `${size.width} / ${size.height}`,
               }}
             >
-              <LivePlayer
-                key={shape}
-                formatId={formatId}
-                width={size.width}
-                height={size.height}
-                inputProps={inputProps}
-                clip={clip}
-                onUnavailable={onUnavailable}
-                player={player}
-                still={(cues.titulo ?? 0) + 1.2}
-                onTime={onTime}
-                ownExample={plantilla === null || plantilla.id === plantillas[0]?.id}
-              />
+              <div className={docked ? "mf-dock" : undefined}>
+                <div
+                  className="mx-auto"
+                  style={docked ? { maxWidth: `calc(34svh * ${size.width / size.height})` } : undefined}
+                >
+                  <LivePlayer
+                    key={shape}
+                    formatId={formatId}
+                    width={size.width}
+                    height={size.height}
+                    inputProps={inputProps}
+                    clip={clip}
+                    onUnavailable={onUnavailable}
+                    player={player}
+                    still={still}
+                    onTime={onTime}
+                    small={docked}
+                    ownExample={plantilla === null || plantilla.id === plantillas[0]?.id}
+                  />
+                </div>
+              </div>
             </div>
             {clip ? null : (
               <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
@@ -307,6 +367,16 @@ export function FormatLive({
               </section>
             ) : null}
 
+            {clip ? null : (
+              <Yours
+                {...mine}
+                changed={Object.keys(own).length > 0}
+                onChange={(part) => setOwn((now) => ({ ...now, ...part }))}
+                onText={onText}
+                onReset={() => setOwn({})}
+              />
+            )}
+
             <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2">
               <CopyPrompt
                 prompt={prompt}
@@ -335,7 +405,7 @@ export function FormatLive({
             ) : null}
 
             {plantilla && plantilla.guion.length > 0 ? (
-              <section aria-labelledby="guion" className="mt-12">
+              <section aria-labelledby="guion" data-dock="" className="mt-12">
                 <h2
                   id="guion"
                   className="m-0 font-display text-3xl leading-none font-bold uppercase"
@@ -356,6 +426,15 @@ export function FormatLive({
                 />
               </section>
             ) : null}
+
+            {clip ? null : (
+              <Timeline
+                player={player}
+                clock={clock}
+                code={`https://github.com/carloslopezparga/motionforge/blob/main/src/timelines/${TIMELINE_FILES[formatId]}.ts`}
+                onPlayFrom={playFrom}
+              />
+            )}
 
             <h2 className="m-0 mt-12 font-display text-3xl leading-none font-bold uppercase">
               Qué se puede cambiar

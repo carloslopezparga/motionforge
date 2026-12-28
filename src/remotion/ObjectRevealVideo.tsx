@@ -43,11 +43,10 @@ export const ObjectRevealVideo: React.FC<ReveladoProps> = ({
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {
-      buildObjectReveal(
-        timeline,
-        { three: three.current, dom: collectSceneDom(overlay.current) },
-        { palette, look, cues, duration },
-      );
+      const refs = { three: three.current, dom: collectSceneDom(overlay.current) };
+      // What it moves, by name: see TIMELINE_EVENT.
+      timeline.data = refs;
+      buildObjectReveal(timeline, refs, { palette, look, cues, duration });
     },
     [palette, look, cues, duration],
   );
