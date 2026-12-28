@@ -1,4 +1,4 @@
-import type { MachineId, MachineMeta } from "./types";
+import type { Lang, MachineId, MachineMeta, View } from "./types";
 
 /**
  * The machines of the workshop, in the order they are shown: where to look at
@@ -7,6 +7,9 @@ import type { MachineId, MachineMeta } from "./types";
  */
 
 const USER = "https://github.com/carloslopezparga";
+
+/** In front of the screen of the PropHero machine, at the height of one of its rows. */
+const row = (z: number): View => ({ azimuth: -13, elevation: 8, zoom: 2.6, target: [2.75, 0.1, z] });
 
 export const MACHINES: Record<MachineId, MachineMeta> = {
   racks: {
@@ -206,13 +209,42 @@ export const MACHINES: Record<MachineId, MachineMeta> = {
       },
     ],
   },
+  sheets: {
+    id: "sheets",
+    slug: "prophero",
+    nombre: { es: "En PropHero", en: "At PropHero" },
+    home: `${USER}#at-prophero`,
+    height: 3.5,
+    parts: [
+      {
+        id: "hojas",
+        at: [-4.35, 0.75, 2.75],
+        view: { azimuth: -10, elevation: 14, zoom: 2, target: [-2.7, 0, 1.25] },
+      },
+      // The six rows of the screen, from top to bottom. Their numbers take turns, left and right, so that they fit.
+      { id: "informe", at: [0.71, 1.11, 2.65], view: row(2.3) },
+      { id: "lanzamientos", at: [4.98, 0.06, 2.24], view: row(2.1) },
+      { id: "ingresos", at: [0.68, 0.98, 1.83], view: row(1.9) },
+      { id: "contrato", at: [4.95, -0.07, 1.42], view: row(1.7) },
+      { id: "direccion", at: [0.65, 0.86, 1.01], view: row(1.5) },
+      { id: "captacion", at: [4.92, -0.2, 0.6], view: row(1.3) },
+      {
+        id: "persona",
+        at: [2.42, 0.38, 1.44],
+        view: { azimuth: -24, elevation: 10, zoom: 2.6, target: [2.5, 0.1, 1.55] },
+      },
+    ],
+  },
 };
 
-export const MACHINE_IDS: MachineId[] = ["racks", "sorter", "slices", "forge", "kiln"];
+export const MACHINE_IDS: MachineId[] = ["racks", "sorter", "slices", "forge", "kiln", "sheets"];
+
+export const nameOf = (machine: MachineMeta, lang: Lang): string =>
+  typeof machine.nombre === "string" ? machine.nombre : machine.nombre[lang];
 
 export const machineBySlug = (slug: string): MachineMeta | undefined =>
   MACHINE_IDS.map((id) => MACHINES[id]).find((machine) => machine.slug === slug);
 
 /** A file or a folder of the machine's repository, on GitHub. */
 export const codeUrl = (machine: MachineMeta, path: string): string =>
-  `${machine.repo}/${/\.\w+$/.test(path) ? "blob" : "tree"}/main/${path}`;
+  `${machine.repo ?? USER}/${/\.\w+$/.test(path) ? "blob" : "tree"}/main/${path}`;

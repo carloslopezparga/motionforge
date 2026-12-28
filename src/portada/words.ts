@@ -53,7 +53,7 @@ export const WORDS = {
 
     taller: "El taller",
     tallerTexto:
-      "Cinco máquinas hechas en Blender con Python, vivas en la página: gíralas, para el tiempo y pulsa sus piezas. Cada una es un proyecto de verdad y cuenta cómo funciona. Tu propia escena de Blender entra igual.",
+      "Seis máquinas hechas en Blender con Python, vivas en la página: gíralas, para el tiempo y pulsa sus piezas. Cada una es trabajo de verdad y cuenta cómo funciona. Tu propia escena de Blender entra igual.",
     entrar: "Entrar al taller",
     laminas:
       "Abrir la máquina de Quant Vol Stack: doce láminas translúcidas con forma de campana, partidas en una mitad cian y otra naranja.",
@@ -126,7 +126,7 @@ export const WORDS = {
 
     taller: "The workshop",
     tallerTexto:
-      "Five machines made in Blender with Python, alive on the page: turn them, stop time and press their parts. Each one is a real project and tells how it works. Your own Blender scene goes in the same way.",
+      "Six machines made in Blender with Python, alive on the page: turn them, stop time and press their parts. Each one is real work and tells how it works. Your own Blender scene goes in the same way.",
     entrar: "Enter the workshop",
     laminas:
       "Open the machine of Quant Vol Stack: twelve translucent bell-shaped slices, split into a cyan half and an orange half.",
