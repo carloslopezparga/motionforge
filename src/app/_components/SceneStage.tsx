@@ -57,6 +57,8 @@ const SceneCanvas = dynamic(() => import("./SceneCanvas"), { ssr: false });
  * with `data-mf` attributes (see src/scenes/SceneText.tsx).
  */
 type Props = {
+  /** The button of the ruler, and what its beats are called. */
+  words: { repetir: string; golpes: Record<string, string> };
   /** Colours of the section. Defaults to the format's own. */
   palette?: Palette;
   /** Overrides the format's look. */
@@ -75,13 +77,6 @@ type Props = {
 const MAX_WAIT_MS = 3500;
 /** Minimum time between two quality drops (shaders recompile in between). */
 const DROP_COOLDOWN_MS = 4000;
-
-const BEAT_LABELS: Record<string, string> = {
-  intro: "intro",
-  forma: "forma",
-  titulo: "título",
-  cierre: "cierre",
-};
 
 const formatClock = (seconds: number) => {
   const whole = Math.floor(seconds);
@@ -109,6 +104,7 @@ class CanvasBoundary extends Component<{ onError: () => void; children: ReactNod
 const DEFAULT_PALETTE = resolvePalette({}, revelado.colores);
 
 export function SceneStage({
+  words,
   palette = DEFAULT_PALETTE,
   look = revelado.look,
   playback = "auto",
@@ -456,7 +452,7 @@ export function SceneStage({
                 className="mf-ruler-tick"
                 style={{ left: `${(beat.at / duration) * 100}%` }}
               >
-                <span>{BEAT_LABELS[beat.name]}</span>
+                <span>{words.golpes[beat.name]}</span>
               </span>
             ))}
           </div>
@@ -465,7 +461,7 @@ export function SceneStage({
           </span>
           {playback === "auto" && mode !== "poster" && frozenAt === null ? (
             <button type="button" className="mf-ruler-replay" onClick={replay}>
-              Repetir
+              {words.repetir}
             </button>
           ) : null}
         </div>

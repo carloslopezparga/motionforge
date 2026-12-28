@@ -64,11 +64,14 @@ export const bundle = ({ reuse = false } = {}) => {
   run("npx", ["remotion", "bundle", `--out-dir=${bundleDir}`, "--log=error"]);
 };
 
+/** `en/datos` → `en-datos`: a script in a folder, as the name of one file. */
+export const flatName = (name) => name.replaceAll("/", "-");
+
 /** Input props go through a file: quoting JSON for every shell is a trap. */
 export const writeProps = (name, props) => {
   const dir = path.join(root, "node_modules", ".cache", "motionforge");
   mkdirSync(dir, { recursive: true });
-  const file = path.join(dir, `props-${name}.json`);
+  const file = path.join(dir, `props-${flatName(name)}.json`);
   writeFileSync(file, JSON.stringify(props));
   return file;
 };

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import gsap from "gsap";
-import { readTimeline, type Track } from "../src/app/galeria/[formato]/timeline/read";
-import { tell, valuesInWords } from "../src/app/galeria/[formato]/timeline/words";
+import { readTimeline, type Track } from "../src/galeria/formato/timeline/read";
+import { tell, valuesInWords } from "../src/galeria/formato/timeline/words";
 import { patchLook, resolvePalette } from "../src/formats/palette";
 import { revelado } from "../src/formats/revelado";
 import { OBJECT_REVEAL_CUES, buildObjectReveal, type ObjectRevealThree } from "../src/timelines/objectReveal";
@@ -146,16 +146,16 @@ test("staggers, still things, settings and handles", () => {
   assert.ok(Math.max(...sheet.curves["back.out(1.4)"]) > 1, "back.out se pasa");
   assert.deepEqual(sheet.curves.none.slice(0, 3), [0, 0.031, 0.063]);
 
-  const told = tell(lights);
+  const told = tell("es", lights);
   assert.equal(told.length, 1);
   assert.equal(told[0].when, "1 → 1,5 s · 4 veces, cada 0,2 s");
-  assert.deepEqual(valuesInWords(lights, told[0].values), [{ names: "level", change: "0 → 1" }]);
+  assert.deepEqual(valuesInWords("es", lights, told[0].values), [{ names: "level", change: "0 → 1" }]);
 });
 
 test("turns are told in degrees and equal numbers once", () => {
   const track: Track = { name: "device.rotation", group: "escena", items: 1, moves: [] };
   assert.deepEqual(
-    valuesInWords(track, [
+    valuesInWords("es", track, [
       { name: "x", from: 0, to: Math.PI / 2 },
       { name: "y", from: 0, to: Math.PI / 2 },
       { name: "z", from: Math.PI, to: 0 },

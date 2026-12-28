@@ -30,6 +30,7 @@
  *                       ~1 GB per 15 s, and Windows needs VLC to play it)
  *   --guias             safe-zone overlay (forces --borrador)
  *   --props=<file>      JSON with extra input props
+ *   --prop.<x>=<value>  one field changed: --prop.titulo="Hola\nmundo"
  *   --concurrency=<n>   browser tabs rendering at once (default: Remotion's).
  *                       If the graphics card runs out of memory, the render
  *                       starts again by itself with half as many
@@ -44,6 +45,7 @@ import {
   bundleDir,
   compositionId,
   ffmpeg,
+  flatName,
   formatIds,
   positional,
   readFlag,
@@ -53,7 +55,7 @@ import {
   runCaptured,
   writeProps,
 } from "./lib/cli.mjs";
-import { propsFromGuion, readGuion } from "./lib/guion.mjs";
+import { propsFromFlags, propsFromGuion, readGuion } from "./lib/guion.mjs";
 
 const [name = "demo"] = positional();
 const guion = readGuion(name);
@@ -71,6 +73,7 @@ const propsFile = readFlag("props");
 if (typeof propsFile === "string") {
   Object.assign(props, JSON.parse(readFileSync(path.resolve(root, propsFile), "utf8")));
 }
+Object.assign(props, propsFromFlags());
 if (readFlag("guias")) props.guias = true;
 
 const horizontal =
@@ -78,7 +81,7 @@ const horizontal =
   ["16:9", "16x9", "horizontal"].includes(String(readFlag("formato")));
 const composition = compositionId(formato, horizontal);
 const draft = Boolean(readFlag("borrador")) || props.guias === true;
-const base = `${name}${horizontal ? "-horizontal" : ""}`;
+const base = `${flatName(name)}${horizontal ? "-horizontal" : ""}`;
 
 const outDir = path.join(root, "out");
 mkdirSync(outDir, { recursive: true });

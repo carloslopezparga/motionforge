@@ -23,7 +23,7 @@ sale por defecto; `--borrador` solo para pruebas intermedias.
 
 | Comando                          | Qué hace                                              |
 | -------------------------------- | ----------------------------------------------------- |
-| `npm run dev`                    | Web en http://localhost:3000 (`/`, `/galeria`, `/taller` y su versión inglesa, `/workshop`) |
+| `npm run dev`                    | Web en http://localhost:3000: `/`, `/galeria`, `/taller` y, en inglés, `/en`, `/gallery`, `/workshop` |
 | `npm run studio`                 | Remotion Studio                                       |
 | `npm run stills -- Revelado`     | Fotogramas clave en `out/stills/` a calidad final. `--guion=demo`, `--horizontal`, `--borrador` (1080 px), `--prop.producto=caja` (cambia un parámetro) |
 | `npm run reel -- demo`           | Calidad final: `out/demo-master.mp4` (2160×3840) y `out/demo-instagram.mp4` (1080×1920). `--horizontal`, `--borrador` |
@@ -43,7 +43,8 @@ sale por defecto; `--borrador` solo para pruebas intermedias.
 
 - El usuario no usa la terminal: ejecuta tú los comandos y, si hace falta que
   pulse algo (login de GitHub o Modal), dile exactamente qué.
-- Código y comentarios en inglés; guiones, web y skill en español; README en inglés.
+- Código y comentarios en inglés; README en inglés; skill y comandos en español. La web y las
+  plantillas van en los dos idiomas: lo que se añada en uno se añade en el otro (`npm test` lo comprueba).
 - Commit con mensaje claro cada vez que algo funcione, y `git push origin main`.
 - Solo assets procedurales, CC0 o propios, anotados en el README de su carpeta.
 - El trabajo de otros se estudia fuera del repo y se reescribe: no se copia

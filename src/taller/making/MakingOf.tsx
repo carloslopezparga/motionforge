@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { pathOf } from "../../i18n/lang";
 import { cn } from "../../lib/utils";
 import { BenchStage } from "../BenchStage";
 import type { Skin } from "../Machine";
@@ -61,7 +62,6 @@ type Props = {
 export function MakingOf({ lang, machine, head, score, weights, finishes }: Props) {
   const words = WORDS[lang];
   const ui = UI[lang];
-  const home = lang === "es" ? "/taller" : "/workshop";
   const locale = lang === "es" ? "es-ES" : "en-GB";
   const kb = (value: number) => `${value.toLocaleString(locale, { useGrouping: "always" })} kB`;
 
@@ -305,17 +305,9 @@ export function MakingOf({ lang, machine, head, score, weights, finishes }: Prop
 
       <div className="border-t border-iron bg-soot px-[var(--mf-gutter)] lg:border-t-0 lg:border-l lg:px-14">
         <div className="pt-10 pb-6 lg:pt-32">
-          <p className="m-0 flex flex-wrap items-center justify-between gap-x-6">
-            <Link href={home} className="mf-link">
+          <p className="m-0">
+            <Link href={pathOf("taller", lang)} className="mf-link">
               {ui.todas}
-            </Link>
-            <Link
-              href={lang === "es" ? "/workshop/making-of" : "/taller/como-se-hace"}
-              hrefLang={lang === "es" ? "en" : "es"}
-              lang={lang === "es" ? "en" : "es"}
-              className="mf-link"
-            >
-              {ui.otroIdioma}
             </Link>
           </p>
           <h1 className="m-0 mt-6 font-display text-[clamp(2.5rem,11vw,4.5rem)] leading-[0.95]">{words.titulo}</h1>
@@ -369,7 +361,7 @@ export function MakingOf({ lang, machine, head, score, weights, finishes }: Prop
               </a>
             </li>
             <li>
-              <Link href={`${home}/${machine.slug}`} className="mf-link">
+              <Link href={pathOf("taller", lang, machine.slug)} className="mf-link">
                 {words.pie.abrir}
               </Link>
             </li>

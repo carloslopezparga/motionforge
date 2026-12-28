@@ -27,6 +27,7 @@ export const ExplotadaVideo: React.FC<ExplotadaProps> = ({
   ajustes,
   capas,
   marca,
+  idioma,
 }) => {
   const layout = useReelLayout();
   const { tall, k, duration } = layout;
@@ -39,8 +40,8 @@ export const ExplotadaVideo: React.FC<ExplotadaProps> = ({
   // The list arrives as a new array on every render: key it on its content.
   const layersKey = JSON.stringify(capas ?? []);
   const params = useMemo<ExplotadaParams>(
-    () => ({ capas: (JSON.parse(layersKey) as Capa[]).slice(0, CAPAS_MAX), marca }),
-    [layersKey, marca],
+    () => ({ capas: (JSON.parse(layersKey) as Capa[]).slice(0, CAPAS_MAX), marca, idioma }),
+    [layersKey, marca, idioma],
   );
 
   const three = useRef<ExplotadaThree | null>(null);

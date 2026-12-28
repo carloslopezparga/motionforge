@@ -29,6 +29,7 @@ Todo empieza con una chispa.
 | `titulo`         | Texto grande del vídeo. `\n` fuerza un salto de línea.           |
 | `subtitulo`      | Línea bajo el título. Se puede omitir.                           |
 | `narrador`       | `epico`, `cercano` o `energico` (ver `voz/narradores.json`).     |
+| `idioma`         | `es` (por defecto) o `en`: cómo escribe la escena lo que pone ella sola (12.800 o 12,800, la fecha de una pantalla). |
 | `formato`        | Qué escena se usa (ver `/galeria` en la web). Por defecto, `revelado`. |
 | `colorPrincipal` | El color de la marca: el objeto protagonista, el brillo, la palabra que se está diciendo. |
 | `colorSecundario`| El segundo color: piezas de apoyo y luces.                       |
@@ -51,6 +52,12 @@ cabecera: un vídeo completo (textos, colores, parámetros y lo que dice la voz)
 con una marca inventada. La galería las enseña en la página de cada formato
 (`/galeria/<formato>`), donde se ven en el reproductor y «Usar esta plantilla»
 copia un encargo con sus valores ya puestos.
+
+Cada plantilla tiene su versión en inglés en `en/`, con el mismo nombre, que es la
+que se ve en `/gallery`. Se renderiza igual (`npm run reel -- en/datos`). Los
+narradores hablan español: para darle voz hace falta una locución
+(`npm run voz -- en/datos --audio=…`). Quien añada una plantilla añade las dos;
+`npm test` avisa si falta una o si un texto no cabe.
 
 Para hacer un vídeo nuevo, copia la plantilla que más se parezca con otro
 nombre, quita la línea `plantilla:` y cambia marca, textos y colores. Las
@@ -82,6 +89,15 @@ en su página de `/galeria`); el formato `revelado` entiende tres:
 
 Si falta una marca, ese momento usa su tiempo por defecto. Deben ir en ese
 orden y con algo de aire entre ellas (al menos un segundo antes de `cierre`).
+
+## Sin instalar nada
+
+- **En el navegador:** en la página de un formato (`/galeria/<formato>`), con el
+  título y los colores puestos, «Descargar el vídeo» da el MP4 a 1080 px, sin voz.
+- **En GitHub:** *Actions → render → Run workflow*. Se elige el guion y, si se
+  quiere, otro título y otros colores; en unos dos minutos el MP4 está al pie de
+  la ejecución, con su voz si la tiene. Vale también desde el móvil.
+  `calidad: final` (unos diez minutos) da el máster y el archivo de Instagram.
 
 ## Comandos
 

@@ -1,5 +1,6 @@
 import { contrast, inkOn, mix } from "../../formats/palette";
 import type { Palette } from "../../formats/types";
+import type { Lang } from "../../i18n/lang";
 import { createRandom } from "../../lib/prng";
 
 /**
@@ -31,6 +32,8 @@ export type Brand = {
   nombre: string;
   eslogan: string;
   detalle: string;
+  /** Language of what else the screen of a phone says. */
+  lang: Lang;
   /** One of LOGOS; anything else draws no symbol. */
   logo: string;
   /** A logo file, already loaded. Wins over `logo`. */
@@ -38,6 +41,12 @@ export type Brand = {
   palette: Palette;
   fonts: Fonts;
 };
+
+/** What a screen says besides the brand. */
+const WORDS = {
+  es: { start: "Empezar", figure: "1.284", growth: "+12 %" },
+  en: { start: "Get started", figure: "1,284", growth: "+12%" },
+} satisfies Record<Lang, unknown>;
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -444,7 +453,7 @@ const paintInicio = (ctx: Ctx, w: number, h: number, brand: Brand) => {
   box(ctx, u * 16, h * 0.775, u * 68, u * 14, u * 7, palette.secondary);
   setFont(ctx, 600, u * 4.9, fonts.sans);
   ctx.fillStyle = inkButton;
-  ctx.fillText("Empezar", cx, h * 0.775 + u * 8.7);
+  ctx.fillText(WORDS[brand.lang].start, cx, h * 0.775 + u * 8.7);
 
   ctx.globalAlpha = 0.9;
   box(ctx, cx - u * 6, h * 0.895, u * 6, u * 1.6, u * 0.8, ink);
@@ -574,12 +583,12 @@ const paintPanel = (ctx: Ctx, w: number, h: number, brand: Brand) => {
   ctx.fillText(brand.eslogan || brand.nombre, u * 12, u * 41.5);
   setFont(ctx, 800, u * 25, fonts.display);
   ctx.fillStyle = light;
-  ctx.fillText("1.284", u * 12, u * 70);
+  ctx.fillText(WORDS[brand.lang].figure, u * 12, u * 70);
   box(ctx, u * 63, u * 57, u * 25, u * 9.6, u * 4.8, palette.secondary);
   setFont(ctx, 600, u * 4.4, fonts.sans);
   ctx.fillStyle = inkPill;
   ctx.textAlign = "center";
-  ctx.fillText("+12 %", u * 75.5, u * 63.4);
+  ctx.fillText(WORDS[brand.lang].growth, u * 75.5, u * 63.4);
 
   // Bars
   box(ctx, u * 6, u * 86, u * 88, u * 66, u * 6, card);

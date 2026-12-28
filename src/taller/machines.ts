@@ -131,7 +131,7 @@ export const MACHINES: Record<MachineId, MachineMeta> = {
     slug: "motionforge",
     nombre: "MotionForge",
     repo: `${USER}/motionforge`,
-    web: "/galeria",
+    web: { es: "/galeria", en: "/gallery" },
     height: 3.3,
     parts: [
       {
@@ -171,7 +171,7 @@ export const MACHINES: Record<MachineId, MachineMeta> = {
     slug: "oleacarb",
     nombre: "Oleacarb",
     repo: `${USER}/oleacarb-project`,
-    web: "https://oleacarb.vercel.app",
+    web: { es: "https://oleacarb.vercel.app", en: "https://oleacarb.vercel.app/en" },
     height: 3.2,
     parts: [
       {

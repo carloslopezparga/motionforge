@@ -1,10 +1,7 @@
 /*
- * Video-only CSS. On the website next/font defines these variables; in a
- * Remotion render the fonts are loaded by src/remotion/lib/fonts.ts under
- * these family names.
+ * Video-only CSS. The two faces of the scene text are in globals.css; this one
+ * belongs to next/font on the website, which writes its own text in it too.
  */
 :root {
-  --font-mf-display: "MF Display";
-  --font-mf-sans: "MF Sans";
   --font-mf-mono: "MF Mono";
 }

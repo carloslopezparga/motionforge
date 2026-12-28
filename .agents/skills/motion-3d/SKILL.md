@@ -72,11 +72,13 @@ Todo lo demás de este documento existe para proteger esa idea.
 | `src/scenes/`            | Componentes R3F declarativos. `parts/` = el motor compartido: cámaras, luces, suelo espejo, cielo, texturas, partículas, postprocesado. Qué pieza da qué: [motor.md](motor.md). |
 | `src/timelines/`         | Un `buildX(tl, refs, options)` por escena. `shared.ts` = tipos y piezas comunes (`addTitle`, `addGrain`, `cameraMove`, `addCallout`, `addClock`, `cuesFromVoice`). |
 | `src/remotion/`          | Un `<X>Video.tsx` por formato, el esquema zod (`schema.ts`), `Root.tsx` (composiciones) y `lib/ReelShell.tsx` (el marco común). |
-| `src/app/`               | Web (Next.js App Router): `/` y `/galeria` (formatos, en directo, ajustes). |
-| `guiones/`               | Guiones `.md` (formato en `guiones/README.md`).                      |
+| `src/app/`               | Las direcciones de la web (Next.js App Router), en español (`(es)/`: `/`, `/galeria`, `/taller`) y en inglés (`(en)/`: `/en`, `/gallery`, `/workshop`). Cada página está escrita una vez, para los dos idiomas: la portada en `src/portada/`, la galería en `src/galeria/`, el taller en `src/taller/`. |
+| `src/i18n/`              | Direcciones de cada idioma y los textos de los formatos en inglés.  |
+| `src/taller/`            | El taller: escenas de Blender con el movimiento ya calculado, que la web reproduce con las mismas reglas (el componente no se mueve, una timeline de GSAP lleva el reloj). Solo web, sin Remotion. Cómo añadir una: `docs/workshop.md`. |
+| `guiones/`               | Guiones `.md` (formato en `guiones/README.md`); en `guiones/en/`, las mismas plantillas en inglés. |
 | `voz/`                   | App de Modal (Qwen3-TTS) y voces de referencia en `voz/voces/`.      |
 | `public/audio/`          | `<guion>.wav` + `<guion>.json` (palabras y cues).                    |
-| `public/formatos/`       | Póster y miniatura animada de cada formato (los genera `npm run formatos:thumbs`). |
+| `public/formatos/`       | Póster, miniatura animada y un fotograma del vídeo final de cada formato (los genera `npm run formatos:thumbs`). |
 | `public/models`, `hdri`  | Assets 3D. Vacías por defecto: todo lo incluido es procedural.       |
 | `references/`            | Imágenes de referencia para comparar (ver `references/README.md`).   |
 | `out/`                   | Renders. No se sube a git.                                           |
@@ -99,7 +101,8 @@ su luz y su postprocesado. No es un color ni un filtro.
   cuáles y por qué, y propón uno.
 - El formato se indica en la cabecera del guion: `formato: datos`.
 - Si ninguno encaja, no fuerces el más parecido: crea uno nuevo (sección 6).
-- La web los enseña en `/galeria`; el botón «Usar este formato» copia un
+- La web los enseña en `/galeria`, donde se prueban con otro título y otros
+  colores («Ponle lo tuyo»); el botón «Usar este formato» copia un
   encargo con los parámetros que hay que rellenar. Cuando el usuario pegue ese
   texto, es el punto de partida: pregunta solo por lo que falte.
 
@@ -138,9 +141,21 @@ npm run stills -- --guion=<x>     5. Fotogramas de revisión a calidad final →
 npm run reel -- <x>               6. out/<x>-master.mp4 (2160×3840) + out/<x>-instagram.mp4 (1080×1920)
 ```
 
+- Vídeo en inglés: `idioma: en` en la cabecera y los textos en inglés; la
+  escena escribe entonces 12,800 en vez de 12.800, y Whisper escucha en
+  inglés. Los narradores hablan español: hace falta una locución (`--audio`).
 - Los parámetros propios de cada formato (nombre del producto, lista de
   datos, capas…) van en la cabecera del guion; las listas y objetos, como
   JSON en una línea. Qué acepta cada uno: `formatos/README.md`.
+- Sin tarjeta gráfica (una sesión en la nube) o sin ordenador: el flujo
+  `render` de GitHub Actions dibuja un guion que ya esté en el repositorio, con
+  otro título y otros colores si se piden, y deja el MP4 en la ejecución
+  (borrador, unos 2 minutos; final, unos 10). Lo dibuja un Mac con gráfica.
+- «Descargar el vídeo», en la página de cada formato, hace el MP4 en el propio
+  navegador (`src/galeria/formato/Export.tsx`, `@remotion/web-renderer`), con
+  la calidad de un borrador y sin voz. Una escena nueva tiene que salir bien
+  también por ahí: lo que dependa de si se está renderizando se pregunta con
+  `useRemotionEnvironment()`, nunca con `getRemotionEnvironment()`.
 - `npm run studio` abre Remotion Studio para tocar textos, colores y
   parámetros a mano en la barra lateral.
 - `npm run voz -- <x> --prueba` usa la voz de Windows: sirve para probar todo
@@ -254,9 +269,11 @@ Un formato son estas piezas. Copia las de uno que se parezca.
    con `<ReelTitle>`. Su esquema zod en `src/remotion/schema.ts` amplía
    `baseFields` con los parámetros del formato. Dos composiciones en
    `Root.tsx` (`<Id>` y `<Id>Horizontal`) con `defaultProps` escritos ahí
-   mismo (iguales al `ejemplo` del formato).
-5. `src/app/galeria/[formato]/players.ts`: añade su cargador para la vista en
-   directo.
+   mismo (iguales al `ejemplo` del formato). Su `build` deja las refs en
+   `timeline.data`: de ahí salen los nombres de «La timeline por dentro» de la
+   galería.
+5. `src/galeria/formato/players.ts`: añade su cargador para la vista en
+   directo, y en `FormatLive.tsx` el archivo de su timeline (`TIMELINE_FILES`).
 6. Texto que acompaña al 3D (etiquetas, contadores): DOM dentro de
    `<ReelShell>`, con `data-mf="…"`, animado por la timeline. Un contador se
    anima con un tween de GSAP sobre `textContent` con `snap`. Una etiqueta
@@ -289,7 +306,11 @@ Un formato son estas piezas. Copia las de uno que se parezca.
     («la azotea a un tercio del borde de arriba, vista desde la izquierda a la
     altura de la rodilla»): la misma receta da la cámara buena en los dos
     formatos de pantalla.
-11. `guiones/<id>.md`: guion de ejemplo con todas sus marcas y parámetros.
+11. `guiones/<id>.md`: guion de ejemplo con todas sus marcas y parámetros, y su
+    versión en inglés en `guiones/en/<id>.md` (`idioma: en`). Los textos del
+    formato en inglés van en `src/i18n/formats.ts`. Si la escena escribe algo
+    por su cuenta (una fecha, una cifra, un botón), que lo haga en el `idioma`
+    del vídeo. `npm test` avisa si falta algo o si un texto no cabe.
 12. Nota de la sección 7 y revisión de la sección 8 en 9:16 **y** en 16:9, con
     el ejemplo y con al menos otro juego de parámetros y de colores (uno de
     fondo claro).
@@ -461,7 +482,10 @@ hecha. Hacen falta las dos. Detalle y valores de partida en
   con fondo claro; nada depende de un color escrito a mano en la escena.
 - **Rendimiento web:** canvas con carga diferida, `PerformanceMonitor` +
   `AdaptiveDpr`, DPR ≤ 1,5, pausa fuera de pantalla, vídeo/póster de reserva
-  generados (`npm run web:fallback`), `prefers-reduced-motion` respetado.
+  generados (`npm run web:fallback`), `prefers-reduced-motion` respetado. En la
+  galería solo se dibuja cuando cambia el fotograma (`frameloop="demand"`): si
+  una pieza cambia la imagen por su cuenta, fuera de React y de la timeline,
+  tiene que pedir otro dibujo con `useNudge`.
 
 ## 10. Referencias
 

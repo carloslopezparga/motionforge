@@ -31,6 +31,7 @@ export const ProductoVideo: React.FC<ProductoProps> = ({
   logo,
   pantalla,
   notas,
+  idioma,
 }) => {
   const layout = useReelLayout();
   const { tall, k, duration } = layout;
@@ -41,8 +42,8 @@ export const ProductoVideo: React.FC<ProductoProps> = ({
   );
   const look = useMemo(() => patchLook(format.look, ajustes), [ajustes]);
   const params = useMemo<ProductoParams>(
-    () => ({ producto, nombre, eslogan, detalle, logo, pantalla }),
-    [producto, nombre, eslogan, detalle, logo, pantalla],
+    () => ({ producto, nombre, eslogan, detalle, logo, pantalla, idioma }),
+    [producto, nombre, eslogan, detalle, logo, pantalla, idioma],
   );
   // The list arrives as a new array on every render: key it on its content.
   const notesKey = JSON.stringify(notas ?? []);

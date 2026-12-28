@@ -3,6 +3,7 @@ import path from "node:path";
 // The same parser the render scripts use, so a header means the same here.
 import { parseGuion, propsFromMeta } from "../../scripts/lib/guion-text.mjs";
 import { FORMATS, isFormatId, type Colors, type FormatId } from "../formats";
+import type { Lang } from "../i18n/lang";
 
 /** A [[marca]] or a run of spoken words, in reading order. */
 export type GuionSegment = { marca: string } | { texto: string };
@@ -14,8 +15,10 @@ export type GuionSegment = { marca: string } | { texto: string };
  * user's own videos and stay out of the gallery.
  */
 export type Plantilla = {
-  /** File name without ".md": what `npm run reel -- <id>` takes. */
+  /** The same in both languages: the name of the file, without folder or ".md". */
   id: string;
+  /** What `npm run reel -- <archivo>` takes: `datos`, or `en/datos` in English. */
+  archivo: string;
   nombre: string;
   formato: FormatId;
   colores: Colors;
@@ -28,18 +31,22 @@ export type Plantilla = {
 
 // Read at build time (every gallery page is static), from the project root.
 const GUIONES = path.join(process.cwd(), "guiones");
+/** The English ones have a folder of their own, with the same names. */
+const FOLDER: Record<Lang, string> = { es: "", en: "en/" };
 
-let cache: Plantilla[] | null = null;
+const cache: Partial<Record<Lang, Plantilla[]>> = {};
 
-/** Every template, read once per build. The format's own example goes first. */
-export const allPlantillas = (): Plantilla[] => {
-  if (cache) return cache;
+/** Every template of that language, read once per build. The format's own example goes first. */
+export const allPlantillas = (lang: Lang): Plantilla[] => {
+  const known = cache[lang];
+  if (known) return known;
 
   const found: Plantilla[] = [];
-  for (const file of readdirSync(GUIONES)) {
+  for (const file of readdirSync(path.join(GUIONES, FOLDER[lang]))) {
     if (!file.endsWith(".md") || file === "README.md") continue;
     const id = file.slice(0, -3);
-    const parsed = parseGuion(readFileSync(path.join(GUIONES, file), "utf8"));
+    const archivo = `${FOLDER[lang]}${id}`;
+    const parsed = parseGuion(readFileSync(path.join(GUIONES, `${archivo}.md`), "utf8"));
     const nombre = parsed.meta.plantilla?.trim();
     const { formato, props } = propsFromMeta(parsed.meta);
     if (!nombre || !isFormatId(formato)) continue;
@@ -54,6 +61,7 @@ export const allPlantillas = (): Plantilla[] => {
 
     found.push({
       id,
+      archivo,
       nombre,
       formato,
       colores: {
@@ -72,9 +80,9 @@ export const allPlantillas = (): Plantilla[] => {
     plantilla.id === plantilla.formato || plantilla.id === "demo" ? 0 : 1;
   found.sort((a, b) => first(a) - first(b) || a.id.localeCompare(b.id, "es"));
 
-  cache = found;
+  cache[lang] = found;
   return found;
 };
 
-export const plantillasDe = (formato: FormatId): Plantilla[] =>
-  allPlantillas().filter((plantilla) => plantilla.formato === formato);
+export const plantillasDe = (lang: Lang, formato: FormatId): Plantilla[] =>
+  allPlantillas(lang).filter((plantilla) => plantilla.formato === formato);

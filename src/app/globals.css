@@ -4,8 +4,10 @@
  * Design tokens. Shared by the website (Next.js) and the videos (Remotion):
  * both bundles import this file.
  *
- * The font variables (--font-mf-*) are set by next/font on the website and by
- * src/remotion/remotion.css in videos; both point at the files in public/fonts.
+ * The videos write in --font-mf-*: faces that src/remotion/lib/fonts.ts loads
+ * under these names, in a render and in the live player. The scene of the home
+ * page has them from next/font (src/portada/fonts.ts). They are all the files
+ * in public/fonts.
  */
 @theme inline {
   /* Site type follows the shared design system (.design/DESIGN.md): Syne for
@@ -29,6 +31,8 @@
 
 :root {
   color-scheme: dark;
+  --font-mf-display: "MF Display";
+  --font-mf-sans: "MF Sans";
   /* Side margin of every section. */
   --mf-gutter: clamp(1.25rem, 4.5vw, 4.5rem);
   /* Design system: one radius and one stroke for every boxed surface. */
@@ -360,6 +364,79 @@ body {
       transform: translateY(-100%);
     }
   }
+}
+
+/* The final video laid over the live one (galeria/formato/Compare.tsx). `--at`
+ * is where one ends and the other starts. */
+.mf-compare,
+.mf-compare > * {
+  position: absolute;
+}
+
+.mf-compare,
+.mf-compare > :is(img, input) {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mf-compare {
+  cursor: ew-resize;
+  /* Sideways it moves the bar; up and down, the page. */
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.mf-compare > img {
+  object-fit: cover;
+  clip-path: inset(0 0 0 var(--at));
+}
+
+.mf-compare > input {
+  margin: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.mf-compare > span {
+  bottom: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-bone);
+  background: color-mix(in srgb, var(--color-soot) 85%, transparent);
+  pointer-events: none;
+}
+
+.mf-compare > .mf-compare-bar {
+  top: 0;
+  bottom: 0;
+  left: var(--at);
+  width: 2px;
+  padding: 0;
+  margin-left: -1px;
+  background: var(--color-bone);
+}
+
+.mf-compare-bar::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  font: 600 1.25rem/1 var(--font-sans);
+  color: var(--color-soot);
+  content: "\2039\2009\203a";
+  background: var(--color-bone);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.mf-compare > input:focus-visible + .mf-compare-bar::after {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 3px;
 }
 
 /* The timeline of a format, drawn (galeria/[formato]/timeline). `--t` is the
@@ -722,6 +799,28 @@ fieldset:disabled .mf-tool {
 }
 
 /* The slider is the ruler of the home page with a handle. */
+/* How far something is, as a thin bar of the accent. */
+.mf-progress {
+  height: 0.25rem;
+  overflow: hidden;
+  appearance: none;
+  background: var(--color-iron);
+  border: 0;
+  border-radius: 999px;
+}
+
+.mf-progress::-webkit-progress-bar {
+  background: var(--color-iron);
+}
+
+.mf-progress::-webkit-progress-value {
+  background: var(--color-ember);
+}
+
+.mf-progress::-moz-progress-bar {
+  background: var(--color-ember);
+}
+
 .mf-range {
   --mf-at: 0%;
   height: 2.75rem;

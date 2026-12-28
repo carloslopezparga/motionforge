@@ -7,8 +7,6 @@ import path from "node:path";
 import { root } from "./cli.mjs";
 import { parseGuion, propValue, propsFromMeta } from "./guion-text.mjs";
 
-export { propValue };
-
 export const guionPath = (name) => path.join(root, "guiones", `${name}.md`);
 
 /**
@@ -21,6 +19,15 @@ export const readGuion = (name) => {
   if (!existsSync(file)) return null;
   return parseGuion(readFileSync(file, "utf8"));
 };
+
+/** `--prop.titulo="Hola\nmundo"`: one field of the video changed without touching the script (`\n` breaks the line). */
+export const propsFromFlags = (args = process.argv.slice(2)) =>
+  Object.fromEntries(
+    args.flatMap((arg) => {
+      const match = arg.match(/^--prop\.([\w-]+)=([\s\S]*)$/);
+      return match ? [[match[1], propValue(match[1], match[2].replaceAll("\\n", "\n"))]] : [];
+    }),
+  );
 
 /**
  * Turns a script header into the input props of its video (see

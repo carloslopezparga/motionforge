@@ -1,3 +1,4 @@
+import type { Lang } from "../i18n/lang";
 import type { FormatMeta } from "./types";
 
 /** What the big counter of the "datos" format counts to. */
@@ -64,29 +65,31 @@ export const resolveDatos = (datos: readonly number[], contador: ContadorKind): 
   };
 };
 
-const formatters = new Map<number, Intl.NumberFormat>();
+const formatters = new Map<string, Intl.NumberFormat>();
 
-/** A figure the Spanish way: 12.800 · 3,5 */
-export const formatNumber = (value: number, decimals = 0): string => {
-  let formatter = formatters.get(decimals);
+/** A figure as each language writes it: 12.800 · 3,5 or 12,800 · 3.5 */
+export const formatNumber = (value: number, decimals = 0, lang: Lang = "es"): string => {
+  const key = `${lang}-${decimals}`;
+  let formatter = formatters.get(key);
   if (!formatter) {
-    formatter = new Intl.NumberFormat("es-ES", {
+    formatter = new Intl.NumberFormat(lang === "es" ? "es-ES" : "en-GB", {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
       // Spanish only groups from five digits on by default; a counter reads
       // better if 1.200 and 12.800 are written alike.
       useGrouping: "always",
     } as Intl.NumberFormatOptions);
-    formatters.set(decimals, formatter);
+    formatters.set(key, formatter);
   }
   return formatter.format(value);
 };
 
-/** The same, short enough for the label of a tower: 128 k · 1,3 M */
-export const formatCompact = (value: number, decimals = 0): string => {
-  if (value >= 1e6) return `${formatNumber(value / 1e6, 1).replace(/,0$/, "")} M`;
-  if (value >= 1e5) return `${formatNumber(value / 1e3, 0)} k`;
-  return formatNumber(value, decimals);
+/** The same, short enough for the label of a tower: 128 k · 1,3 M or 128k · 1.3M */
+export const formatCompact = (value: number, decimals = 0, lang: Lang = "es"): string => {
+  const space = lang === "es" ? " " : "";
+  if (value >= 1e6) return `${formatNumber(value / 1e6, 1, lang).replace(/[,.]0$/, "")}${space}M`;
+  if (value >= 1e5) return `${formatNumber(value / 1e3, 0, lang)}${space}k`;
+  return formatNumber(value, decimals, lang);
 };
 
 /**

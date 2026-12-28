@@ -3,8 +3,8 @@ import { cancelRender, continueRender, delayRender, staticFile } from "remotion"
 
 /**
  * The same three font files the website uses (public/fonts, SIL OFL).
- * The family names match the CSS variables set in ../remotion.css, so shared
- * components can simply use `font-family: var(--font-mf-display)`.
+ * The family names match the CSS variables of globals.css and ../remotion.css,
+ * so shared components can simply use `font-family: var(--font-mf-display)`.
  */
 const FONTS = [
   { family: "MF Display", file: "BigShouldersDisplay-latin.woff2", weight: "100 900" },
@@ -30,3 +30,6 @@ export const loadFonts = () => {
     .then(() => continueRender(handle))
     .catch((error) => cancelRender(error));
 };
+
+/** Settles when the faces can be measured, and at once if nobody asked for them. */
+export const fontsReady = (): Promise<unknown> => loading ?? Promise.resolve();
