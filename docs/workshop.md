@@ -18,10 +18,12 @@ npm run taller -- ../carloslopezparga/out/web kiln
 
 ## Add a machine
 
-1. Bring it with the commands above. Add its picture and its loop to `public/taller/` too: `<id>.webp` and `<id>.avif`.
+1. Bring it with the commands above. Add its picture and its loop to `public/taller/` too: `<id>.webp` and `<id>.avif`. The card for sharing a link goes in `og/<id>.jpg`, at 1200 × 630.
 2. Add it to `src/taller/types.ts` (`MachineId`) and to `src/taller/machines.ts`: repository, height and, for each part, where its number goes, where to look at it from and which file does that job. Coordinates are Blender's.
 3. Write its texts in `src/taller/content.ts`, in Spanish and in English. A plan is told as a plan, and every figure comes from its repository.
 4. Look at it part by part in `/workshop/<slug>`, on a computer and at 375 px wide.
+
+Under a machine there can be something to try: `src/taller/extras/` has a calculator with the model of Quant Vol Stack, and the way into a report of Job Hunt Copilot (`public/demo/`). `extra`, in `src/taller/content.ts`, puts its link at the top of the page.
 
 ## Why it runs smoothly
 
@@ -29,7 +31,7 @@ npm run taller -- ../carloslopezparga/out/web kiln
 - Repeated parts (the balls of air, the ones that roll down the sheets) are drawn in one go.
 - It only draws when something changes. A stopped machine costs nothing.
 - Below 26 frames per second it draws fewer pixels. A phone saving battery runs at 30 and stays as it is.
-- Without WebGL there is the picture, and every text is still there.
+- Without WebGL there is the loop that Blender rendered, and every text is still there.
 
 ## Take it out of your copy of the template
 
