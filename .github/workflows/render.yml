@@ -30,7 +30,7 @@ on:
       maquina:
         description: "Computer"
         type: choice
-        options: ["Mac: with a graphics card, if there is one free", "Linux: never waits, only for drafts"]
+        options: ["Mac: with a graphics card, if there is one free", "Linux: never waits, about seven minutes, only for drafts"]
 
 permissions:
   contents: read

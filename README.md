@@ -99,7 +99,7 @@ Every command is listed in [Commands](#commands).
 ### With nothing installed
 
 - **In your browser.** Open [a format](https://motionforge-gamma.vercel.app/gallery/producto#lo-tuyo), write your title, change what is in the scene (the brand on the can, the name on the neon sign, the figure of each tower), pick your colours and press "Download the video". Your own browser draws it frame by frame and hands you a 1080×1920 (or 1920×1080) MP4. Nothing is uploaded. "Send a link to this video" gives an address that opens with all of that in it.
-- **On GitHub.** Fork the repository, open *Actions → [render](https://github.com/carloslopezparga/motionforge/actions/workflows/render.yml) → Run workflow* and pick a script; it can have another title and other colours. Two minutes later the MP4 is at the foot of the run, drawn on one of GitHub's Macs, which have a graphics card. This way takes scripts with a voice and the final quality, in about ten minutes.
+- **On GitHub.** Fork the repository, open *Actions → [render](https://github.com/carloslopezparga/motionforge/actions/workflows/render.yml) → Run workflow* and pick a script; it can have another title and other colours. Two minutes later the MP4 is at the foot of the run, drawn on one of GitHub's Macs, which have a graphics card. This way takes scripts with a voice and the final quality, in about ten minutes. When the Macs are all taken, choose Linux: a draft is ready in about seven.
 
 ## Architecture
 
