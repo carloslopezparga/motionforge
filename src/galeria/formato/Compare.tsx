@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type PointerEvent } from "react";
 import type { FormatId } from "../../formats";
 import { mediaOf, type Lang } from "../../i18n/lang";
 import type { Words } from "../words";
@@ -14,18 +14,35 @@ export const FINAL_FRAME: Record<FormatId, number> = final;
  * over it, the one `npm run reel` makes at final quality. The bar uncovers one
  * or the other, and nothing should jump when it goes by.
  *
- * The whole picture is the handle: it is a slider, so the keyboard works too.
+ * The whole picture is the handle. For the keyboard and for screen readers
+ * there is a slider under it, which a finger does not use: on an iPhone it only
+ * answers when it is taken by its thumb.
  */
 export function Compare({ lang, words, formatId }: { lang: Lang; words: Words["comparar"]; formatId: FormatId }) {
   const [at, setAt] = useState(50);
   const [ready, setReady] = useState(false);
+  const slide = (event: PointerEvent<HTMLDivElement>) => {
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    setAt(Math.min(100, Math.max(0, ((event.clientX - left) / width) * 100)));
+  };
   return (
-    <div className="mf-compare" style={{ "--at": `${at}%` } as CSSProperties}>
+    <div
+      className="mf-compare"
+      style={{ "--at": `${at}%` } as CSSProperties}
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        slide(event);
+      }}
+      onPointerMove={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) slide(event);
+      }}
+    >
       {/* Already the right size: next/image adds nothing here. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={mediaOf(lang, `${formatId}-final.webp`)}
         alt=""
+        draggable={false}
         onLoad={() => setReady(true)}
         style={{ visibility: ready ? "visible" : "hidden" }}
       />
