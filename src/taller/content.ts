@@ -222,7 +222,7 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
         ingresos: {
           titulo: "Cuadro de ingresos",
           texto:
-            "En validación. Antes, dos hojas, una al lado de la otra. Ahora las facturas se cruzan con Finanzas una a una, y cada diferencia le llega a quien puede resolverla. El aviso se cierra solo cuando las dos coinciden.",
+            "En validación. Antes, dos hojas, una al lado de la otra. Ahora las facturas se cruzan con Finanzas una a una, y cada diferencia le llega a quien puede resolverla. El aviso se cierra por sí solo en cuanto las dos coinciden.",
         },
         contrato: {
           titulo: "Ingresos según contrato",
