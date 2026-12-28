@@ -1,42 +1,25 @@
 <!doctype html><meta charset="utf-8"><title>sonda</title><p id="p">…</p>
 <script>
 const say = (error) => (error ? `${error.name}: ${error.message}` : "");
-const paint = (context, w, h) => { const g = context.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#f50"); g.addColorStop(1, "#05f"); context.fillStyle = g; context.fillRect(0, 0, w, h); context.fillStyle = "#fff"; context.fillRect(w / 4, h / 4, w / 2, 20); };
-const offscreen = (w, h, options) => { const canvas = new OffscreenCanvas(w, h); const context = canvas.getContext("2d", options); paint(context, w, h); return canvas; };
-const element = (w, h, options) => { const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h; paint(canvas.getContext("2d", options), w, h); return canvas; };
-const gl = () => { const canvas = new OffscreenCanvas(1080, 1920); const context = canvas.getContext("webgl2", { preserveDrawingBuffer: true }); context.clearColor(1, .3, 0, 1); context.clear(context.COLOR_BUFFER_BIT); return canvas; };
+const W = 1080, H = 1920;
+const paint = (context) => { context.fillStyle = "#ff5500"; context.fillRect(0, 0, W, H); context.fillStyle = "#0055ff"; context.fillRect(0, H / 2, W, H / 2); };
+const offscreen = (options) => { const canvas = new OffscreenCanvas(W, H); const context = canvas.getContext("2d", options); paint(context); return canvas; };
+const element = (options) => { const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H; paint(canvas.getContext("2d", options)); return canvas; };
+const webgl = (make) => { const canvas = make(); canvas.width = W; canvas.height = H; const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true }); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, W, H / 2); gl.clearColor(0, 1 / 3, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.scissor(0, H / 2, W, H / 2); gl.clearColor(1, 1 / 3, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return canvas; };
+const cpu = () => new OffscreenCanvas(W, H).getContext("2d", { willReadFrequently: true });
+const colors = (context) => [[10, 10], [10, H - 10]].map(([x, y]) => [...context.getImageData(x, y, 1, 1).data].slice(0, 3).join(",")).join(" | ");
+const encode = async (frame) => { let chunks = 0, fail = null; const encoder = new VideoEncoder({ output: () => chunks++, error: (error) => (fail = error) }); encoder.configure({ codec: "avc1.640028", width: W, height: H, bitrate: 8e6, framerate: 30 }); encoder.encode(frame, { keyFrame: true }); frame.close(); await encoder.flush().catch((error) => (fail ??= error)); if (encoder.state !== "closed") encoder.close(); return fail ? "✗ " + say(fail) : `✓ ${chunks}`; };
+const copied = async (source) => { const context = cpu(); context.drawImage(source, 0, 0); const seen = colors(context); return `${seen} · fotograma ${await encode(new VideoFrame(context.canvas, { timestamp: 0 }))}`; };
 const TRIES = {
-  "offscreen 1080×1920": () => new VideoFrame(offscreen(1080, 1920), { timestamp: 0 }),
-  "offscreen 1080×1920 sin alfa": () => new VideoFrame(offscreen(1080, 1920, { alpha: false }), { timestamp: 0 }),
-  "offscreen 1080×1920 willReadFrequently": () => new VideoFrame(offscreen(1080, 1920, { willReadFrequently: true }), { timestamp: 0 }),
-  "offscreen 320×240": () => new VideoFrame(offscreen(320, 240), { timestamp: 0 }),
-  "offscreen webgl2": () => new VideoFrame(gl(), { timestamp: 0 }),
-  "canvas 1080×1920": () => new VideoFrame(element(1080, 1920), { timestamp: 0 }),
-  "canvas 1080×1920 willReadFrequently": () => new VideoFrame(element(1080, 1920, { willReadFrequently: true }), { timestamp: 0 }),
-  "canvas 320×240": () => new VideoFrame(element(320, 240), { timestamp: 0 }),
-  "bitmap de offscreen": async () => new VideoFrame(await createImageBitmap(offscreen(1080, 1920)), { timestamp: 0 }),
-  "transferToImageBitmap": () => new VideoFrame(offscreen(1080, 1920).transferToImageBitmap(), { timestamp: 0 }),
-  "píxeles RGBA": () => { const canvas = offscreen(1080, 1920); const { data } = canvas.getContext("2d").getImageData(0, 0, 1080, 1920); return new VideoFrame(data, { format: "RGBA", codedWidth: 1080, codedHeight: 1920, timestamp: 0 }); },
-  "píxeles BGRX": () => new VideoFrame(new Uint8Array(1080 * 1920 * 4).fill(120), { format: "BGRX", codedWidth: 1080, codedHeight: 1920, timestamp: 0 }),
+  "leer un offscreen": () => colors(offscreen().getContext("2d")),
+  "leer un canvas": () => colors(element().getContext("2d")),
+  "leer un canvas de CPU": () => colors(element({ willReadFrequently: true }).getContext("2d")),
+  "offscreen → CPU": () => copied(offscreen()),
+  "canvas → CPU": () => copied(element()),
+  "canvas WebGL → CPU": () => copied(webgl(() => document.createElement("canvas"))),
+  "offscreen WebGL → CPU": () => copied(webgl(() => new OffscreenCanvas(W, H))),
+  "canvas WebGL → offscreen → CPU": () => { const middle = new OffscreenCanvas(W, H); middle.getContext("2d").drawImage(webgl(() => document.createElement("canvas")), 0, 0); return copied(middle); },
+  "canvas.toDataURL": () => element().toDataURL("image/png").length,
 };
-window.run = async () => {
-  const out = {};
-  for (const [name, make] of Object.entries(TRIES)) {
-    const t0 = performance.now();
-    try {
-      const frame = await make();
-      out[name] = `✓ ${frame.format} ${frame.codedWidth}×${frame.codedHeight} ${(performance.now() - t0).toFixed(1)} ms`;
-      // Does it encode, too?
-      const config = { codec: "avc1.640028", width: frame.codedWidth, height: frame.codedHeight, bitrate: 8e6, framerate: 30 };
-      let chunks = 0, fail = null;
-      const encoder = new VideoEncoder({ output: () => chunks++, error: (error) => (fail = error) });
-      encoder.configure(config); encoder.encode(frame, { keyFrame: true }); frame.close();
-      await encoder.flush().catch((error) => (fail ??= error));
-      out[name] += fail ? ` · codifica ✗ ${say(fail)}` : ` · codifica ✓ ${chunks}`;
-      if (encoder.state !== "closed") encoder.close();
-    } catch (error) { out[name] = (out[name] ? out[name] + " · " : "") + "✗ " + say(error); }
-  }
-  document.getElementById("p").textContent = "hecho";
-  return out;
-};
+window.run = async () => { const out = {}; for (const [name, make] of Object.entries(TRIES)) { const t0 = performance.now(); try { out[name] = `✓ ${await make()} · ${(performance.now() - t0).toFixed(0)} ms`; } catch (error) { out[name] = "✗ " + say(error); } } return out; };
 </script>
