@@ -392,6 +392,7 @@ export const UI = {
       racks: [{ a: "#evoluciona", texto: "Evoluciona uno" }],
       slices: [
         { a: "#precio", texto: "Ponle precio tú" },
+        { a: "#backtest", texto: "Explora el backtest" },
         { a: "#panel", texto: "Abre el panel" },
       ],
       sorter: [
@@ -449,6 +450,7 @@ export const UI = {
       racks: [{ a: "#evoluciona", texto: "Evolve one" }],
       slices: [
         { a: "#precio", texto: "Price it yourself" },
+        { a: "#backtest", texto: "Explore the backtest" },
         { a: "#panel", texto: "Open the dashboard" },
       ],
       sorter: [
