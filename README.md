@@ -75,7 +75,7 @@ The motion is worked out once in Blender and played by the rules of this templat
 
 ## Run it
 
-Requirements: Node 20+ and ffmpeg in your `PATH`. A [voice](docs/voice.md) also needs Python 3.10+ and a [Modal](https://modal.com) account, or a narration of yours.
+Requirements: Node 20.19+ and ffmpeg in your `PATH`. A [voice](docs/voice.md) also needs Python 3.10+ and a [Modal](https://modal.com) account, or a narration of yours.
 
 ```bash
 npm install
