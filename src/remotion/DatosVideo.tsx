@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, type CSSProperties } from "react";
 import { datos as format, formatCompact, formatNumber, resolveDatos } from "../formats/datos";
 import { patchLook, resolvePalette } from "../formats/palette";
 import { Datos, type DatosParams } from "../scenes/Datos";
+import { noteSide, towerHeight } from "../scenes/datos/city";
 import { DATOS_CUES, buildDatos, type DatosThree, type DatosTimelineParams } from "../timelines/datos";
 import { collectSceneDom, cuesFromVoice } from "../timelines/shared";
 import { Callout } from "./lib/Callout";
@@ -90,8 +91,7 @@ export const DatosVideo: React.FC<DatosProps> = ({
   const symbol = unit.length > 0 && unit.length <= 2;
   const total = formatNumber(data.steps[data.steps.length - 1] ?? 0, data.decimals, idioma);
   const note = nota.trim();
-  // The note leaves the tower towards the rest of the row, where there is room.
-  const side = data.hero >= (data.values.length - 1) / 2 ? -1 : 1;
+  const side = noteSide(data.heights.map(towerHeight), data.hero);
 
   // --- Tower labels --------------------------------------------------------------
   const longest = Math.max(...data.values.map((value) => formatCompact(value, data.decimals, idioma).length));

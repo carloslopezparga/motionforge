@@ -17,6 +17,8 @@ import { Compare, FINAL_FRAME } from "./Compare";
 import type { Cues } from "./cues";
 import type { Tuned } from "./LookTuner";
 import { Export } from "./Export";
+import { asProps, FIELDS } from "./fields";
+import { FieldsForm } from "./FieldsForm";
 import { LivePlayer } from "./LivePlayer";
 import { Timeline } from "./timeline/Timeline";
 import { fileName, readOwn, writeOwn, type Own } from "./own";
@@ -84,6 +86,7 @@ export function FormatLive({
 }) {
   const words = WORDS[lang];
   const formatId = format.id as FormatId;
+  const fields = FIELDS[formatId];
   const here = pathOf("galeria", lang, formatId);
   const [shape, setShape] = useState<keyof typeof SIZES>("vertical");
   /** No live 3D here: the player shows the clip, which only exists in 16:9. */
@@ -97,8 +100,8 @@ export function FormatLive({
   /** They may have come in the address, in a link somebody sent. */
   const dropOwn = useCallback(() => {
     setOwn({});
-    changeQuery((query) => writeOwn({}, query));
-  }, []);
+    changeQuery((query) => writeOwn({}, fields, query));
+  }, [fields]);
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
@@ -106,8 +109,8 @@ export function FormatLive({
     const wanted = query.get("plantilla");
     if (wanted && plantillas.some((plantilla) => plantilla.id === wanted)) setPlantillaId(wanted);
     if (query.get("formato") === "16:9") setShape("horizontal");
-    setOwn(readOwn(query));
-  }, [plantillas]);
+    setOwn(readOwn(query, fields));
+  }, [plantillas, fields]);
 
   /** The [[mark]] the video is at. Only changes when the video gets to another one. */
   const [mark, setMark] = useState<string | null>(null);
@@ -158,10 +161,10 @@ export function FormatLive({
   /** While somebody writes, the video waits with the title in place. */
   const still = (cues.titulo ?? 0) + 1.2;
   const onText = useCallback(
-    (writing: boolean) => {
+    (writing: boolean, at = still) => {
       if (writing) {
         // In this order: a jump made while playing goes on playing afterwards.
-        player.current?.seekTo(Math.round(still * FPS));
+        player.current?.seekTo(Math.round(at * FPS));
         player.current?.pause();
       } else if (!isCalm()) player.current?.play();
     },
@@ -200,11 +203,12 @@ export function FormatLive({
   }, [choose, formatId, plantillas]);
 
   const inputProps = useMemo(() => {
-    const { colores, ...text } = shownOwn;
+    const { colores, campos, ...text } = shownOwn;
+    const content: Record<string, unknown> = { ...format.ejemplo, ...plantilla?.contenido };
     return {
-      ...format.ejemplo,
-      ...plantilla?.contenido,
+      ...content,
       ...text,
+      ...asProps(fields, campos ?? {}, content),
       // No voice: the preview plays silent, at the format's default beats.
       guion: "",
       narrador: format.narradorSugerido,
@@ -214,7 +218,7 @@ export function FormatLive({
       ...(tuned?.colors ?? colores ?? plantilla?.colores ?? format.colores),
       ajustes: tuned?.ajustes ?? null,
     };
-  }, [format, lang, plantilla, tuned, shownOwn]);
+  }, [fields, format, lang, plantilla, tuned, shownOwn]);
 
   /** What the form shows: the template's, until somebody changes it. */
   const content: Record<string, unknown> = { ...format.ejemplo, ...plantilla?.contenido };
@@ -223,21 +227,22 @@ export function FormatLive({
     subtitulo: own.subtitulo ?? String(content.subtitulo ?? ""),
     colores: own.colores ?? plantilla?.colores ?? format.colores,
   };
+  const ownProps = asProps(fields, own.campos ?? {}, content);
 
-  /** This page, with this title and these colours. */
+  /** This page, with all that has been changed in it. */
   const linkToMine = useCallback(() => {
     const url = new URL(window.location.href);
     url.hash = "";
     url.searchParams.delete("ajustes");
-    writeOwn(own, url.searchParams);
+    writeOwn(own, fields, url.searchParams);
     return url.href;
-  }, [own]);
+  }, [fields, own]);
 
   const size = SIZES[clip ? "horizontal" : shape];
   const { titulo, subtitulo, colores } = mine;
   const prompt = buildPrompt(
     format,
-    plantilla ? { ...plantilla, colores, contenido: { ...plantilla.contenido, titulo, subtitulo } } : undefined,
+    plantilla ? { ...plantilla, colores, contenido: { ...plantilla.contenido, titulo, subtitulo, ...ownProps } } : undefined,
     lang,
   );
 
@@ -446,6 +451,21 @@ export function FormatLive({
               <Yours
                 words={words}
                 {...mine}
+                own={
+                  fields.length > 0 ? (
+                    <FieldsForm
+                      fields={fields}
+                      words={words}
+                      written={own.campos ?? {}}
+                      shown={{ ...content, ...ownProps }}
+                      onChange={(part) => {
+                        setComparing(false);
+                        setOwn((now) => ({ ...now, campos: { ...now.campos, ...part } }));
+                      }}
+                      onText={onText}
+                    />
+                  ) : null
+                }
                 changed={Object.keys(own).length > 0}
                 onChange={(part) => {
                   setComparing(false);

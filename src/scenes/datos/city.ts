@@ -65,6 +65,20 @@ export const towerHeight = (share: number): number => {
   return Math.round(wanted / FLOOR) * FLOOR;
 };
 
+/**
+ * Side of the highlighted tower its note leaves to: towards the rest of the
+ * row, where the camera keeps room for it. Unless the next tower is about as
+ * tall, and the note would be written on its wall: then, the lower side.
+ */
+export const noteSide = (heights: readonly number[], hero: number): -1 | 1 => {
+  const inwards = hero >= (heights.length - 1) / 2 ? -1 : 1;
+  const outwards = inwards < 0 ? 1 : -1;
+  const next = (side: number) => heights[hero + side] ?? 0;
+  // From there up, its roof and its own figure are at the height of the note.
+  const crowded = next(inwards) > heights[hero] * 0.7;
+  return crowded && next(outwards) < next(inwards) ? outwards : inwards;
+};
+
 export type Block = {
   x: number;
   z: number;

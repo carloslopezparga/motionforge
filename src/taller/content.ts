@@ -401,7 +401,7 @@ export const UI = {
       ],
       forge: [
         { a: "/galeria/revelado", texto: "Salta de golpe en golpe" },
-        { a: "/galeria/revelado#lo-tuyo", texto: "Ponle tu título y tus colores" },
+        { a: "/galeria/maqueta#lo-tuyo", texto: "Pon tu nombre en neón" },
         { a: "/galeria/revelado#timeline", texto: "Abre su timeline" },
       ],
       kiln: [{ a: "https://oleacarb.vercel.app/#simulador", texto: "Abre el simulador" }],
@@ -458,7 +458,7 @@ export const UI = {
       ],
       forge: [
         { a: "/gallery/revelado", texto: "Jump from beat to beat" },
-        { a: "/gallery/revelado#lo-tuyo", texto: "Give it your title and colours" },
+        { a: "/gallery/maqueta#lo-tuyo", texto: "Put your name in neon" },
         { a: "/gallery/revelado#timeline", texto: "Open its timeline" },
       ],
       kiln: [{ a: "https://oleacarb.vercel.app/en#simulador", texto: "Open the simulator" }],
