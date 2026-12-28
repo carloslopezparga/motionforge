@@ -1,6 +1,6 @@
 # Las máquinas del taller
 
-Cinco escenas de Blender escritas en Python, exportadas para la web. Origen: [`scripts/blender`](https://github.com/carloslopezparga/carloslopezparga/tree/main/scripts/blender) del perfil de Carlos López Parga. Obra propia, sin modelos ni texturas de terceros; licencia MIT, como el resto del repositorio.
+Seis escenas de Blender escritas en Python, exportadas para la web. Origen: [`scripts/blender`](https://github.com/carloslopezparga/carloslopezparga/tree/main/scripts/blender) del perfil de Carlos López Parga. Obra propia, sin modelos ni texturas de terceros; licencia MIT, como el resto del repositorio.
 
 | Archivo | Qué es |
 | --- | --- |

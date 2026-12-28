@@ -196,12 +196,62 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
         },
       },
     },
+    sheets: {
+      resumen: "Seis herramientas para el trabajo que se hacía a mano, contadas sin datos de la empresa.",
+      entrada:
+        "Carlos es Tech Operations Intern en PropHero, una empresa de tecnología inmobiliaria. Se sienta con quien lleva un proceso, apunta lo que necesita y construye la herramienta. Van seis, y dos están en producción.",
+      alt: "Tres hojas de cálculo de pie; sus celdas naranjas vuelan de una en una a una pantalla y se vuelven cian, cada una en su fila. Una fila se queda en naranja hasta que un puntero la pulsa.",
+      aviso:
+        "El código es de la empresa y no se enseña. La máquina es un dibujo: no lleva ningún dato, y por eso todas las filas se llenan igual.",
+      parts: {
+        hojas: {
+          titulo: "Una hoja por equipo",
+          texto:
+            "Casi todo empieza así: cada equipo con su hoja de cálculo y alguien que las junta a mano. Las herramientas leen esas hojas y no escriben en ellas, así que nadie cambia su forma de trabajar.",
+        },
+        informe: {
+          titulo: "Informe semanal de proyectos",
+          texto:
+            "En producción. Antes se escribía a mano cada semana. Ahora avisa a quien falta por poner al día lo suyo, resume las notas con IA y sale solo cada lunes. Hasta el último momento, una persona puede corregirlo o pararlo.",
+        },
+        lanzamientos: {
+          titulo: "Preparación de lanzamientos",
+          texto:
+            "En producción. Antes, una hoja por equipo. Ahora, un solo sitio que cada mañana dice qué le falta a cada inmueble para salir a la venta y si va a llegar a su fecha. Cada cifra explica cómo se ha calculado.",
+        },
+        ingresos: {
+          titulo: "Cuadro de ingresos",
+          texto:
+            "En validación. Antes, dos hojas, una al lado de la otra. Ahora las facturas se cruzan con Finanzas una a una, y cada diferencia le llega a quien puede resolverla. El aviso se cierra solo cuando las dos coinciden.",
+        },
+        contrato: {
+          titulo: "Ingresos según contrato",
+          texto:
+            "En validación. Antes había que abrir el contrato y rehacer la cuenta. Ahora cada condición es una regla que se aplica venta a venta, y se ve de cuál sale cada diferencia.",
+        },
+        direccion: {
+          titulo: "Resumen para dirección",
+          texto:
+            "Listo, con el envío apagado. Unas reglas eligen lo importante, la IA lo redacta y cada cifra se comprueba contra la hoja. No sale hasta que lo aprueba quien lo firma.",
+        },
+        captacion: {
+          titulo: "Embudo de captación",
+          texto:
+            "En validación. Antes, una hoja que había que saber leer. Ahora se ven de un vistazo el embudo, el mapa y las dos últimas semanas, y qué contactos no tienen próximo paso.",
+        },
+        persona: {
+          titulo: "La fila naranja",
+          texto:
+            "Cuando dos fuentes no coinciden, la herramienta no elige: enseña la diferencia y prepara la pregunta para quien puede contestarla. La fila sigue en naranja hasta que una persona la resuelve.",
+        },
+      },
+    },
   },
   en: {
     racks: {
       resumen: "An AI agent that writes and evolves control code you can read.",
       entrada:
-        "An AI agent that proposes controllers in Python, tries them in a simulator and breeds the best ones. First mission: cooling data centres. It is my final-year project.",
+        "An AI agent that proposes controllers in Python, tries them in a simulator and breeds the best ones. First mission: cooling data centres. It is a final-year project.",
       alt: "A small data hall: cyan beads of cold air run along the floor into the racks and come out orange, up to the fans of the cooling unit; in front, a page of code.",
       aviso:
         "Phase F0: the design is written and the engine is not, so there are no results yet. The machine illustrates the idea; it is not a simulation.",
@@ -372,6 +422,56 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
         },
       },
     },
+    sheets: {
+      resumen: "Six tools for work that was done by hand, told without company data.",
+      entrada:
+        "Carlos is a Tech Operations Intern at PropHero, a property technology company. He sits with the person who runs a process, writes down what they need and builds the tool. Six so far, two of them in production.",
+      alt: "Three spreadsheets standing up; one by one, their orange cells fly to a screen and turn cyan, each in its row. One row stays orange until a pointer clicks on it.",
+      aviso:
+        "The code belongs to the company and is not shown. The machine is a drawing: it carries no data, which is why every row fills the same.",
+      parts: {
+        hojas: {
+          titulo: "A spreadsheet per team",
+          texto:
+            "Almost everything starts like this: each team with its spreadsheet, and someone who puts them together by hand. The tools read those sheets and never write in them, so nobody has to change the way they work.",
+        },
+        informe: {
+          titulo: "Weekly project report",
+          texto:
+            "In production. Before, it was written by hand every week. Now it reminds whoever has not updated theirs, sums up the notes with AI and sends itself every Monday. Until the last moment, a person can edit it or stop it.",
+        },
+        lanzamientos: {
+          titulo: "Launch readiness",
+          texto:
+            "In production. Before, a spreadsheet per team. Now, one place that says every morning what each property still needs before it goes on sale, and whether it will make its date. Every figure explains how it was worked out.",
+        },
+        ingresos: {
+          titulo: "Revenue dashboard",
+          texto:
+            "Being validated. Before, two spreadsheets, side by side. Now invoices are matched one by one with Finance, and each difference reaches whoever can settle it. The alert closes itself once both agree.",
+        },
+        contrato: {
+          titulo: "Revenue by contract",
+          texto:
+            "Being validated. Before, you had to open the contract and redo the sum. Now each term is a rule, applied sale by sale, and you can see which one a difference comes from.",
+        },
+        direccion: {
+          titulo: "Leadership brief",
+          texto:
+            "Ready, not sending yet. Rules pick what matters, AI writes it and every figure is checked against the sheet. It does not go out until whoever signs it approves.",
+        },
+        captacion: {
+          titulo: "Partner pipeline",
+          texto:
+            "Being validated. Before, a sheet you had to know how to read. Now the funnel, the map and the last two weeks are there at a glance, and so are the contacts with no next step.",
+        },
+        persona: {
+          titulo: "The orange row",
+          texto:
+            "When two sources disagree, the tool does not pick one: it shows the difference and drafts the question for whoever can answer it. The row stays orange until a person settles it.",
+        },
+      },
+    },
   },
 };
 
@@ -379,9 +479,9 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
 export const UI = {
   es: {
     taller: "El taller",
-    lema: "Cinco proyectos, cinco máquinas. Ábrelas.",
+    lema: "Cinco proyectos y un trabajo, seis máquinas. Ábrelas.",
     intro:
-      "Son proyectos del GitHub de Carlos López Parga, y cada máquina hace lo que hace el suyo. Gírala, para el tiempo y pulsa sus piezas: cada una cuenta qué hace de verdad y enlaza con el código. Lo naranja entra; lo cian sale.",
+      "Son proyectos de Carlos López Parga, y cada máquina hace lo que hace el suyo. Gírala, para el tiempo y pulsa sus piezas: cada una cuenta qué hace de verdad y, si es abierto, enlaza con el código. Lo naranja entra; lo cian sale.",
     abrir: "Abrir la máquina",
     piezas: "Piezas",
     piezasPista: "Pulsa una pieza y la cámara te lleva.",
@@ -405,11 +505,13 @@ export const UI = {
         { a: "/galeria/revelado#timeline", texto: "Abre su timeline" },
       ],
       kiln: [{ a: "https://oleacarb.vercel.app/#simulador", texto: "Abre el simulador" }],
+      sheets: [],
     } as Extras,
     codigo: "Ver el código",
     documento: "Leer el documento",
     datos: "Ver los datos",
     repo: "Repositorio",
+    perfil: "En su perfil de GitHub",
     web: "Web en directo",
     galeria: "Galería",
     parar: "Parar",
@@ -437,9 +539,9 @@ export const UI = {
   },
   en: {
     taller: "The workshop",
-    lema: "Five projects, five machines. Open them up.",
+    lema: "Five projects and a job, six machines. Open them up.",
     intro:
-      "They are projects from Carlos López Parga's GitHub, and each machine does what its project does. Turn it, stop the time and click its parts: each one tells what it really does and links to the code. Orange goes in; cyan comes out.",
+      "They are Carlos López Parga's projects, and each machine does what its project does. Turn it, stop the time and click its parts: each one tells what it really does and, if it is open, links to the code. Orange goes in; cyan comes out.",
     abrir: "Open the machine",
     piezas: "Parts",
     piezasPista: "Click a part and the camera takes you there.",
@@ -462,11 +564,13 @@ export const UI = {
         { a: "/gallery/revelado#timeline", texto: "Open its timeline" },
       ],
       kiln: [{ a: "https://oleacarb.vercel.app/en#simulador", texto: "Open the simulator" }],
+      sheets: [],
     } as Extras,
     codigo: "See the code",
     documento: "Read the document",
     datos: "See the data",
     repo: "Repository",
+    perfil: "On his GitHub profile",
     web: "Live site",
     galeria: "Gallery",
     parar: "Stop",

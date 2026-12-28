@@ -56,7 +56,7 @@ export type Follow = string | Vec3;
 /** A place to look from: degrees around the machine and above it; `zoom` 1 = all of it. */
 export type View = { azimuth: number; elevation: number; zoom: number; target: Vec3 };
 
-export type MachineId = "racks" | "sorter" | "slices" | "forge" | "kiln";
+export type MachineId = "racks" | "sorter" | "slices" | "forge" | "kiln" | "sheets";
 
 export type PartMeta = {
   id: string;
@@ -71,8 +71,10 @@ export type MachineMeta = {
   id: MachineId;
   /** The end of its address: /taller/<slug> and /workshop/<slug>. */
   slug: string;
-  nombre: string;
-  repo: string;
+  nombre: string | Record<Lang, string>;
+  /** Without one, the machine is about work whose code cannot be shown: `home` says where to read about it. */
+  repo?: string;
+  home?: string;
   /** A live site, if there is one: ours starts with a slash. */
   web?: Record<Lang, string>;
   /** Height of what is drawn, to frame it. */
