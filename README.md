@@ -84,13 +84,13 @@ npm install
 # the website, at localhost:3000
 npm run dev
 
-# texts, colours and parameters by hand
+# texts and colours, by hand
 npm run studio
 
-# four key frames, in out/stills/
+# four key frames: out/stills/
 npm run stills -- Revelado
 
-# guiones/demo.md → two MP4s in out/
+# guiones/demo.md → two MP4s
 npm run reel -- demo
 ```
 
@@ -271,7 +271,7 @@ adding a payment method unlocks the plan's $30 of free compute per month. A
 full reel costs a few cents.
 
 ```bash
-# once: the Modal client, in .venv
+# once: the client of Modal
 npm run voz:setup
 
 # once: sign in at modal.com
@@ -365,7 +365,7 @@ npm run perfil
 # only some
 npm run perfil -- hero quant
 
-# 1.5 s of each format, in English
+# 1.5 s of each format
 npm run perfil -- reel
 ```
 
