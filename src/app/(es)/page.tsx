@@ -1,4 +1,4 @@
-import { HomePage, homeMetadata } from "../../portada/pages";
+import { HomePage, homeMetadata } from "../../portada/page";
 
 export const metadata = homeMetadata("es");
 

@@ -92,10 +92,12 @@ orden y con algo de aire entre ellas (al menos un segundo antes de `cierre`).
 
 ## Sin instalar nada
 
-En GitHub: *Actions → render → Run workflow*. Se elige el guion y, si se quiere,
-otro título y otros colores; en unos dos minutos el MP4 está al pie de la
-ejecución. Lo dibuja un Mac de GitHub, que tiene tarjeta gráfica. Vale también
-desde el móvil. `calidad: final` da el máster y el archivo de Instagram.
+- **En el navegador:** en la página de un formato (`/galeria/<formato>`), con el
+  título y los colores puestos, «Descargar el vídeo» da el MP4 a 1080 px, sin voz.
+- **En GitHub:** *Actions → render → Run workflow*. Se elige el guion y, si se
+  quiere, otro título y otros colores; en unos dos minutos el MP4 está al pie de
+  la ejecución, con su voz si la tiene. Vale también desde el móvil.
+  `calidad: final` (unos diez minutos) da el máster y el archivo de Instagram.
 
 ## Comandos
 

@@ -26,7 +26,7 @@ on:
       calidad:
         description: "Quality"
         type: choice
-        options: ["borrador: 1080 px, a couple of minutes", "final: 2160 px master and Instagram file"]
+        options: ["borrador: 1080 px, two minutes", "final: 2160 px master and Instagram file, ten minutes"]
 
 permissions:
   contents: read

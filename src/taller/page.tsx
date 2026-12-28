@@ -1,0 +1,121 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { SiteFooter } from "../app/_components/SiteFooter";
+import { SiteHeader } from "../app/_components/SiteHeader";
+import { alternates, LOCALE, OTHER, pathOf } from "../i18n/lang";
+import { TEXT, UI } from "./content";
+import { MACHINES, MACHINE_IDS } from "./machines";
+import type { Lang, MachineMeta } from "./types";
+
+/** The index of the workshop, written once for both languages: /taller in Spanish and /workshop in English. */
+
+const SCRIPTS = "https://github.com/carloslopezparga/carloslopezparga/tree/main/scripts/blender";
+
+/** What can be tried is under the machine, or somewhere else if it has its own place. */
+const extraHref = (lang: Lang, slug: string, to: string) => 
+  to.startsWith("#") ? `${pathOf("taller", lang, slug)}${to}` : to;
+
+export const workshopMetadata = (lang: Lang): Metadata => ({
+  title: UI[lang].taller,
+  description: `${UI[lang].lema} ${UI[lang].intro}`,
+  alternates: alternates("taller", lang),
+  openGraph: {
+    locale: LOCALE[lang],
+    type: "website",
+    siteName: "MotionForge",
+    images: [{ url: `/taller/og/taller-${lang}.jpg`, width: 1200, height: 630 }],
+  },
+});
+
+/** The loop of a machine, or its picture for whoever asks for less motion. */
+function Loop({ machine, lazy }: { machine: MachineMeta; lazy: boolean }) {
+  return (
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcSet={`/taller/${machine.id}.webp`} />
+      <source type="image/avif" srcSet={`/taller/${machine.id}.avif`} />
+      <img
+        src={`/taller/${machine.id}.webp`}
+        alt=""
+        width={960}
+        height={480}
+        loading={lazy ? "lazy" : "eager"}
+        decoding="async"
+        className="h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+      />
+    </picture>
+  );
+}
+
+export function WorkshopPage({ lang }: { lang: Lang }) {
+  const ui = UI[lang];
+  return (
+    <>
+      <SiteHeader current="taller" lang={lang} other={pathOf("taller", OTHER[lang])} />
+      <main id="contenido" className="px-[var(--mf-gutter)] pb-20 lg:pb-28">
+        <div className="grid gap-8 py-14 lg:grid-cols-12 lg:py-20">
+          <div className="lg:col-span-7">
+            <h1 className="m-0 font-display text-[clamp(2.75rem,15vw,3.75rem)] leading-[0.9] lg:text-8xl">{ui.taller}</h1>
+            <p className="m-0 mt-6 max-w-[24ch] font-display text-2xl leading-tight text-bone lg:text-3xl">
+              {ui.lema}
+            </p>
+          </div>
+          <div className="flex max-w-[36rem] flex-col items-start gap-3 text-lg leading-relaxed text-ash lg:col-span-5 lg:self-end">
+            <p className="m-0">{ui.intro}</p>
+          </div>
+        </div>
+
+        <ul className="m-0 grid list-none gap-x-6 gap-y-14 p-0 md:grid-cols-2">
+          {MACHINE_IDS.map((id, i) => {
+            const machine = MACHINES[id];
+            return (
+              <li
+                key={id}
+                className={`group relative grid content-start gap-x-10 gap-y-4 ${i === 0 ? "md:col-span-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-center" : ""}`}
+              >
+                <div className="overflow-hidden rounded-[var(--mf-radius)] bg-[#0d1117] p-4 sm:p-6">
+                  <Loop machine={machine} lazy={i > 0} />
+                </div>
+                <div>
+                  <h2 className="m-0 font-display text-3xl lg:text-4xl">
+                    {/* The whole card is the link, except for what can be tried. */}
+                    <Link href={pathOf("taller", lang, machine.slug)} className="after:absolute after:inset-0">
+                      {machine.nombre}
+                    </Link>
+                  </h2>
+                  <p className="m-0 mt-2 max-w-[34rem] leading-relaxed text-ash">{TEXT[lang][id].resumen}</p>
+                  <p className="m-0 mt-1 flex flex-wrap gap-x-6">
+                    <span className="mf-link decoration-ember">{ui.abrir}</span>
+                    {ui.extra[id].map(({ a, texto }) => (
+                      <Link key={a} href={extraHref(lang, machine.slug, a)} className="mf-link relative">
+                        {texto}
+                      </Link>
+                    ))}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        <section aria-labelledby="como" className="mt-24 grid gap-6 border-t border-iron pt-10 lg:grid-cols-12">
+          <h2 id="como" className="m-0 font-display text-4xl lg:col-span-5 lg:text-5xl">
+            {ui.como}
+          </h2>
+          <div className="max-w-[38rem] text-lg leading-relaxed text-ash lg:col-span-6 lg:col-start-7">
+            <p className="m-0">{ui.comoTexto}</p>
+            <p className="m-0 mt-3">{ui.deQuien}</p>
+            <p className="m-0 mt-2 flex flex-wrap gap-x-6 text-bone">
+              <Link href={pathOf("comoSeHace", lang)} className="mf-link">
+                {ui.comoPasos}
+              </Link>
+              <a href={SCRIPTS} className="mf-link">
+                {ui.comoEnlace}
+              </a>
+            </p>
+          </div>
+        </section>
+      </main>
+      <SiteFooter lang={lang} />
+    </>
+  );
+}
