@@ -1,7 +1,14 @@
 import type { Colors } from "../../formats";
+import { readFields, writeFields, type Field, type Written } from "./fields";
 
 /** What a visitor has changed of the video on screen. Whatever is missing comes from the template. */
-export type Own = { titulo?: string; subtitulo?: string; colores?: Colors };
+export type Own = {
+  titulo?: string;
+  subtitulo?: string;
+  colores?: Colors;
+  /** What is the format's own: the name on the sign, the figures… */
+  campos?: Written;
+};
 
 /** The room each text has, in the form and in an address. */
 export const ROOM = { titulo: 48, subtitulo: 80 } as const;
@@ -11,8 +18,8 @@ export const COLORS = ["colorPrincipal", "colorSecundario", "fondo"] as const;
 const TEXTS = ["titulo", "subtitulo"] as const;
 const COLOR = /^[0-9a-f]{6}$/;
 
-/** Writes it in the query of an address: `?titulo=My+first%0Avideo&colores=ff5a1f-2a9d8f-0b0b0b`. */
-export const writeOwn = (own: Own, query: URLSearchParams): void => {
+/** Writes it in the query of an address: `?titulo=My+first%0Avideo&rotulo=CARLOS&colores=ff5a1f-2a9d8f-0b0b0b`. */
+export const writeOwn = (own: Own, fields: readonly Field[], query: URLSearchParams): void => {
   for (const name of TEXTS) {
     const text = own[name];
     if (text === undefined) query.delete(name);
@@ -21,13 +28,14 @@ export const writeOwn = (own: Own, query: URLSearchParams): void => {
   const { colores } = own;
   if (colores) query.set("colores", COLORS.map((name) => colores[name].slice(1).toLowerCase()).join("-"));
   else query.delete("colores");
+  writeFields(fields, own.campos ?? {}, query);
 };
 
 /**
  * Reads it back. An address can say anything: a text is cut to its room, and
  * three colours are three colours or none.
  */
-export const readOwn = (query: URLSearchParams): Own => {
+export const readOwn = (query: URLSearchParams, fields: readonly Field[]): Own => {
   const own: Own = {};
   for (const name of TEXTS) {
     const text = query.get(name);
@@ -38,6 +46,8 @@ export const readOwn = (query: URLSearchParams): Own => {
     const [colorPrincipal, colorSecundario, fondo] = colors.map((color) => `#${color}`);
     own.colores = { colorPrincipal, colorSecundario, fondo };
   }
+  const campos = readFields(fields, query);
+  if (Object.keys(campos).length > 0) own.campos = campos;
   return own;
 };
 

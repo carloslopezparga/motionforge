@@ -5,7 +5,7 @@ import type { Colors } from "../../formats";
 import type { Words } from "../words";
 import { COLORS, ROOM, type Own } from "./own";
 
-const FIELD = "block w-full border border-iron bg-coal px-3 text-base text-bone hover:border-ash";
+export const FIELD = "block w-full border border-iron bg-coal px-3 text-base text-bone hover:border-ash";
 
 /**
  * Your own title and your three colours on the live video, without installing anything.
@@ -16,6 +16,7 @@ export function Yours({
   titulo,
   subtitulo,
   colores,
+  own,
   changed,
   onChange,
   onText,
@@ -26,6 +27,8 @@ export function Yours({
   titulo: string;
   subtitulo: string;
   colores: Colors;
+  /** The fields of what is the format's own, if it has any. */
+  own?: ReactNode;
   changed: boolean;
   onChange: (own: Own) => void;
   /** The text is being written: the video should rest where it can be read. */
@@ -45,7 +48,7 @@ export function Yours({
         {words.tuyo}
       </h2>
       <p className="m-0 mt-3 max-w-[34rem] text-sm leading-relaxed text-ash">
-        {words.tuyoIntro}
+        {own ? words.tuyoIntroPropio : words.tuyoIntro}
       </p>
       <div className="mt-4 grid gap-4">
         <div>
@@ -76,6 +79,7 @@ export function Yours({
             {...writing}
           />
         </div>
+        {own}
         <fieldset className="m-0 grid grid-cols-3 gap-3 border-0 p-0">
           <legend className="sr-only">{words.campos.colores}</legend>
           {COLORS.map((key) => (

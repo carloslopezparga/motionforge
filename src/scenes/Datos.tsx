@@ -44,6 +44,7 @@ import {
   layoutFins,
   layoutRow,
   layoutTraffic,
+  noteSide,
   towerHeight,
 } from "./datos/city";
 import { defaultResolveAsset, type SceneProps } from "./types";
@@ -439,6 +440,7 @@ export const Datos = memo(function Datos({
   useEffect(() => () => disposeMaps(asphalt), [asphalt]);
 
   // --- Shots: where the camera stands, for this frame's proportions -------------------
+  const note = noteSide(towers.map((tower) => tower.height), data.hero);
   const shots = useMemo(() => {
     const hero = towers[data.hero];
     const tallest = Math.max(...towers.map((tower) => tower.height));
@@ -492,13 +494,25 @@ export const Datos = memo(function Datos({
 
     // The tower that matters, from low down and close.
     const heroFov = tall ? 44 : 36;
+    // In 16:9 it comes in under the tower until its foot leaves the frame.
+    const heroShare = tall ? 0.52 : 0.74;
+    // A short one is not looked at from any closer than its width allows: the
+    // note beside it needs the room, and the tower its street.
+    const heroDistance = Math.max(
+      distanceForHeight(hero.height, heroShare, heroFov),
+      distanceForWidth(row.width * 1.25, tall ? 0.3 : 0.24, heroFov, aspect),
+    );
+    const heroSeen = heroShare * (distanceForHeight(hero.height, heroShare, heroFov) / heroDistance);
     const heroShot = frameShot({
       subject: top(hero),
-      at: tall ? [0.1, 0.36] : [0.3 * off, 0.36],
+      // Off to one side, with the room on the one its note leaves to.
+      at: [
+        tall ? -0.1 * note : 0.3 * off - (note === side ? 0.25 * side : 0),
+        0.36 - 1.4 * (heroShare - heroSeen),
+      ],
       azimuth: -0.3 * side,
       height: tall ? 0.62 : 0.42,
-      // In 16:9 it comes in under the tower until its foot leaves the frame.
-      distance: distanceForHeight(hero.height, tall ? 0.52 : 0.74, heroFov),
+      distance: heroDistance,
       fov: heroFov,
       aspect,
       focus: front(hero, 0.8),
@@ -590,7 +604,7 @@ export const Datos = memo(function Datos({
     const close = closeOf(wide);
 
     return { open, rise, hero: heroShot, wide, close };
-  }, [towers, data.hero, row, count, aspect, tall]);
+  }, [towers, data.hero, note, row, count, aspect, tall]);
 
   // --- What moves by itself ------------------------------------------------------------
   const placeCar = useMemo<Place>(
@@ -1002,13 +1016,13 @@ export const Datos = memo(function Datos({
                 position={[0, tower.height + (isHero ? 0.98 : 0.2), 0]}
               />
               {/* Where the note about the highlighted tower points: its near
-                  corner, on the side the rest of the row is on. */}
+                  corner, on the side the note leaves to. */}
               {isHero ? (
                 <Anchor
                   name="note"
                   container={anchors}
                   position={[
-                    (tower.x >= 0 ? -1 : 1) * (row.width / 2 + 0.02),
+                    note * (row.width / 2 + 0.02),
                     tower.height * 0.8,
                     row.width / 2 + 0.02,
                   ]}
