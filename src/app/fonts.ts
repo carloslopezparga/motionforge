@@ -1,26 +1,11 @@
 import localFont from "next/font/local";
 
 /**
- * Self-hosted fonts (SIL Open Font License, see public/fonts/LICENSES.md).
- * The same files are loaded by Remotion in src/remotion/lib/fonts.ts, so the
- * website and the videos share their typography.
+ * Self-hosted fonts (SIL Open Font License, see public/fonts/LICENSES.md), for
+ * every page. The two faces of the scene text are not here: they are only for
+ * the home page (src/portada/fonts.ts) and for the videos, which bring their
+ * own (src/remotion/lib/fonts.ts).
  */
-export const display = localFont({
-  src: "../../public/fonts/BigShouldersDisplay-latin.woff2",
-  variable: "--font-mf-display",
-  weight: "100 900",
-  display: "swap",
-  fallback: ["Arial Narrow", "Helvetica Neue", "sans-serif"],
-});
-
-export const sans = localFont({
-  src: "../../public/fonts/IBMPlexSans-latin.woff2",
-  variable: "--font-mf-sans",
-  weight: "100 700",
-  display: "swap",
-  fallback: ["system-ui", "Segoe UI", "sans-serif"],
-});
-
 export const mono = localFont({
   src: "../../public/fonts/IBMPlexMono-500-latin.woff2",
   variable: "--font-mf-mono",

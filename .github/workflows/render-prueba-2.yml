@@ -24,7 +24,7 @@ jobs:
           (npx next start -p 3400 >/tmp/next.log 2>&1 &)
           sleep 6
           export PW="$PWD/node_modules/" MAC=1
-          node scripts/exporta-prueba.mjs /gallery revelado,maqueta out-exp
+          node scripts/exporta-prueba.mjs /gallery revelado,producto,explotada out-exp
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: chrome, path: out-exp }
@@ -48,7 +48,10 @@ jobs:
           UDID=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | tail -1 | grep -oE "[0-9A-F-]{36}")
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b || true
+          xcrun simctl openurl "$UDID" http://localhost:3400/gallery || true
+          sleep 75
+          xcrun simctl io "$UDID" screenshot out-ip-arranque.png || true
           node scripts/iphone-prueba.mjs out-ip revelado,datos,maqueta
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: iphone, path: out-ip }
+        with: { name: iphone, path: "out-ip*" }

@@ -4,8 +4,10 @@
  * Design tokens. Shared by the website (Next.js) and the videos (Remotion):
  * both bundles import this file.
  *
- * The font variables (--font-mf-*) are set by next/font on the website and by
- * src/remotion/remotion.css in videos; both point at the files in public/fonts.
+ * The videos write in --font-mf-*: faces that src/remotion/lib/fonts.ts loads
+ * under these names, in a render and in the live player. The scene of the home
+ * page has them from next/font (src/portada/fonts.ts). They are all the files
+ * in public/fonts.
  */
 @theme inline {
   /* Site type follows the shared design system (.design/DESIGN.md): Syne for
@@ -29,6 +31,8 @@
 
 :root {
   color-scheme: dark;
+  --font-mf-display: "MF Display";
+  --font-mf-sans: "MF Sans";
   /* Side margin of every section. */
   --mf-gutter: clamp(1.25rem, 4.5vw, 4.5rem);
   /* Design system: one radius and one stroke for every boxed surface. */

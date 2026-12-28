@@ -55,8 +55,10 @@ export function SiteHeader({
           !overlay && "border-b border-iron",
         )}
       >
+        {/* Not fetched beforehand: the home page brings its own typefaces, and few go back to it. */}
         <Link
           href={pathOf("inicio", lang)}
+          prefetch={false}
           className="inline-flex min-h-11 shrink-0 items-center font-display text-base font-extrabold whitespace-nowrap uppercase tracking-tight min-[22rem]:text-xl sm:text-2xl"
         >
           MotionForge
@@ -68,6 +70,7 @@ export function SiteHeader({
             <span key={item.id} className={item.id === "flujo" ? "max-md:hidden" : undefined}>
               <Link
                 href={hrefOf(item.id, lang)}
+                prefetch={item.id === "flujo" ? false : undefined}
                 aria-current={current === item.id ? "page" : undefined}
                 className="mf-link aria-[current=page]:decoration-ember"
               >
@@ -81,7 +84,7 @@ export function SiteHeader({
               GitHub
             </a>
           </span>
-          <Link href={other} hrefLang={language} lang={language} className="mf-link">
+          <Link href={other} prefetch={false} hrefLang={language} lang={language} className="mf-link">
             <span aria-hidden="true" className="md:hidden">
               {WORDS[language].short}
             </span>

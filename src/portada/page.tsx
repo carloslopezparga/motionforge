@@ -11,6 +11,10 @@ import { formatIn } from "../i18n/formats";
 import { alternates, mediaOf, OTHER, pathOf, type Lang } from "../i18n/lang";
 import { allPlantillas } from "../lib/plantillas";
 import { SceneText } from "../scenes/SceneText";
+<<<<<<< HEAD
+=======
+import { display, sans } from "./fonts";
+>>>>>>> claude/ronda-5-english
 import { COMMANDS, WORDS } from "./words";
 
 /** The home page, written once for both languages: / in Spanish and /en in English. */
@@ -29,7 +33,11 @@ export function HomePage({ lang }: { lang: Lang }) {
   const words = WORDS[lang];
   const plantillas = allPlantillas(lang);
   return (
+<<<<<<< HEAD
     <>
+=======
+    <div className={`${display.variable} ${sans.variable}`}>
+>>>>>>> claude/ronda-5-english
       <div className="relative">
         <SiteHeader overlay lang={lang} other={pathOf("inicio", OTHER[lang])} />
         {/* The hero carries the page's <h1>, so it belongs inside <main>. */}
@@ -220,7 +228,11 @@ export function HomePage({ lang }: { lang: Lang }) {
       </div>
 
       <SiteFooter lang={lang} />
+<<<<<<< HEAD
     </>
+=======
+    </div>
+>>>>>>> claude/ronda-5-english
   );
 }
 

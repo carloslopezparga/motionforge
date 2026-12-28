@@ -79,7 +79,7 @@ export const WORDS = {
     siguiente: "Siguiente →",
 
     tuyo: "Ponle lo tuyo",
-    tuyoIntro: "Escribe tu título y elige tus tres colores: el vídeo cambia al momento.",
+    tuyoIntro: "Escribe tu título y elige tus tres colores: el vídeo cambia al momento, y te lo puedes llevar.",
     campos: {
       titulo: "Título",
       subtitulo: "Subtítulo",
@@ -185,7 +185,7 @@ export const WORDS = {
     siguiente: "Next →",
 
     tuyo: "Make it yours",
-    tuyoIntro: "Write your title and pick your three colours: the video changes as you do.",
+    tuyoIntro: "Write your title and pick your three colours: the video changes as you do, and you can take it with you.",
     campos: {
       titulo: "Title",
       subtitulo: "Subtitle",

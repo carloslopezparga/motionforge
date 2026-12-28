@@ -11,7 +11,7 @@ dice dónde vive cada pieza en el código y cómo comprobarla.
 | Colores, fuentes, radio y trazo    | `src/app/globals.css` (`@theme inline` y `:root`) |
 | Reglas del sistema (titulares, superficies) | `src/app/globals.css`, bloque «Design system» |
 | Botón, enlace y código             | `src/app/globals.css` (`.mf-button`, `.mf-link`, `.mf-code`) |
-| Carga de Syne e Instrument Sans    | `src/app/fonts.ts` y `src/app/layout.tsx`  |
+| Carga de Syne e Instrument Sans    | `src/app/fonts.ts` y `src/app/_components/Document.tsx` |
 | Archivos de fuente y licencias     | `public/fonts/` y `public/fonts/LICENSES.md` |
 | Imagen de cabecera del README      | `docs/hero.svg`                            |
 
