@@ -15,3 +15,4 @@ jobs:
     uses: carloslopezparga/carloslopezparga/.github/workflows/readme.yml@main
     with:
       site: https://motionforge-gamma.vercel.app
+      mirror: true
