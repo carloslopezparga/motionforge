@@ -11,6 +11,7 @@ import { SiteHeader } from "../app/_components/SiteHeader";
 import { SILENT_CUES } from "./formato/cues";
 import { FormatLive } from "./formato/FormatLive";
 import { FormatCard } from "./FormatCard";
+import { Inside } from "./Inside";
 import { WORDS } from "./words";
 
 /**
@@ -107,6 +108,7 @@ export function GalleryPage({ lang }: { lang: Lang }) {
               />
             );
           })}
+          <Inside lang={lang} />
         </div>
       </main>
       <SiteFooter lang={lang} />

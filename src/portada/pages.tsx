@@ -18,6 +18,11 @@ import { COMMANDS, WORDS } from "./words";
 /** Its title and description are the ones of the whole site (src/app/site.ts). */
 export const homeMetadata = (lang: Lang): Metadata => ({ alternates: alternates("inicio", lang) });
 
+/** The cells the formats leave free in their last row. */
+const free = (columns: number) => columns - (FORMAT_IDS.length % columns);
+const SPAN_SM = ["", "", "sm:col-span-2"][free(2)];
+const SPAN_LG = ["", "lg:col-span-1", "lg:col-span-2 lg:pl-6", "lg:col-span-3"][free(3)];
+
 const pad = (value: number) => String(value).padStart(2, "0");
 
 export function HomePage({ lang }: { lang: Lang }) {
@@ -90,6 +95,16 @@ export function HomePage({ lang }: { lang: Lang }) {
                   />
                 </li>
               ))}
+              {/* The last row has room left: an invitation to try one. */}
+              <li className={`flex flex-col items-start justify-center gap-4 ${SPAN_SM} ${SPAN_LG}`}>
+                <p className="m-0 max-w-[22ch] font-display text-3xl leading-[1.05] font-bold lg:text-5xl">
+                  {words.prueba}
+                </p>
+                <p className="m-0 max-w-[34rem] leading-relaxed text-ash">{words.pruebaTexto}</p>
+                <Link href={`${pathOf("galeria", lang, "producto")}#lo-tuyo`} className="mf-button">
+                  {words.probar}
+                </Link>
+              </li>
             </ul>
           </section>
           <section

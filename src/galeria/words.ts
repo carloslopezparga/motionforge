@@ -18,6 +18,18 @@ export const WORDS = {
     verPrevia: (name: string) => `Ver la vista previa de ${name}`,
     pararPrevia: (name: string) => `Parar la vista previa de ${name}`,
     enDirecto: "Abrir en directo",
+    dentro: {
+      titulo: "Un formato por dentro",
+      texto:
+        "Cuatro archivos que se llaman igual. La web y el vídeo usan los mismos, así que lo que ves aquí es lo que se renderiza. Estos son los de «Paso a paso»:",
+      archivos: [
+        "Los datos: cuándo usarlo, sus colores, su luz y sus parámetros.",
+        "La escena, quieta en su pose final.",
+        "Todo el movimiento, en una timeline de GSAP.",
+        "El vídeo: dónde va cada texto.",
+      ],
+      enMarcha: "Ver su timeline en marcha",
+    },
 
     usarFormato: "Usar este formato",
     usarPlantilla: "Usar esta plantilla",
@@ -99,6 +111,18 @@ export const WORDS = {
     verPrevia: (name: string) => `Play the preview of ${name}`,
     pararPrevia: (name: string) => `Stop the preview of ${name}`,
     enDirecto: "Open it live",
+    dentro: {
+      titulo: "Inside a format",
+      texto:
+        "Four files that share a name. The web and the video use the same ones, so what you see here is what gets rendered. These are the ones of “Step by step”:",
+      archivos: [
+        "The data: when to use it, its colours, its light and its parameters.",
+        "The scene, still in its final pose.",
+        "All the motion, in one GSAP timeline.",
+        "The video: where each text goes.",
+      ],
+      enMarcha: "See its timeline running",
+    },
 
     usarFormato: "Use this format",
     usarPlantilla: "Use this template",
