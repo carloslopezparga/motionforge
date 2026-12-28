@@ -22,7 +22,7 @@ import {
   toCaptions,
   transcribe,
 } from "@remotion/install-whisper-cpp";
-import { positional, readFlag, root } from "./lib/cli.mjs";
+import { flatName, positional, readFlag, root } from "./lib/cli.mjs";
 import { readGuion } from "./lib/guion.mjs";
 
 const WHISPER_VERSION = "1.5.5";
@@ -34,6 +34,7 @@ if (!name) {
   process.exit(1);
 }
 
+const guion = readGuion(name);
 const audio = path.join(root, "public", "audio", `${name}.wav`);
 if (!existsSync(audio)) {
   console.error(`No existe public/audio/${name}.wav. Créalo con:  npm run voz -- ${name}`);
@@ -74,7 +75,7 @@ for (let attempt = 1; ; attempt++) {
 // 2. Whisper wants 16 kHz mono -------------------------------------------------
 const cacheDir = path.join(root, "node_modules", ".cache", "motionforge");
 mkdirSync(cacheDir, { recursive: true });
-const wav16k = path.join(cacheDir, `${name}-16k.wav`);
+const wav16k = path.join(cacheDir, `${flatName(name)}-16k.wav`);
 ffmpeg(["-y", "-i", audio, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", wav16k]);
 
 const probe = spawnSync(
@@ -93,7 +94,7 @@ const whisperCppOutput = await transcribe({
   model,
   tokenLevelTimestamps: true,
   splitOnWord: true,
-  language: "es",
+  language: guion?.meta.idioma === "en" ? "en" : "es",
   printOutput: false,
 });
 const { captions: heardTokens } = toCaptions({ whisperCppOutput });
@@ -271,7 +272,6 @@ const snapToPauses = (words, pauses, { toleranceMs, punctuationOnly = false, tak
   return pinned;
 };
 
-const guion = readGuion(name);
 let words;
 
 if (guion && guion.words.length > 0 && heard.length > 0) {

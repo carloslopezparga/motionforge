@@ -89,7 +89,7 @@ export const WORDS = {
       "The video formats of MotionForge: each one is a different 3D scene, with its own object, camera and motion. Pick one and copy the prompt to ask for a reel.",
     intro: [
       "A format is a whole scene: its object, its camera, its light and its motion. The colours, the texts and the data are yours in every video.",
-      "Every format comes with ready-made templates: complete videos, in Spanish, with a made-up brand waiting for yours. Hover over a card, or press “Play”, and it moves; “Use this format” copies a message ready to paste into Claude Code.",
+      "Every format comes with ready-made templates: complete videos with a made-up brand, waiting for yours. Hover over a card, or press “Play”, and it moves; “Use this format” copies a message ready to paste into Claude Code.",
     ],
     cuenta: (formats: string, templates: string) => `${formats} formats · ${templates} templates`,
     usalo: "Use it for:",
@@ -119,14 +119,14 @@ export const WORDS = {
     golpes: "Beats of the video",
     plantillas: "Ready-made templates",
     plantillasIntro:
-      "Complete videos, each with its made-up brand, its colours and its script. They are in Spanish. Pick the closest to yours and change only what you need.",
+      "Complete videos, each with its made-up brand, its colours and its script. Pick the closest to yours and change only what you need.",
     plantillaElegida: "Template in the player",
     cerrarAjustes: "Close the controls",
     abrirAjustes: "Open the controls",
     voz: "What the voice says",
-    vozIntro: "Each mark says on which word something happens in the animation. The script is in Spanish.",
+    vozIntro: "Each mark says on which word something happens in the animation.",
     vozIntroPulsa:
-      "Each mark says on which word something happens in the animation: press it and the video jumps to that beat. The script is in Spanish.",
+      "Each mark says on which word something happens in the animation: press it and the video jumps to that beat.",
     vozDura: "With a voice, the video lasts as long as the narration.",
     cambiar: "What can be changed",
     comunes: {

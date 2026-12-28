@@ -8,7 +8,7 @@ import { SiteHeader } from "../app/_components/SiteHeader";
 import { FORMAT_IDS, type FormatId } from "../formats";
 import { WORDS as GALLERY } from "../galeria/words";
 import { formatIn } from "../i18n/formats";
-import { alternates, OTHER, pathOf, type Lang } from "../i18n/lang";
+import { alternates, mediaOf, OTHER, pathOf, type Lang } from "../i18n/lang";
 import { allPlantillas } from "../lib/plantillas";
 import { SceneText } from "../scenes/SceneText";
 import { COMMANDS, WORDS } from "./words";
@@ -22,7 +22,7 @@ const pad = (value: number) => String(value).padStart(2, "0");
 
 export function HomePage({ lang }: { lang: Lang }) {
   const words = WORDS[lang];
-  const plantillas = allPlantillas();
+  const plantillas = allPlantillas(lang);
   return (
     <>
       <div className="relative">
@@ -224,7 +224,7 @@ function FormatTile({
   return (
     <Link href={pathOf("galeria", lang, id)} className="group block">
       <Image
-        src={`/formatos/${id}.jpg`}
+        src={mediaOf(lang, `${id}.jpg`)}
         alt={WORDS[lang].fotograma(format.nombre)}
         width={960}
         height={540}

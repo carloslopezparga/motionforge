@@ -27,10 +27,14 @@ import {
 } from "../formats/pasos";
 import { PRODUCTO_NOTAS, PRODUCTO_NOTA_MAX, PRODUCTOS } from "../formats/producto";
 import type { LookPatch } from "../formats/types";
+import type { Lang } from "../i18n/lang";
 import type { VoiceTrack } from "./lib/voice";
 
 export const NARRADORES = ["epico", "cercano", "energico"] as const;
 export type Narrador = (typeof NARRADORES)[number];
+
+/** Languages a scene can write in by itself. */
+export const IDIOMAS = ["es", "en"] as const satisfies readonly Lang[];
 
 /**
  * What every format lets you change from the Remotion Studio sidebar (or pass
@@ -48,6 +52,12 @@ export const baseFields = {
   guion: z.string(),
   /** Voice used by `npm run voz`. Changing it here does not re-record. */
   narrador: z.enum(NARRADORES),
+  /**
+   * Language of what the scene writes by itself: how a figure is written
+   * (12.800 or 12,800), the date on a screen, the word on a button. The texts
+   * above and those of each format are shown as they come.
+   */
+  idioma: z.enum(IDIOMAS),
   /** Main colour: the hero object, the glow, the caption word being spoken. */
   colorPrincipal: zColor(),
   /** Second colour: supporting pieces and lights. */

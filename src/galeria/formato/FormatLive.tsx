@@ -170,12 +170,13 @@ export function FormatLive({
       // No voice: the preview plays silent, at the format's default beats.
       guion: "",
       narrador: format.narradorSugerido,
+      idioma: lang,
       guias: false,
       voz: null,
       ...(tuned?.colors ?? colores ?? plantilla?.colores ?? format.colores),
       ajustes: tuned?.ajustes ?? null,
     };
-  }, [format, plantilla, tuned, shownOwn]);
+  }, [format, lang, plantilla, tuned, shownOwn]);
 
   /** What the form shows: the template's, until somebody changes it. */
   const content: Record<string, unknown> = { ...format.ejemplo, ...plantilla?.contenido };
@@ -233,6 +234,7 @@ export function FormatLive({
                 >
                   <LivePlayer
                     key={shape}
+                    lang={lang}
                     words={words}
                     formatId={formatId}
                     width={size.width}
@@ -357,7 +359,7 @@ export function FormatLive({
                           <span className="block text-sm leading-snug font-medium text-bone">
                             {item.nombre}
                           </span>
-                          <span lang="es" className="block truncate font-mono text-xs text-ash">
+                          <span className="block truncate font-mono text-xs text-ash">
                             {String(item.contenido.titulo ?? "").replace(/\n/g, " ")}
                           </span>
                         </span>
@@ -403,7 +405,7 @@ export function FormatLive({
             </div>
             {plantilla ? (
               <p className="m-0 mt-3 font-mono text-xs leading-relaxed break-words text-ash">
-                guiones/{plantilla.id}.md · npm run reel -- {plantilla.id}
+                guiones/{plantilla.archivo}.md · npm run reel -- {plantilla.archivo}
               </p>
             ) : null}
 

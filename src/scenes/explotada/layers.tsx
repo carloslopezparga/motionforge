@@ -12,6 +12,7 @@ import {
 import type { CapaTipo } from "../../formats/explotada";
 import { mix } from "../../formats/palette";
 import type { Palette } from "../../formats/types";
+import type { Lang } from "../../i18n/lang";
 import { useCanvasTexture } from "../parts/canvasTexture";
 import { face, plate, roundedFrame, roundedRect } from "../parts/shapes";
 import { brushedMetal, disposeMaps } from "../parts/textures";
@@ -115,6 +116,8 @@ type LayerProps = {
   fonts: Fonts;
   /** The brand, on the display and on the battery. */
   brand: string;
+  /** The language of what else is written there. */
+  lang: Lang;
   /** How bright the display is at rest. */
   screenOn: number;
   /** Receives the display's material, for the timeline. */
@@ -189,15 +192,15 @@ const Cristal = memo(function Cristal({ colors }: LayerProps) {
 
 // --- Pantalla -------------------------------------------------------------------
 
-const Pantalla = memo(function Pantalla({ palette, fonts, brand, screenOn, screen, detail }: LayerProps) {
+const Pantalla = memo(function Pantalla({ palette, fonts, brand, lang, screenOn, screen, detail }: LayerProps) {
   const body = useGeometry(() => plate(OUTLINE, THICKNESS.pantalla, 0.003), []);
   const glass = useGeometry(() => face(SCREEN_SHAPE, SCREEN.width, SCREEN.length), []);
   const height = Math.round(1536 * detail);
   const display = useCanvasTexture(
     Math.round((height * SCREEN.width) / SCREEN.length),
     height,
-    (ctx, w, h) => paintDisplay(ctx, w, h, palette, fonts, brand),
-    [palette, fonts, brand],
+    (ctx, w, h) => paintDisplay(ctx, w, h, palette, fonts, brand, lang),
+    [palette, fonts, brand, lang],
   );
   return (
     <group>
@@ -338,13 +341,13 @@ const Placa = memo(function Placa({ palette, colors, detail }: LayerProps) {
 
 // --- Bateria --------------------------------------------------------------------
 
-const Bateria = memo(function Bateria({ palette, colors, fonts, brand, detail }: LayerProps) {
+const Bateria = memo(function Bateria({ palette, colors, fonts, brand, lang, detail }: LayerProps) {
   const height = Math.round(1024 * detail);
   const label = useCanvasTexture(
     Math.round((height * BATTERY.width) / BATTERY.length),
     height,
-    (ctx, w, h) => paintBattery(ctx, w, h, palette, fonts, brand, colors.part),
-    [palette, fonts, brand, colors.part],
+    (ctx, w, h) => paintBattery(ctx, w, h, palette, fonts, brand, lang, colors.part),
+    [palette, fonts, brand, lang, colors.part],
   );
   const tall = THICKNESS.bateria;
   return (

@@ -12,6 +12,7 @@ import {
 } from "three";
 import { mix, postFor } from "../formats/palette";
 import type { ProductoKind } from "../formats/producto";
+import type { Lang } from "../i18n/lang";
 import { createRandom } from "../lib/prng";
 import type { ProductoCube, ProductoThree } from "../timelines/producto";
 import type { Shot, ShotCameraHandle } from "../timelines/shared";
@@ -67,6 +68,8 @@ export type ProductoParams = {
   logo: string;
   /** Phones only: inicio | tarjetas | panel, or a screenshot in /public. */
   pantalla: string;
+  /** Language of what else the screen says. */
+  idioma: Lang;
 };
 
 export type ProductoProps = SceneProps<ProductoThree, ProductoParams>;
@@ -102,7 +105,7 @@ export const Producto = memo(function Producto({
   anchors,
   params,
 }: ProductoProps) {
-  const { producto, nombre, eslogan, detalle, logo, pantalla } = params;
+  const { producto, nombre, eslogan, detalle, logo, pantalla, idioma } = params;
 
   const scene = useThree((state) => state.scene);
   const size = useThree((state) => state.size);
@@ -144,8 +147,8 @@ export const Producto = memo(function Producto({
   );
 
   const brand = useMemo<Brand>(
-    () => ({ nombre, eslogan, detalle, logo: logo.trim().toLowerCase(), logoImage, palette, fonts }),
-    [nombre, eslogan, detalle, logo, logoImage, palette, fonts],
+    () => ({ nombre, eslogan, detalle, lang: idioma, logo: logo.trim().toLowerCase(), logoImage, palette, fonts }),
+    [nombre, eslogan, detalle, idioma, logo, logoImage, palette, fonts],
   );
 
   // --- Colours: everything comes from the video's three ---------------------------

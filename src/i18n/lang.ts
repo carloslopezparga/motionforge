@@ -18,6 +18,9 @@ export type Place = keyof typeof PATHS;
 export const pathOf = (place: Place, lang: Lang, slug = ""): string =>
   slug ? `${PATHS[place][lang].replace(/\/$/, "")}/${slug}` : PATHS[place][lang];
 
+/** The posters and clips of the formats carry text: there is a set for each language. */
+export const mediaOf = (lang: Lang, file: string): string => `/formatos/${lang === "en" ? "en/" : ""}${file}`;
+
 /** Tells search engines that the two pages are the same one. */
 export const alternates = (place: Place, lang: Lang, slug = ""): Metadata["alternates"] => ({
   canonical: pathOf(place, lang, slug),

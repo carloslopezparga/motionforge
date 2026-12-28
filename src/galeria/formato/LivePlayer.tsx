@@ -3,12 +3,14 @@
 import { Player, type PlayerRef } from "@remotion/player";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { FormatId } from "../../formats";
+import { mediaOf, type Lang } from "../../i18n/lang";
 import { hasWebGL2 } from "../../lib/deviceTier";
 import { FPS, SILENT_SECONDS } from "../../remotion/schema";
 import { FIRST_DRAW_EVENT } from "../../scenes/parts/drawEvent";
 import { PLAYERS } from "./players";
 
 type Props = {
+  lang: Lang;
   words: { cargando: string; sin3d: string };
   formatId: FormatId;
   width: number;
@@ -37,6 +39,7 @@ type Props = {
  * takes its place. `?modo=video` forces the clip, as on the home page.
  */
 export function LivePlayer({
+  lang,
   words,
   formatId,
   width,
@@ -109,8 +112,8 @@ export function LivePlayer({
       <figure className="m-0">
         {/* Silent and decorative: the text next to it describes the format. */}
         <video
-          src={`/formatos/${formatId}.mp4`}
-          poster={`/formatos/${formatId}.jpg`}
+          src={mediaOf(lang, `${formatId}.mp4`)}
+          poster={mediaOf(lang, `${formatId}.jpg`)}
           controls
           loop
           muted
@@ -163,7 +166,7 @@ export function LivePlayer({
         {/* Already the right size: next/image adds nothing here. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`/formatos/${formatId}${tall ? "-reel" : ""}.jpg`}
+          src={mediaOf(lang, `${formatId}${tall ? "-reel" : ""}.jpg`)}
           alt=""
           fetchPriority="high"
           className="h-full w-full object-cover"

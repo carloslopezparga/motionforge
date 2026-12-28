@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { LOCALE, type Lang } from "../i18n/lang";
+import { LOCALE, mediaOf, type Lang } from "../i18n/lang";
 
 /** Absolute base for social previews and the sitemap: Vercel's production domain, or the repo's homepage. */
 export const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -27,7 +27,7 @@ export const siteMetadata = (lang: Lang): Metadata => ({
     type: "website",
     locale: LOCALE[lang],
     siteName: "MotionForge",
-    images: [{ url: "/formatos/revelado.jpg", width: 1280, height: 720 }],
+    images: [{ url: mediaOf(lang, "revelado.jpg"), width: 1280, height: 720 }],
   },
   twitter: { card: "summary_large_image" },
 });

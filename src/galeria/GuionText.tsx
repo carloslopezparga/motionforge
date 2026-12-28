@@ -3,7 +3,6 @@ import type { GuionSegment } from "../lib/plantillas";
 /**
  * What the voice of a script says, one paragraph per sentence block, with its
  * [[marcas]] shown where they fall: a mark is the start of the next word.
- * The scripts are in Spanish, on both sides of the site.
  */
 export function GuionText({
   guion,
@@ -19,7 +18,7 @@ export function GuionText({
   onMark?: (marca: string) => void;
 }) {
   return (
-    <div lang="es" className={`flex max-w-[34rem] flex-col gap-3 ${className}`}>
+    <div className={`flex max-w-[34rem] flex-col gap-3 ${className}`}>
       {guion.map((block, i) => (
         <p key={i} className="m-0 text-lg leading-relaxed text-bone">
           {block.map((segment, j) =>

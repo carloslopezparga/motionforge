@@ -3,14 +3,14 @@ import type { Colors, FormatMeta } from "./types";
 
 /** What the prompt needs from a ready-made script (src/lib/plantillas.ts). */
 export type PromptPlantilla = {
-  id: string;
+  archivo: string;
   nombre: string;
   colores: Colors;
   contenido: Record<string, unknown>;
 };
 
 /** A parameter value as it is written in a script header. */
-const asHeader = (value: unknown): string => {
+export const asHeader = (value: unknown): string => {
   if (value === undefined || value === null) return "";
   if (typeof value === "string") return value.replace(/\n/g, " ");
   return JSON.stringify(value);
@@ -20,7 +20,7 @@ const WORDS = {
   es: {
     hazme: (name: string, id: string) =>
       `Hazme un reel con el formato «${name}» de MotionForge (formato: ${id})`,
-    partiendo: (name: string, id: string) => `, partiendo de la plantilla «${name}» (guiones/${id}.md).`,
+    partiendo: (name: string, file: string) => `, partiendo de la plantilla «${name}» (guiones/${file}.md).`,
     cambia:
       "Cambia lo que va entre corchetes por lo de mi marca; lo que no toque, déjalo como en la plantilla.",
     tema: "Tema: [de qué va el vídeo y para quién es]",
@@ -41,7 +41,7 @@ const WORDS = {
   en: {
     hazme: (name: string, id: string) =>
       `Make me a reel with the “${name}” format of MotionForge (formato: ${id})`,
-    partiendo: (name: string, id: string) => `, starting from the template “${name}” (guiones/${id}.md).`,
+    partiendo: (name: string, file: string) => `, starting from the template “${name}” (guiones/${file}.md).`,
     cambia: "Change what is in brackets for my brand; leave the rest as it is in the template.",
     tema: "Topic: [what the video is about and who it is for]",
     titulo: (text: string) => `Title: [${text}]`,
@@ -78,7 +78,7 @@ export const buildPrompt = (
 
   const lines = plantilla
     ? [
-        `${hazme}${words.partiendo(plantilla.nombre, plantilla.id)}`,
+        `${hazme}${words.partiendo(plantilla.nombre, plantilla.archivo)}`,
         words.cambia,
         "",
         words.tema,

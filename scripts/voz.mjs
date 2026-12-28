@@ -24,7 +24,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { positional, readFlag, root, run } from "./lib/cli.mjs";
+import { flatName, positional, readFlag, root, run } from "./lib/cli.mjs";
 import { guionPath, readGuion } from "./lib/guion.mjs";
 
 const windows = process.platform === "win32";
@@ -106,14 +106,18 @@ const narrador = typeof flagNarrador === "string" ? flagNarrador : guion.meta.na
 
 const cacheDir = path.join(root, "node_modules", ".cache", "motionforge");
 mkdirSync(cacheDir, { recursive: true });
-const textFile = path.join(cacheDir, `guion-${name}.txt`);
+const textFile = path.join(cacheDir, `guion-${flatName(name)}.txt`);
 writeFileSync(textFile, guion.paragraphs.join("\n\n"), "utf8");
 
-const audioDir = path.join(root, "public", "audio");
-mkdirSync(audioDir, { recursive: true });
-const output = path.join(audioDir, `${name}.wav`);
+const output = path.join(root, "public", "audio", `${name}.wav`);
+mkdirSync(path.dirname(output), { recursive: true });
 
 const flagAudio = readFlag("audio");
+if (guion.meta.idioma === "en" && flagAudio === undefined) {
+  fail(
+    `Los narradores hablan español. Un guion en inglés va con una locución tuya:\n  npm run voz -- ${name} --audio=C:\\ruta\\locucion.mp3`,
+  );
+}
 
 // --ritmo=0.85 plays an imported narration 15% slower (above 1, faster)
 // without changing its pitch: the same take and intonation at another pace.

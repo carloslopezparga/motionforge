@@ -13,7 +13,7 @@
 
 **Animate a 3D scene once. Get the web page and the video.**
 
-[Live site](https://motionforge-gamma.vercel.app) &nbsp;·&nbsp; [Gallery of formats](https://motionforge-gamma.vercel.app/galeria) &nbsp;·&nbsp; [Workshop](https://motionforge-gamma.vercel.app/workshop) &nbsp;·&nbsp; [MIT license](LICENSE)
+[Live site](https://motionforge-gamma.vercel.app/en) &nbsp;·&nbsp; [Gallery of formats](https://motionforge-gamma.vercel.app/gallery) &nbsp;·&nbsp; [Workshop](https://motionforge-gamma.vercel.app/workshop) &nbsp;·&nbsp; [MIT license](LICENSE)
 
 Motion graphics for a website and for a video usually mean animating the same thing twice, in two tools. MotionForge is a template that does it once: each scene is React Three Fiber plus one GSAP timeline. Next.js plays that timeline live, or ties it to the scroll, and Remotion renders it frame by frame into a 1080×1920 reel or a 16:9 video.
 
@@ -25,27 +25,27 @@ Seven formats, each a whole scene with its own object, camera and light. These c
 
 <table>
   <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/revelado.jpg"><source type="image/avif" srcset="docs/readme/revelado.avif"><img src="public/formatos/revelado.jpg" width="100%" alt="A forged core and its rings come together"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/revelado">revelado</a></b><br>A forged core and its rings come together, then the headline.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/producto.jpg"><source type="image/avif" srcset="docs/readme/producto.avif"><img src="public/formatos/producto.jpg" width="100%" alt="A can on a dark studio set"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/producto">producto</a></b><br>A can, a box or a phone; the camera reads its label.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/en/revelado.jpg"><source type="image/avif" srcset="docs/readme/revelado.avif"><img src="public/formatos/en/revelado.jpg" width="100%" alt="A forged core and its rings come together"></picture><br><b><a href="https://motionforge-gamma.vercel.app/gallery/revelado">revelado</a></b><br>A forged core and its rings come together, then the headline.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/en/producto.jpg"><source type="image/avif" srcset="docs/readme/producto.avif"><img src="public/formatos/en/producto.jpg" width="100%" alt="A can on a dark studio set"></picture><br><b><a href="https://motionforge-gamma.vercel.app/gallery/producto">producto</a></b><br>A can, a box or a phone; the camera reads its label.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/datos.jpg"><source type="image/avif" srcset="docs/readme/datos.avif"><img src="public/formatos/datos.jpg" width="100%" alt="Figures as towers of a city at night"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/datos">datos</a></b><br>Figures as the towers of a city at night.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/explotada.jpg"><source type="image/avif" srcset="docs/readme/explotada.avif"><img src="public/formatos/explotada.jpg" width="100%" alt="A phone that lifts apart into its layers"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/explotada">explotada</a></b><br>A phone lifts apart into its layers, each one named.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/en/datos.jpg"><source type="image/avif" srcset="docs/readme/datos.avif"><img src="public/formatos/en/datos.jpg" width="100%" alt="Figures as towers of a city at night"></picture><br><b><a href="https://motionforge-gamma.vercel.app/gallery/datos">datos</a></b><br>Figures as the towers of a city at night.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/en/explotada.jpg"><source type="image/avif" srcset="docs/readme/explotada.avif"><img src="public/formatos/en/explotada.jpg" width="100%" alt="A phone that lifts apart into its layers"></picture><br><b><a href="https://motionforge-gamma.vercel.app/gallery/explotada">explotada</a></b><br>A phone lifts apart into its layers, each one named.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/boceto.jpg"><source type="image/avif" srcset="docs/readme/boceto.avif"><img src="public/formatos/boceto.jpg" width="100%" alt="A pencil drawing rises into the finished object"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/boceto">boceto</a></b><br>A pencil drawing rises into the finished object.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/maqueta.jpg"><source type="image/avif" srcset="docs/readme/maqueta.avif"><img src="public/formatos/maqueta.jpg" width="100%" alt="A neighbourhood at night seen as a scale model"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/maqueta">maqueta</a></b><br>A neighbourhood at night seen as a scale model.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/en/boceto.jpg"><source type="image/avif" srcset="docs/readme/boceto.avif"><img src="public/formatos/en/boceto.jpg" width="100%" alt="A pencil drawing rises into the finished object"></picture><br><b><a href="https://motionforge-gamma.vercel.app/gallery/boceto">boceto</a></b><br>A pencil drawing rises into the finished object.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/en/maqueta.jpg"><source type="image/avif" srcset="docs/readme/maqueta.avif"><img src="public/formatos/en/maqueta.jpg" width="100%" alt="A neighbourhood at night seen as a scale model"></picture><br><b><a href="https://motionforge-gamma.vercel.app/gallery/maqueta">maqueta</a></b><br>A neighbourhood at night seen as a scale model.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/pasos.jpg"><source type="image/avif" srcset="docs/readme/pasos.avif"><img src="public/formatos/pasos.jpg" width="100%" alt="A floating staircase whose treads light up one by one"></picture><br><b><a href="https://motionforge-gamma.vercel.app/galeria/pasos">pasos</a></b><br>A process in 3 to 5 steps: treads light up one by one up to the goal.</td>
-    <td width="50%" valign="middle"><b>Twenty templates</b><br>Every format comes with complete scripts (texts, colours, voice-over) to copy and change. Play them live in the <a href="https://motionforge-gamma.vercel.app/galeria">gallery</a>.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="public/formatos/en/pasos.jpg"><source type="image/avif" srcset="docs/readme/pasos.avif"><img src="public/formatos/en/pasos.jpg" width="100%" alt="A floating staircase whose treads light up one by one"></picture><br><b><a href="https://motionforge-gamma.vercel.app/gallery/pasos">pasos</a></b><br>A process in 3 to 5 steps: treads light up one by one up to the goal.</td>
+    <td width="50%" valign="middle"><b>Twenty templates</b><br>Every format comes with complete scripts, in English and in Spanish, to copy and change. Play them live in the <a href="https://motionforge-gamma.vercel.app/gallery">gallery</a>.</td>
   </tr>
 </table>
 
 Render any of them with, for example, `npm run stills -- Producto` or `npm run stills -- Datos --horizontal`. The example reel uses `guiones/demo.md` and the narration already in `public/audio/demo.wav` (AI-generated speech, see [`public/audio/README.md`](public/audio/README.md)): `npm run reel -- demo` renders it without any voice setup. The other scripts render silent until their narration is made with `npm run voz -- <script>`.
 
 > [!NOTE]
-> The website copy, the scripts (`guiones/`) and the project skill are written in Spanish; code and comments are in English.
+> The website and the templates are in English and in Spanish (`guiones/` and [`guiones/en/`](guiones/en)). The narrators, the names of the commands and the project skill speak Spanish; code and comments are in English.
 
 ## The workshop
 
@@ -66,7 +66,7 @@ Every one has something to try:
 - [Evolve a controller](https://motionforge-gamma.vercel.app/workshop/coolevolve#evoluciona) for a toy server hall, and read it in Python (CoolEvolve).
 - [Price a contract](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#precio) with the model of Quant Vol Stack, [explore its backtest](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#backtest), 1.5 million decisions by month and minute, or [open its dashboard](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#panel) with made-up data.
 - [Score a posting](https://motionforge-gamma.vercel.app/workshop/job-hunt-copilot#puntua) by the rules of Job Hunt Copilot, or [open a real report](https://motionforge-gamma.vercel.app/demo/job-hunt/report.html).
-- [Give a video your title and your colours](https://motionforge-gamma.vercel.app/galeria/revelado#lo-tuyo), or [open its timeline](https://motionforge-gamma.vercel.app/galeria/revelado#timeline) and drag the playhead (MotionForge, in Spanish).
+- [Give a video your title and your colours](https://motionforge-gamma.vercel.app/gallery/revelado#lo-tuyo), or [open its timeline](https://motionforge-gamma.vercel.app/gallery/revelado#timeline) and drag the playhead (MotionForge).
 - [Run the plant's numbers](https://oleacarb.vercel.app/#simulador) (Oleacarb, in Spanish).
 
 And [how a machine is made](https://motionforge-gamma.vercel.app/workshop/making-of) goes through one step by step, with it in front of you.
@@ -80,7 +80,7 @@ and a [Modal](https://modal.com) account.
 
 ```bash
 npm install
-npm run dev                  # website → http://localhost:3000 (/, /galeria and /workshop)
+npm run dev                  # website → http://localhost:3000 (/en, /gallery and /workshop)
 npm run studio               # Remotion Studio: texts, colours, parameters
 npm run stills -- Revelado   # 4 key frames of a format → out/stills/
 npm run reel -- demo         # guiones/demo.md → two MP4 files in out/
@@ -94,7 +94,7 @@ Every command is listed in [Commands](#commands).
 - **Scene** (`src/scenes/<X>.tsx`). React Three Fiber component that draws its final pose and never moves by itself.
 - **Timeline** (`src/timelines/<id>.ts`). `buildX(tl, refs, options)`: all the motion, deterministic, with labelled beats.
 - **Format** (`src/formats/<id>.ts`). Data only: name, when to use it, default colours, look (light, post-processing, pace), parameters.
-- **Web** (`src/app/`). Next.js App Router: GSAP plays the timeline on `/`; `/galeria` lists the formats with a live player.
+- **Web** (`src/app/`). Next.js App Router, each page written once and served in two languages: `/` and `/en` (`src/portada/`) play the timeline with GSAP; `/galeria` and `/gallery` (`src/galeria/`) list the formats with a live player.
 - **Video** (`src/remotion/`). One `<X>Video.tsx` per format; `useFrameTimeline` seeks the same timeline to `frame / fps`.
 - **Workshop** (`src/taller/`). Scenes baked in Blender and played live by the same rules, at `/workshop` and `/taller`: [`docs/workshop.md`](docs/workshop.md).
 - **Voice** (`voz/`, `guiones/`). Script → Qwen3-TTS on Modal (or an imported narration) → Whisper word timings → timeline cues.
@@ -152,6 +152,7 @@ Two details worth knowing if you build your own scenes:
 - `npm run reel -- demo`<br>Renders `guiones/demo.md` at final quality: a 2160×3840 master and a 1080×1920 Instagram file.
 - `npm run reel -- demo --borrador`<br>Quick 1080 px check (`out/demo-borrador.mp4`); never for publishing.
 - `npm run reel -- demo --horizontal`<br>Same scene in 16:9 (3840×2160 master + 1920×1080).
+- `npm run reel -- en/datos`<br>A script of `guiones/en/`, with everything in English.
 - `npm run nitidez -- a.png b.png`<br>Sharpness check: two frames side by side at 100%.
 - `npm run colores -- references/x.jpg`<br>Proposes a video's three colours from a reference picture.
 - `npm run medir -- video.mp4`<br>Contact sheet + measurements of a video (cuts, movement, pauses, light, palette) in `out/medir/`; `--comparar=ref.mp4` compares two videos.
@@ -161,7 +162,7 @@ Two details worth knowing if you build your own scenes:
 - `… --audio=x.mp3 --ritmo=0.85`<br>Same, played 15% slower at the same pitch (0.7–1.3).
 - `npm run voz:voces`<br>Creates the three narrators' reference clips.
 - `npm run subtitulos -- demo`<br>Re-runs Whisper only.
-- `npm run formatos:thumbs`<br>Poster and hover clip of every format, for `/galeria` and the skill.
+- `npm run formatos:thumbs`<br>Poster and hover clip of every format in both languages, for the gallery and the skill.
 - `npm run web:fallback`<br>MP4 + poster served to slow devices instead of the live canvas.
 - `npm run optimize:model -- file.glb`<br>gltfpack (compress) + gltfjsx (typed component).
 - `npm run taller -- folder`<br>Brings machines baked in Blender into the workshop, compressed.
@@ -180,17 +181,17 @@ src/timelines/<id>.ts      buildX(tl, refs, options): the motion
 src/remotion/<X>Video.tsx  the video: layout, title, labels, zod schema
 ```
 
-Browse them at `/galeria`: hovering a card plays a preview, "Usar este
-formato" copies a ready-made brief (in Spanish) to hand to Claude, and
-`/galeria/<id>` plays the real video component live (click a `[[mark]]` of its
-script and the video jumps to that beat), with its templates one click away.
-Type your title and pick your three colours under "Ponle lo tuyo" and the video
-changes as you do; "Usar esta plantilla" copies a brief already filled in with
-all of it. "La timeline por dentro" draws the GSAP timeline that is moving the
-video, read from the player: one track for each thing that moves, a playhead to
-drag, and from where to where each one goes. Add `?ajustes=1` there
-for a leva panel that edits colours, lighting, bloom, depth of field, grain
-and easing in real time ("Copiar ajustes" copies the result as JSON).
+Browse them at `/gallery`: hovering a card plays a preview, "Use this format"
+copies a ready-made brief to hand to Claude, and `/gallery/<id>` plays the real
+video component live (click a `[[mark]]` of its script and the video jumps to
+that beat), with its templates one click away. Type your title and pick your
+three colours under "Make it yours" and the video changes as you do; "Use this
+template" copies a brief already filled in with all of it. "Inside the
+timeline" draws the GSAP timeline that is moving the video, read from the
+player: one track for each thing that moves, a playhead to drag, and from where
+to where each one goes. Add `?ajustes=1` there for a leva panel that edits
+colours, lighting, bloom, depth of field, grain and easing in real time ("Copy
+settings" copies the result as JSON).
 
 Every format has two Remotion compositions that share one component and one
 zod schema: `<Format>` (1080×1920) and `<Format>Horizontal` (1920×1080), e.g.
@@ -201,6 +202,7 @@ zod schema: `<Format>` (1080×1920) and `<Format>Horizontal` (1920×1080), e.g.
 - `subtitulo`: line under the headline.
 - `guion`: name of the script; it loads `public/audio/<guion>.wav` and `.json`.
 - `narrador`: `epico`, `cercano` or `energico`.
+- `idioma`: `es` or `en`, for what the scene writes by itself: `12.800` or `12,800`, the date on a screen, the word on a button.
 - `colorPrincipal`: brand colour, for the hero object, the glow and the spoken word.
 - `colorSecundario`: second colour, for supporting pieces and lights.
 - `fondo`: background; the text colour is derived from it (WCAG AA).
@@ -252,6 +254,9 @@ npm run voz -- demo   # clones the narrator's voice over guiones/demo.md
    few tenths of a second around pauses, so the pauses are measured from the
    audio itself and every word next to one is pinned to it; inside a phrase,
    each word keeps at least the time its letters need.
+
+The narrators speak Spanish. A script in English (`idioma: en`) takes a narration
+of yours, and Whisper listens to it in English.
 
 **Bring your own narration.** Qwen3-TTS is free to run and fine for drafts,
 but commercial voices (ElevenLabs and the like) still sound more natural,

@@ -11,6 +11,7 @@ import {
 } from "three";
 import type { Capa } from "../formats/explotada";
 import { mix, postFor } from "../formats/palette";
+import type { Lang } from "../i18n/lang";
 import { createRandom } from "../lib/prng";
 import type { ExplotadaLayer, ExplotadaThree } from "../timelines/explotada";
 import type { Shot, ShotCameraHandle } from "../timelines/shared";
@@ -56,6 +57,8 @@ export type ExplotadaParams = {
   capas: Capa[];
   /** Brand on the display and on the battery. */
   marca: string;
+  /** Language of what is written on them. */
+  idioma: Lang;
 };
 
 export type ExplotadaProps = SceneProps<ExplotadaThree, ExplotadaParams>;
@@ -95,7 +98,7 @@ export const Explotada = memo(function Explotada({
   anchors,
   params,
 }: ExplotadaProps) {
-  const { capas, marca } = params;
+  const { capas, marca, idioma } = params;
 
   const scene = useThree((state) => state.scene);
   const size = useThree((state) => state.size);
@@ -520,6 +523,7 @@ export const Explotada = memo(function Explotada({
                   colors={tint.colors}
                   fonts={fonts}
                   brand={marca.trim()}
+                  lang={idioma}
                   screenOn={SCREEN_ON}
                   screen={screen}
                   detail={detail}

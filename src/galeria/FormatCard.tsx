@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Colors } from "../formats";
-import { pathOf, type Lang } from "../i18n/lang";
+import { mediaOf, pathOf, type Lang } from "../i18n/lang";
 import { CopyPrompt } from "./CopyPrompt";
 import { Swatches } from "./Swatches";
 import { WORDS } from "./words";
@@ -101,7 +101,7 @@ export function FormatCard({
         {/* Already the right size and decorative next to the heading. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`/formatos/${id}.jpg`}
+          src={mediaOf(lang, `${id}.jpg`)}
           alt=""
           width={960}
           height={540}
@@ -112,7 +112,7 @@ export function FormatCard({
         {wanted ? (
           <video
             ref={video}
-            src={`/formatos/${id}.mp4`}
+            src={mediaOf(lang, `${id}.mp4`)}
             muted
             loop
             playsInline

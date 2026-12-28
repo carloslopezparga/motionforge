@@ -1,5 +1,6 @@
 import { inkOn, mix } from "../../formats/palette";
 import type { Palette } from "../../formats/types";
+import type { Lang } from "../../i18n/lang";
 import { createRandom } from "../../lib/prng";
 
 /**
@@ -11,6 +12,26 @@ import { createRandom } from "../../lib/prng";
  */
 
 export type Fonts = { display: string; sans: string; mono: string };
+
+/** What the device says by itself. */
+const WORDS = {
+  es: {
+    date: "martes, 14 de mayo",
+    hello: "Hola",
+    ready: "Todo listo por dentro.",
+    battery: "Batería",
+    capacity: "4 500 mAh",
+    small: ["Li-ion · 3,85 V · 17,3 Wh", "No perforar ni doblar", "Reciclar en un punto limpio"],
+  },
+  en: {
+    date: "Tuesday, 14 May",
+    hello: "Hello",
+    ready: "All set on the inside.",
+    battery: "Battery",
+    capacity: "4,500 mAh",
+    small: ["Li-ion · 3.85 V · 17.3 Wh", "Do not pierce or bend", "Take it to a recycling point"],
+  },
+} satisfies Record<Lang, unknown>;
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -29,7 +50,9 @@ export const paintDisplay = (
   palette: Palette,
   fonts: Fonts,
   brand: string,
+  lang: Lang,
 ) => {
+  const words = WORDS[lang];
   // Darker than the device's own colour, so the screen never melts into its body.
   const wash = ctx.createLinearGradient(0, 0, w * 0.4, h);
   wash.addColorStop(0, mix(palette.primary, "#05060a", 0.62));
@@ -75,7 +98,7 @@ export const paintDisplay = (
   ctx.fillText("9:41", w / 2, h * 0.27);
   ctx.globalAlpha = 0.85;
   ctx.font = `500 ${h * 0.023}px ${fonts.sans}`;
-  ctx.fillText("martes, 14 de mayo", w / 2, h * 0.315);
+  ctx.fillText(words.date, w / 2, h * 0.315);
   ctx.globalAlpha = 1;
 
   // A notification card with the brand
@@ -92,10 +115,10 @@ export const paintDisplay = (
   ctx.fillStyle = ink;
   ctx.textAlign = "left";
   ctx.font = `700 ${h * 0.024}px ${fonts.sans}`;
-  ctx.fillText(brand || "Hola", cardX + cardH * 1.02, cardY + cardH * 0.46);
+  ctx.fillText(brand || words.hello, cardX + cardH * 1.02, cardY + cardH * 0.46);
   ctx.globalAlpha = 0.75;
   ctx.font = `500 ${h * 0.019}px ${fonts.sans}`;
-  ctx.fillText("Todo listo por dentro.", cardX + cardH * 1.02, cardY + cardH * 0.76);
+  ctx.fillText(words.ready, cardX + cardH * 1.02, cardY + cardH * 0.76);
   ctx.globalAlpha = 1;
 
   // Home bar
@@ -214,8 +237,10 @@ export const paintBattery = (
   palette: Palette,
   fonts: Fonts,
   brand: string,
+  lang: Lang,
   wrap: string,
 ) => {
+  const words = WORDS[lang];
   const ink = inkOn(wrap);
   ctx.fillStyle = wrap;
   ctx.fillRect(0, 0, w, h);
@@ -226,14 +251,14 @@ export const paintBattery = (
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.font = `800 ${h * 0.075}px ${fonts.display}`;
-  ctx.fillText((brand || "BATERÍA").toUpperCase(), w * 0.07, h * 0.115);
+  ctx.fillText((brand || words.battery).toUpperCase(), w * 0.07, h * 0.115);
 
   ctx.fillStyle = ink;
   ctx.font = `800 ${h * 0.12}px ${fonts.display}`;
-  ctx.fillText("4 500 mAh", w * 0.07, h * 0.36);
+  ctx.fillText(words.capacity, w * 0.07, h * 0.36);
   ctx.globalAlpha = 0.8;
   ctx.font = `500 ${h * 0.04}px ${fonts.mono}`;
-  ["Li-ion · 3,85 V · 17,3 Wh", "No perforar ni doblar", "Reciclar en un punto limpio"].forEach((line, index) => {
+  words.small.forEach((line, index) => {
     ctx.fillText(line, w * 0.07, h * (0.47 + index * 0.065));
   });
   ctx.globalAlpha = 1;

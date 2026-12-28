@@ -36,6 +36,7 @@ export const DatosVideo: React.FC<DatosProps> = ({
   unidad,
   contador,
   nota,
+  idioma,
 }) => {
   const layout = useReelLayout();
   const { tall, k, duration, safe } = layout;
@@ -63,10 +64,10 @@ export const DatosVideo: React.FC<DatosProps> = ({
       values: data.values,
       highlighted: data.highlighted,
       steps: data.steps,
-      format: (value) => formatNumber(value, data.decimals),
-      formatLabel: (value) => formatCompact(value, data.decimals),
+      format: (value) => formatNumber(value, data.decimals, idioma),
+      formatLabel: (value) => formatCompact(value, data.decimals, idioma),
     }),
-    [data],
+    [data, idioma],
   );
 
   const three = useRef<DatosThree | null>(null);
@@ -87,13 +88,13 @@ export const DatosVideo: React.FC<DatosProps> = ({
   const unit = unidad.trim();
   // A symbol (%, €, k) reads as part of the figure; a word is its caption.
   const symbol = unit.length > 0 && unit.length <= 2;
-  const total = formatNumber(data.steps[data.steps.length - 1] ?? 0, data.decimals);
+  const total = formatNumber(data.steps[data.steps.length - 1] ?? 0, data.decimals, idioma);
   const note = nota.trim();
   // The note leaves the tower towards the rest of the row, where there is room.
   const side = data.hero >= (data.values.length - 1) / 2 ? -1 : 1;
 
   // --- Tower labels --------------------------------------------------------------
-  const longest = Math.max(...data.values.map((value) => formatCompact(value, data.decimals).length));
+  const longest = Math.max(...data.values.map((value) => formatCompact(value, data.decimals, idioma).length));
   const valueSize = LABEL_SIZE[data.values.length] * Math.min(1, 6 / longest) * (tall ? 0.86 : 1) * k;
   // Text over a picture: a soft dark halo, never a box.
   const halo = `0 ${2 * k}px ${14 * k}px ${palette.background}, 0 0 ${4 * k}px ${palette.background}`;
@@ -145,7 +146,7 @@ export const DatosVideo: React.FC<DatosProps> = ({
                     color: palette.text,
                   }}
                 >
-                  <span data-mf="tower-value">{formatCompact(value, data.decimals)}</span>
+                  <span data-mf="tower-value">{formatCompact(value, data.decimals, idioma)}</span>
                 </div>
                 {labels[index] ? (
                   <div

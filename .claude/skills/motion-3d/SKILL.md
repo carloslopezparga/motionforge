@@ -72,9 +72,10 @@ Todo lo demás de este documento existe para proteger esa idea.
 | `src/scenes/`            | Componentes R3F declarativos. `parts/` = el motor compartido: cámaras, luces, suelo espejo, cielo, texturas, partículas, postprocesado. Qué pieza da qué: [motor.md](motor.md). |
 | `src/timelines/`         | Un `buildX(tl, refs, options)` por escena. `shared.ts` = tipos y piezas comunes (`addTitle`, `addGrain`, `cameraMove`, `addCallout`, `addClock`, `cuesFromVoice`). |
 | `src/remotion/`          | Un `<X>Video.tsx` por formato, el esquema zod (`schema.ts`), `Root.tsx` (composiciones) y `lib/ReelShell.tsx` (el marco común). |
-| `src/app/`               | Web (Next.js App Router): `/`, `/galeria` (formatos, en directo, ajustes) y `/taller` (en inglés, `/workshop`). |
+| `src/app/`               | Las direcciones de la web (Next.js App Router), en español (`(es)/`: `/`, `/galeria`, `/taller`) y en inglés (`(en)/`: `/en`, `/gallery`, `/workshop`). Cada página está escrita una vez, para los dos idiomas: la portada en `src/portada/`, la galería en `src/galeria/`, el taller en `src/taller/`. |
+| `src/i18n/`              | Direcciones de cada idioma y los textos de los formatos en inglés.  |
 | `src/taller/`            | El taller: escenas de Blender con el movimiento ya calculado, que la web reproduce con las mismas reglas (el componente no se mueve, una timeline de GSAP lleva el reloj). Solo web, sin Remotion. Cómo añadir una: `docs/workshop.md`. |
-| `guiones/`               | Guiones `.md` (formato en `guiones/README.md`).                      |
+| `guiones/`               | Guiones `.md` (formato en `guiones/README.md`); en `guiones/en/`, las mismas plantillas en inglés. |
 | `voz/`                   | App de Modal (Qwen3-TTS) y voces de referencia en `voz/voces/`.      |
 | `public/audio/`          | `<guion>.wav` + `<guion>.json` (palabras y cues).                    |
 | `public/formatos/`       | Póster y miniatura animada de cada formato (los genera `npm run formatos:thumbs`). |
@@ -140,6 +141,9 @@ npm run stills -- --guion=<x>     5. Fotogramas de revisión a calidad final →
 npm run reel -- <x>               6. out/<x>-master.mp4 (2160×3840) + out/<x>-instagram.mp4 (1080×1920)
 ```
 
+- Vídeo en inglés: `idioma: en` en la cabecera y los textos en inglés; la
+  escena escribe entonces 12,800 en vez de 12.800, y Whisper escucha en
+  inglés. Los narradores hablan español: hace falta una locución (`--audio`).
 - Los parámetros propios de cada formato (nombre del producto, lista de
   datos, capas…) van en la cabecera del guion; las listas y objetos, como
   JSON en una línea. Qué acepta cada uno: `formatos/README.md`.
@@ -259,7 +263,7 @@ Un formato son estas piezas. Copia las de uno que se parezca.
    mismo (iguales al `ejemplo` del formato). Su `build` deja las refs en
    `timeline.data`: de ahí salen los nombres de «La timeline por dentro» de la
    galería.
-5. `src/app/galeria/[formato]/players.ts`: añade su cargador para la vista en
+5. `src/galeria/formato/players.ts`: añade su cargador para la vista en
    directo, y en `FormatLive.tsx` el archivo de su timeline (`TIMELINE_FILES`).
 6. Texto que acompaña al 3D (etiquetas, contadores): DOM dentro de
    `<ReelShell>`, con `data-mf="…"`, animado por la timeline. Un contador se
@@ -293,7 +297,11 @@ Un formato son estas piezas. Copia las de uno que se parezca.
     («la azotea a un tercio del borde de arriba, vista desde la izquierda a la
     altura de la rodilla»): la misma receta da la cámara buena en los dos
     formatos de pantalla.
-11. `guiones/<id>.md`: guion de ejemplo con todas sus marcas y parámetros.
+11. `guiones/<id>.md`: guion de ejemplo con todas sus marcas y parámetros, y su
+    versión en inglés en `guiones/en/<id>.md` (`idioma: en`). Los textos del
+    formato en inglés van en `src/i18n/formats.ts`. Si la escena escribe algo
+    por su cuenta (una fecha, una cifra, un botón), que lo haga en el `idioma`
+    del vídeo. `npm test` avisa si falta algo o si un texto no cabe.
 12. Nota de la sección 7 y revisión de la sección 8 en 9:16 **y** en 16:9, con
     el ejemplo y con al menos otro juego de parámetros y de colores (uno de
     fondo claro).

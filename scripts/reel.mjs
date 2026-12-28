@@ -44,6 +44,7 @@ import {
   bundleDir,
   compositionId,
   ffmpeg,
+  flatName,
   formatIds,
   positional,
   readFlag,
@@ -78,7 +79,7 @@ const horizontal =
   ["16:9", "16x9", "horizontal"].includes(String(readFlag("formato")));
 const composition = compositionId(formato, horizontal);
 const draft = Boolean(readFlag("borrador")) || props.guias === true;
-const base = `${name}${horizontal ? "-horizontal" : ""}`;
+const base = `${flatName(name)}${horizontal ? "-horizontal" : ""}`;
 
 const outDir = path.join(root, "out");
 mkdirSync(outDir, { recursive: true });

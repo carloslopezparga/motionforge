@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FORMAT_IDS, isFormatId, type FormatId } from "../formats";
-import { buildPrompt } from "../formats/prompt";
-import { formatIn, templateName } from "../i18n/formats";
-import { alternates, LOCALE, OTHER, pathOf, type Lang } from "../i18n/lang";
+import type { FormatMeta } from "../formats";
+import { asHeader, buildPrompt } from "../formats/prompt";
+import { formatIn } from "../i18n/formats";
+import { alternates, LOCALE, mediaOf, OTHER, pathOf, type Lang } from "../i18n/lang";
 import { allPlantillas, plantillasDe } from "../lib/plantillas";
 import { SiteFooter } from "../app/_components/SiteFooter";
 import { SiteHeader } from "../app/_components/SiteHeader";
@@ -27,7 +28,7 @@ export const galleryMetadata = (lang: Lang): Metadata => ({
     type: "website",
     locale: LOCALE[lang],
     siteName: "MotionForge",
-    images: [{ url: "/formatos/revelado.jpg", width: 1280, height: 720 }],
+    images: [{ url: mediaOf(lang, "revelado.jpg"), width: 1280, height: 720 }],
   },
 });
 
@@ -42,16 +43,24 @@ export const formatMetadata = (lang: Lang, id: string): Metadata => {
       type: "website",
       locale: LOCALE[lang],
       siteName: "MotionForge",
-      images: [{ url: `/formatos/${id}.jpg`, width: 1280, height: 720 }],
+      images: [{ url: mediaOf(lang, `${id}.jpg`), width: 1280, height: 720 }],
     },
   };
 };
 
 export const formatParams = () => FORMAT_IDS.map((id) => ({ id }));
 
-/** The templates of a format, called by their name in that language. */
-const named = (lang: Lang, id: FormatId) =>
-  plantillasDe(id).map((plantilla) => ({ ...plantilla, nombre: templateName(lang, plantilla) }));
+/** A format in that language, with the values of its first template as its examples. */
+const withExamples = (lang: Lang, id: FormatId): FormatMeta => {
+  const format = formatIn(lang, id);
+  const example = plantillasDe(lang, id)[0]?.contenido;
+  if (lang === "es" || !example) return format;
+  return {
+    ...format,
+    ejemplo: { ...format.ejemplo, ...example },
+    parametros: format.parametros.map((one) => ({ ...one, ejemplo: asHeader(example[one.nombre]) })),
+  };
+};
 
 export function GalleryPage({ lang }: { lang: Lang }) {
   const words = WORDS[lang];
@@ -70,14 +79,14 @@ export function GalleryPage({ lang }: { lang: Lang }) {
               </p>
             ))}
             <p className="m-0 font-mono text-sm text-bone tabular-nums">
-              {words.cuenta(pad(FORMAT_IDS.length), pad(allPlantillas().length))}
+              {words.cuenta(pad(FORMAT_IDS.length), pad(allPlantillas(lang).length))}
             </p>
           </div>
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {FORMAT_IDS.map((id, i) => {
-            const format = formatIn(lang, id);
+            const format = withExamples(lang, id);
             return (
               <FormatCard
                 key={id}
@@ -89,7 +98,7 @@ export function GalleryPage({ lang }: { lang: Lang }) {
                 descripcion={format.descripcion}
                 cuando={format.cuando}
                 prompt={buildPrompt(format, undefined, lang)}
-                plantillas={named(lang, id).map(({ id: plantillaId, nombre, colores }) => ({
+                plantillas={plantillasDe(lang, id).map(({ id: plantillaId, nombre, colores }) => ({
                   id: plantillaId,
                   nombre,
                   colores,
@@ -119,9 +128,9 @@ export function FormatPage({ lang, id }: { lang: Lang; id: string }) {
       <SiteHeader current="galeria" lang={lang} other={pathOf("galeria", OTHER[lang], id)} />
       <FormatLive
         lang={lang}
-        format={formatIn(lang, id)}
+        format={withExamples(lang, id)}
         place={{ index, count, previous: neighbour(-1), next: neighbour(1) }}
-        plantillas={named(lang, id)}
+        plantillas={plantillasDe(lang, id)}
         cues={SILENT_CUES[id]}
       />
       <SiteFooter lang={lang} />

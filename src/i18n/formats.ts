@@ -150,30 +150,6 @@ export const FORMATS_EN: Record<FormatId, Text> = {
   },
 };
 
-/** The names of the templates (guiones/<id>.md). What they say and show is in Spanish. */
-export const TEMPLATES_EN: Record<string, string> = {
-  demo: "MotionForge",
-  "revelado-estudio": "A brand on a light background",
-  "revelado-podcast": "A podcast premiere",
-  producto: "A can of soda",
-  "producto-app": "An app on a phone",
-  "producto-caja": "A box of cosmetics",
-  datos: "Growth by year",
-  "datos-porcentaje": "Results in per cent",
-  "datos-total": "Several shops added up",
-  explotada: "Inside a phone",
-  "explotada-reacondicionado": "A refurbished phone",
-  "explotada-servicio": "The layers of a service",
-  boceto: "A flask being designed",
-  "boceto-jarron": "A vase on a light background",
-  "boceto-lampara": "A metal lamp",
-  maqueta: "A café at night",
-  "maqueta-bar": "A cocktail bar",
-  "maqueta-tienda": "A neighbourhood shop",
-  pasos: "A service in 4 steps",
-  "pasos-app": "An app in 3 steps (light)",
-};
-
 /** A format with its texts in that language. */
 export const formatIn = (lang: Lang, id: FormatId): FormatMeta => {
   const format = FORMATS[id];
@@ -186,6 +162,3 @@ export const formatIn = (lang: Lang, id: FormatId): FormatMeta => {
     parametros: format.parametros.map((one) => ({ ...one, que: parametros[one.nombre] ?? one.que })),
   };
 };
-
-export const templateName = (lang: Lang, template: { id: string; nombre: string }): string =>
-  lang === "es" ? template.nombre : (TEMPLATES_EN[template.id] ?? template.nombre);
