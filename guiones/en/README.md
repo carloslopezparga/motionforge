@@ -10,4 +10,4 @@ npm run voz -- en/datos --audio=x.mp3   # with a narration of yours: captions an
 
 `idioma: en` in the header tells the scene to write in English what it writes by itself: `12,800` instead of `12.800`, the date on a screen, the word on a button. It also tells Whisper which language to listen for. Without a narration the video is silent, because the narrators that come with the template speak Spanish.
 
-What each field of the header takes is in [`guiones/README.md`](../README.md), in Spanish, and in [the README of the repository](../../README.md#formats), in English.
+What each field of the header takes is in [`guiones/README.md`](../README.md), in Spanish, and in [Formats](../../docs/formats.md), in English.
