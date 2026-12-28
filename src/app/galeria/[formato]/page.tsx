@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FORMATS, FORMAT_IDS, isFormatId } from "../../../formats";
 import { plantillasDe } from "../../../lib/plantillas";
+import { SILENT_CUES } from "./cues";
 import { FormatLive } from "./FormatLive";
 
 type Params = { params: Promise<{ formato: string }> };
@@ -29,5 +30,11 @@ export default async function FormatoPage({ params }: Params) {
   const { formato } = await params;
   if (!isFormatId(formato)) notFound();
   // Read from guiones/ at build time: the page is static.
-  return <FormatLive formatId={formato} plantillas={plantillasDe(formato)} />;
+  return (
+    <FormatLive
+      formatId={formato}
+      plantillas={plantillasDe(formato)}
+      cues={SILENT_CUES[formato]}
+    />
+  );
 }

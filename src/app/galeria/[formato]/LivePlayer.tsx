@@ -1,7 +1,7 @@
 "use client";
 
-import { Player } from "@remotion/player";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Player, type PlayerRef } from "@remotion/player";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { FormatId } from "../../../formats";
 import { hasWebGL2 } from "../../../lib/deviceTier";
 import { FPS, SILENT_SECONDS } from "../../../remotion/schema";
@@ -19,6 +19,12 @@ type Props = {
   clip: boolean;
   /** Called when the live scene cannot run here: the caller sets `clip`. */
   onUnavailable: () => void;
+  /** To jump from outside. */
+  player: RefObject<PlayerRef | null>;
+  /** Second to rest at for whoever asks for less motion. */
+  still: number;
+  /** Called at every frame, in seconds. Must not change between renders. */
+  onTime: (seconds: number) => void;
 };
 
 /**
@@ -35,17 +41,31 @@ export function LivePlayer({
   ownExample,
   clip,
   onUnavailable,
+  player,
+  still,
+  onTime,
 }: Props) {
   const box = useRef<HTMLDivElement>(null);
   /** Decided on the client: the server only sends the poster. */
   const [live, setLive] = useState(false);
+  const [calm, setCalm] = useState(false);
   const [drawn, setDrawn] = useState(false);
 
   useEffect(() => {
     const forced = new URLSearchParams(window.location.search).get("modo") === "video";
+    setCalm(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     if (forced || !hasWebGL2()) onUnavailable();
     else setLive(true);
   }, [onUnavailable]);
+
+  useEffect(() => {
+    const current = player.current;
+    if (!live || !current) return;
+    const onFrame = (event: { detail: { frame: number } }) => onTime(event.detail.frame / FPS);
+    onTime(current.getCurrentFrame() / FPS);
+    current.addEventListener("frameupdate", onFrame);
+    return () => current.removeEventListener("frameupdate", onFrame);
+  }, [live, player, onTime]);
 
   useEffect(() => {
     const el = box.current;
@@ -89,6 +109,7 @@ export function LivePlayer({
     >
       {live ? (
         <Player
+          ref={player}
           lazyComponent={PLAYERS[formatId]}
           inputProps={inputProps}
           durationInFrames={SILENT_SECONDS * FPS}
@@ -99,7 +120,8 @@ export function LivePlayer({
           errorFallback={errorFallback}
           controls
           loop
-          autoPlay
+          autoPlay={!calm}
+          initialFrame={calm ? Math.round(still * FPS) : 0}
           initiallyMuted
           acknowledgeRemotionLicense
         />

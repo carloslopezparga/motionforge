@@ -61,6 +61,8 @@ Scenes made in Blender with Python, alive in the page. Drag to turn one, stop it
 
 Open one: [CoolEvolve](https://motionforge-gamma.vercel.app/workshop/coolevolve) &nbsp;·&nbsp; [Job Hunt Copilot](https://motionforge-gamma.vercel.app/workshop/job-hunt-copilot) &nbsp;·&nbsp; [Quant Vol Stack](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack) &nbsp;·&nbsp; [MotionForge](https://motionforge-gamma.vercel.app/workshop/motionforge) &nbsp;·&nbsp; [Oleacarb](https://motionforge-gamma.vercel.app/workshop/oleacarb)
 
+Some have more to try underneath: [price a contract](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#precio) with the model of Quant Vol Stack, or [open a real report](https://motionforge-gamma.vercel.app/demo/job-hunt/report.html) of Job Hunt Copilot. And [how a machine is made](https://motionforge-gamma.vercel.app/workshop/making-of) goes through one step by step, with it in front of you.
+
 The motion is worked out once in Blender and played by the rules of this template: nothing moves by itself, one GSAP timeline runs the clock and the pose depends on that instant alone. A machine weighs under half a megabyte, motion included. To bring in a scene of yours, read [`docs/workshop.md`](docs/workshop.md).
 
 ## Run it
@@ -172,7 +174,8 @@ src/remotion/<X>Video.tsx  the video: layout, title, labels, zod schema
 
 Browse them at `/galeria`: hovering a card plays a preview, "Usar este
 formato" copies a ready-made brief (in Spanish) to hand to Claude, and
-`/galeria/<id>` plays the real video component live, with its templates one
+`/galeria/<id>` plays the real video component live (click a `[[mark]]` of its
+script and the video jumps to that beat), with its templates one
 click away ("Usar esta plantilla" copies a brief already filled in with them). Add `?ajustes=1` there
 for a leva panel that edits colours, lighting, bloom, depth of field, grain
 and easing in real time ("Copiar ajustes" copies the result as JSON).
