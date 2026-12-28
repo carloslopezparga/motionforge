@@ -41,7 +41,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run stills -- Revelado --borrador --frames=60
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: windows-still
           path: out/stills/
