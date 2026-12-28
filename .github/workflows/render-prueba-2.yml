@@ -1,0 +1,64 @@
+name: render-prueba-2
+
+# A video without installing anything: Actions → render → Run workflow.
+# The MP4 comes out as an artifact of the run. What is left empty stays as it is in the script.
+on:
+  push:
+    branches: [claude/prueba-fallback]
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    # The Macs of GitHub have a graphics card: the 3D is drawn many times faster than on the Linux ones.
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Render
+        env:
+          GUION: 'en/datos'
+          FORMA: '9:16'
+          CALIDAD: 'borrador: 1080 px, a couple of minutes'
+          TITULO: 'My town,\nin numbers'
+          SUBTITULO: ''
+          PRINCIPAL: '#ffd166'
+          SECUNDARIO: '#7ae7c7'
+          FONDO: '#1b1038'
+        run: |
+          args=("$GUION")
+          [ "$FORMA" = "16:9" ] && args+=(--horizontal)
+          case "$CALIDAD" in borrador*) args+=(--borrador) ;; esac
+          [ -n "$TITULO" ] && args+=("--prop.titulo=$TITULO")
+          [ -n "$SUBTITULO" ] && args+=("--prop.subtitulo=$SUBTITULO")
+          [ -n "$PRINCIPAL" ] && args+=("--prop.colorPrincipal=$PRINCIPAL")
+          [ -n "$SECUNDARIO" ] && args+=("--prop.colorSecundario=$SECUNDARIO")
+          [ -n "$FONDO" ] && args+=("--prop.fondo=$FONDO")
+          node scripts/reel.mjs "${args[@]}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: out/*.mp4
+          if-no-files-found: error
+
+  thumbs:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: time npm run formatos:thumbs -- --idioma=en
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-en, path: public/formatos/en }

@@ -45,7 +45,7 @@ import {
   run,
   writeProps,
 } from "./lib/cli.mjs";
-import { propValue, propsFromGuion, readGuion } from "./lib/guion.mjs";
+import { propsFromFlags, propsFromGuion, readGuion } from "./lib/guion.mjs";
 
 const outDir = path.join(root, "out", "stills");
 const horizontal = Boolean(flag("horizontal"));
@@ -68,10 +68,7 @@ const propsFile = flag("props");
 if (typeof propsFile === "string") {
   Object.assign(props, JSON.parse(readFileSync(path.resolve(root, propsFile), "utf8")));
 }
-for (const arg of process.argv.slice(2)) {
-  const single = arg.match(/^--prop\.([\w-]+)=(.*)$/);
-  if (single) props[single[1]] = propValue(single[1], single[2]);
-}
+Object.assign(props, propsFromFlags());
 if (flag("guias")) props.guias = true;
 
 if (!composition) {
