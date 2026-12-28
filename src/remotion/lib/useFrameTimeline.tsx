@@ -1,6 +1,6 @@
 import gsap from "gsap";
 import { useCallback, useLayoutEffect, useRef, type ReactNode } from "react";
-import { useCurrentFrame, useVideoConfig } from "remotion";
+import { useCurrentFrame, useRemotionEnvironment, useVideoConfig } from "remotion";
 import { startOnOwnClock } from "../../lib/gsapTime";
 import { SubFrameClock, type SubFrameSeek } from "../../scenes/parts/SubFrameRenderPass";
 import { useNudge } from "../../scenes/parts/useNudge";
@@ -54,6 +54,8 @@ export const useFrameTimeline = (build: Build, deps: readonly unknown[]): SubFra
   const { fps } = useVideoConfig();
   const seconds = frame / fps;
   const nudge = useNudge();
+  /** A file being made: nobody is watching this timeline (see TIMELINE_EVENT). */
+  const { isRendering } = useRemotionEnvironment();
 
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const latest = useRef({ build, seconds, fps });
@@ -72,7 +74,7 @@ export const useFrameTimeline = (build: Build, deps: readonly unknown[]): SubFra
     renderAt(created, latest.current.seconds);
     timeline.current = created;
     nudge();
-    window.dispatchEvent(new CustomEvent(TIMELINE_EVENT, { detail: created }));
+    if (!isRendering) window.dispatchEvent(new CustomEvent(TIMELINE_EVENT, { detail: created }));
     return () => {
       timeline.current = null;
       context.revert();

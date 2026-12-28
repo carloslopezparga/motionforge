@@ -15,6 +15,7 @@ import { Swatches } from "../Swatches";
 import { WORDS } from "../words";
 import type { Cues } from "./cues";
 import type { Tuned } from "./LookTuner";
+import { Export } from "./Export";
 import { LivePlayer } from "./LivePlayer";
 import { Timeline } from "./timeline/Timeline";
 import { useDock } from "./useDock";
@@ -144,6 +145,11 @@ export function FormatLive({
     [still],
   );
   const onMark = clip ? undefined : jump;
+  /** While the browser makes a file of the video, the live one waits. */
+  const rest = useCallback(() => player.current?.pause(), []);
+  const goOn = useCallback(() => {
+    if (!isCalm()) player.current?.play();
+  }, []);
 
   const onUnavailable = useCallback(() => setClip(true), []);
   const onTuned = useCallback((value: Tuned) => setTuned(value), []);
@@ -378,7 +384,18 @@ export function FormatLive({
                 onChange={(part) => setOwn((now) => ({ ...now, ...part }))}
                 onText={onText}
                 onReset={() => setOwn({})}
-              />
+              >
+                <Export
+                  lang={lang}
+                  formatId={formatId}
+                  name={plantilla?.id ?? formatId}
+                  width={size.width}
+                  height={size.height}
+                  inputProps={inputProps}
+                  onStart={rest}
+                  onEnd={goOn}
+                />
+              </Yours>
             )}
 
             <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2">

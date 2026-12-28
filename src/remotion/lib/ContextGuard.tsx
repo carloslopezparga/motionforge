@@ -1,6 +1,6 @@
 import { useThree } from "@react-three/fiber";
 import { useLayoutEffect } from "react";
-import { cancelRender, getRemotionEnvironment } from "remotion";
+import { useDelayRender, useRemotionEnvironment } from "remotion";
 
 /**
  * The words the render scripts look for (scripts/lib/cli.mjs, CONTEXT_LOST):
@@ -20,15 +20,18 @@ const MESSAGE =
  */
 export const ContextGuard = (): null => {
   const gl = useThree((state) => state.gl);
+  // From the hooks, which also know about a render made in the browser itself.
+  const { isRendering } = useRemotionEnvironment();
+  const { cancelRender } = useDelayRender();
 
   useLayoutEffect(() => {
-    if (!getRemotionEnvironment().isRendering) return;
+    if (!isRendering) return;
     const fail = () => cancelRender(new Error(MESSAGE));
     const canvas = gl.domElement;
     canvas.addEventListener("webglcontextlost", fail);
     if (gl.getContext().isContextLost()) fail();
     return () => canvas.removeEventListener("webglcontextlost", fail);
-  }, [gl]);
+  }, [gl, isRendering, cancelRender]);
 
   return null;
 };

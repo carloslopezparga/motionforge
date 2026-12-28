@@ -722,6 +722,28 @@ fieldset:disabled .mf-tool {
 }
 
 /* The slider is the ruler of the home page with a handle. */
+/* How far something is, as a thin bar of the accent. */
+.mf-progress {
+  height: 0.25rem;
+  overflow: hidden;
+  appearance: none;
+  background: var(--color-iron);
+  border: 0;
+  border-radius: 999px;
+}
+
+.mf-progress::-webkit-progress-bar {
+  background: var(--color-iron);
+}
+
+.mf-progress::-webkit-progress-value {
+  background: var(--color-ember);
+}
+
+.mf-progress::-moz-progress-bar {
+  background: var(--color-ember);
+}
+
 .mf-range {
   --mf-at: 0%;
   height: 2.75rem;

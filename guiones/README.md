@@ -90,6 +90,13 @@ en su página de `/galeria`); el formato `revelado` entiende tres:
 Si falta una marca, ese momento usa su tiempo por defecto. Deben ir en ese
 orden y con algo de aire entre ellas (al menos un segundo antes de `cierre`).
 
+## Sin instalar nada
+
+En GitHub: *Actions → render → Run workflow*. Se elige el guion y, si se quiere,
+otro título y otros colores; en unos dos minutos el MP4 está al pie de la
+ejecución. Lo dibuja un Mac de GitHub, que tiene tarjeta gráfica. Vale también
+desde el móvil. `calidad: final` da el máster y el archivo de Instagram.
+
 ## Comandos
 
 ```
