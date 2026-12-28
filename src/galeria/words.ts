@@ -1,0 +1,169 @@
+import type { Lang } from "../i18n/lang";
+
+/** Everything the gallery says, but for the formats themselves (src/formats, src/i18n/formats.ts). */
+export const WORDS = {
+  es: {
+    titulo: "Galería de formatos",
+    descripcion:
+      "Los formatos de vídeo de MotionForge: cada uno es una escena 3D distinta, con su objeto, su cámara y su animación. Elige uno y copia el prompt para pedir un reel.",
+    intro: [
+      "Un formato es una escena entera: su objeto, su cámara, su luz y su animación. Los colores, los textos y los datos los pones tú en cada vídeo.",
+      "Cada formato trae plantillas listas: vídeos completos con una marca inventada que solo piden la tuya. Pasa el ratón por una tarjeta, o pulsa «Ver», y se mueve; «Usar este formato» copia un mensaje listo para pegar en Claude Code.",
+    ],
+    cuenta: (formats: string, templates: string) => `${formats} formatos · ${templates} plantillas`,
+    usalo: "Úsalo para:",
+    listas: (n: string) => `${n} plantillas listas`,
+    ver: "Ver",
+    parar: "Parar",
+    verPrevia: (name: string) => `Ver la vista previa de ${name}`,
+    pararPrevia: (name: string) => `Parar la vista previa de ${name}`,
+    enDirecto: "Abrir en directo",
+
+    usarFormato: "Usar este formato",
+    usarPlantilla: "Usar esta plantilla",
+    copiado: "Prompt copiado",
+    copiadoAviso: "Prompt copiado. Pégalo en Claude Code.",
+    manualTitulo: "Copia el mensaje",
+    manualAntes: "El navegador no ha dejado copiarlo solo. Ya está seleccionado: pulsa",
+    manualDespues: "en Mac) y pégalo en Claude Code.",
+    mensaje: "Mensaje para Claude Code",
+    cerrar: "Cerrar",
+
+    formato: (name: string) => `Formato ${name}`,
+    ruta: "Ruta",
+    galeria: "Galería",
+    formatoDe: (n: string, total: string) => `Formato ${n} de ${total}`,
+    proporcion: "Proporción del vídeo",
+    muda: (seconds: number) => `Vista previa muda · ${seconds} s`,
+    golpes: "Golpes del vídeo",
+    plantillas: "Plantillas listas",
+    plantillasIntro:
+      "Vídeos completos con su marca inventada, sus colores y su guion. Elige el más parecido al tuyo y cambia solo lo que haga falta.",
+    plantillaElegida: "Plantilla que se ve en el reproductor",
+    cerrarAjustes: "Cerrar ajustes",
+    abrirAjustes: "Abrir ajustes",
+    voz: "Lo que dice la voz",
+    vozIntro: "Cada marca dice en qué palabra pasa algo en la animación.",
+    vozIntroPulsa:
+      "Cada marca dice en qué palabra pasa algo en la animación: púlsala y el vídeo salta a ese golpe.",
+    vozDura: "Con voz, el vídeo dura lo que dure la locución.",
+    cambiar: "Qué se puede cambiar",
+    comunes: {
+      titulo: "Texto grande del vídeo.",
+      subtitulo: "Línea bajo el título. Puede ir vacía.",
+      colorPrincipal: "La marca: el objeto protagonista, el brillo y la palabra que suena.",
+      colorSecundario: "Piezas de apoyo y luces.",
+      fondo: "El fondo. El color del texto se calcula solo.",
+    },
+    marcas: "Marcas del guion",
+    ajustesPie: {
+      dentro:
+        "El panel de la esquina cambia los colores, la luz y el postprocesado en vivo. «Copiar ajustes» copia el resultado para pegarlo en la cabecera del guion o en un mensaje a Claude.",
+      fuera:
+        "Con el panel de ajustes (en ordenador) puedes mover los colores, el bloom, el desenfoque o el grano en vivo y copiar el resultado para tu vídeo.",
+    },
+    otros: "Otros formatos",
+    anterior: "← Anterior",
+    siguiente: "Siguiente →",
+
+    tuyo: "Ponle lo tuyo",
+    tuyoIntro: "Escribe tu título y elige tus tres colores: el vídeo cambia al momento.",
+    campos: {
+      titulo: "Título",
+      subtitulo: "Subtítulo",
+      colores: "Colores",
+      colorPrincipal: "Principal",
+      colorSecundario: "Secundario",
+      fondo: "Fondo",
+    },
+    volver: "Volver a la plantilla",
+    igual: "Así viene en la plantilla",
+
+    cargando: "Cargando el 3D…",
+    sin3d:
+      "Este navegador no puede mostrar el 3D en directo. Este es el ejemplo del formato, ya grabado en 16:9.",
+  },
+  en: {
+    titulo: "Gallery of formats",
+    descripcion:
+      "The video formats of MotionForge: each one is a different 3D scene, with its own object, camera and motion. Pick one and copy the prompt to ask for a reel.",
+    intro: [
+      "A format is a whole scene: its object, its camera, its light and its motion. The colours, the texts and the data are yours in every video.",
+      "Every format comes with ready-made templates: complete videos, in Spanish, with a made-up brand waiting for yours. Hover over a card, or press “Play”, and it moves; “Use this format” copies a message ready to paste into Claude Code.",
+    ],
+    cuenta: (formats: string, templates: string) => `${formats} formats · ${templates} templates`,
+    usalo: "Use it for:",
+    listas: (n: string) => `${n} ready-made templates`,
+    ver: "Play",
+    parar: "Stop",
+    verPrevia: (name: string) => `Play the preview of ${name}`,
+    pararPrevia: (name: string) => `Stop the preview of ${name}`,
+    enDirecto: "Open it live",
+
+    usarFormato: "Use this format",
+    usarPlantilla: "Use this template",
+    copiado: "Prompt copied",
+    copiadoAviso: "Prompt copied. Paste it into Claude Code.",
+    manualTitulo: "Copy the message",
+    manualAntes: "The browser would not copy it by itself. It is already selected: press",
+    manualDespues: "on a Mac) and paste it into Claude Code.",
+    mensaje: "Message for Claude Code",
+    cerrar: "Close",
+
+    formato: (name: string) => `Format: ${name}`,
+    ruta: "Breadcrumb",
+    galeria: "Gallery",
+    formatoDe: (n: string, total: string) => `Format ${n} of ${total}`,
+    proporcion: "Shape of the video",
+    muda: (seconds: number) => `Silent preview · ${seconds} s`,
+    golpes: "Beats of the video",
+    plantillas: "Ready-made templates",
+    plantillasIntro:
+      "Complete videos, each with its made-up brand, its colours and its script. They are in Spanish. Pick the closest to yours and change only what you need.",
+    plantillaElegida: "Template in the player",
+    cerrarAjustes: "Close the controls",
+    abrirAjustes: "Open the controls",
+    voz: "What the voice says",
+    vozIntro: "Each mark says on which word something happens in the animation. The script is in Spanish.",
+    vozIntroPulsa:
+      "Each mark says on which word something happens in the animation: press it and the video jumps to that beat. The script is in Spanish.",
+    vozDura: "With a voice, the video lasts as long as the narration.",
+    cambiar: "What can be changed",
+    comunes: {
+      titulo: "The big text of the video.",
+      subtitulo: "The line under the title. It can be empty.",
+      colorPrincipal: "The brand: the main object, the glow and the word being said.",
+      colorSecundario: "Supporting pieces and lights.",
+      fondo: "The background. The colour of the text is worked out from it.",
+    },
+    marcas: "Marks of the script",
+    ajustesPie: {
+      dentro:
+        "The panel in the corner changes the colours, the light and the post-processing live. “Copy settings” copies the result, to paste into the header of the script or into a message to Claude.",
+      fuera:
+        "With the controls (on a computer) you can move the colours, the bloom, the blur or the grain live, and copy the result for your video.",
+    },
+    otros: "Other formats",
+    anterior: "← Previous",
+    siguiente: "Next →",
+
+    tuyo: "Make it yours",
+    tuyoIntro: "Write your title and pick your three colours: the video changes as you do.",
+    campos: {
+      titulo: "Title",
+      subtitulo: "Subtitle",
+      colores: "Colours",
+      colorPrincipal: "Main",
+      colorSecundario: "Secondary",
+      fondo: "Background",
+    },
+    volver: "Back to the template",
+    igual: "As it comes in the template",
+
+    cargando: "Loading the 3D…",
+    sin3d:
+      "This browser cannot show the 3D live. This is the example of the format, already recorded in 16:9.",
+  },
+} satisfies Record<Lang, unknown>;
+
+export type Words = (typeof WORDS)[Lang];

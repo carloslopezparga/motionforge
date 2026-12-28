@@ -78,4 +78,4 @@ export type MachineMeta = {
   parts: PartMeta[];
 };
 
-export type Lang = "es" | "en";
+export type { Lang } from "../i18n/lang";

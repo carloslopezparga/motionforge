@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "../app/_components/SiteFooter";
 import { SiteHeader } from "../app/_components/SiteHeader";
+import { alternates, LOCALE, OTHER, pathOf } from "../i18n/lang";
 import { TEXT, UI } from "./content";
 import { BacktestLab } from "./extras/backtest/BacktestLab";
 import { EvolveLab } from "./extras/evolve/EvolveLab";
@@ -18,27 +19,18 @@ import { Viewer } from "./Viewer";
  * /taller in Spanish and /workshop in English.
  */
 
-export const HOME: Record<Lang, string> = { es: "/taller", en: "/workshop" };
-const OTHER: Record<Lang, Lang> = { es: "en", en: "es" };
-
 const SCRIPTS = "https://github.com/carloslopezparga/carloslopezparga/tree/main/scripts/blender";
 
-const MAKING: Record<Lang, string> = { es: "/taller/como-se-hace", en: "/workshop/making-of" };
-
 /** What can be tried is under the machine, or somewhere else if it has its own place. */
-const extraHref = (lang: Lang, slug: string, to: string) => (to.startsWith("#") ? `${HOME[lang]}/${slug}${to}` : to);
-
-const alternates = (lang: Lang, slug = ""): Metadata["alternates"] => ({
-  canonical: `${HOME[lang]}${slug}`,
-  languages: { es: `${HOME.es}${slug}`, en: `${HOME.en}${slug}` },
-});
+const extraHref = (lang: Lang, slug: string, to: string) => 
+  to.startsWith("#") ? `${pathOf("taller", lang, slug)}${to}` : to;
 
 export const workshopMetadata = (lang: Lang): Metadata => ({
   title: UI[lang].taller,
   description: `${UI[lang].lema} ${UI[lang].intro}`,
-  alternates: alternates(lang),
+  alternates: alternates("taller", lang),
   openGraph: {
-    locale: lang === "es" ? "es_ES" : "en_GB",
+    locale: LOCALE[lang],
     type: "website",
     siteName: "MotionForge",
     images: [{ url: `/taller/og/taller-${lang}.jpg`, width: 1200, height: 630 }],
@@ -48,9 +40,9 @@ export const workshopMetadata = (lang: Lang): Metadata => ({
 export const machineMetadata = (lang: Lang, machine: MachineMeta): Metadata => ({
   title: `${machine.nombre} · ${UI[lang].taller}`,
   description: TEXT[lang][machine.id].resumen,
-  alternates: alternates(lang, `/${machine.slug}`),
+  alternates: alternates("taller", lang, machine.slug),
   openGraph: {
-    locale: lang === "es" ? "es_ES" : "en_GB",
+    locale: LOCALE[lang],
     type: "website",
     siteName: "MotionForge",
     images: [{ url: `/taller/og/${machine.id}.jpg`, width: 1200, height: 630 }],
@@ -79,21 +71,18 @@ function Loop({ machine, lazy }: { machine: MachineMeta; lazy: boolean }) {
 export function WorkshopPage({ lang }: { lang: Lang }) {
   const ui = UI[lang];
   return (
-    <div lang={lang}>
-      <SiteHeader current="taller" lang={lang} />
+    <>
+      <SiteHeader current="taller" lang={lang} other={pathOf("taller", OTHER[lang])} />
       <main id="contenido" className="px-[var(--mf-gutter)] pb-20 lg:pb-28">
         <div className="grid gap-8 py-14 lg:grid-cols-12 lg:py-20">
           <div className="lg:col-span-7">
-            <h1 className="m-0 font-display text-6xl leading-[0.9] lg:text-8xl">{ui.taller}</h1>
+            <h1 className="m-0 font-display text-[clamp(2.75rem,15vw,3.75rem)] leading-[0.9] lg:text-8xl">{ui.taller}</h1>
             <p className="m-0 mt-6 max-w-[24ch] font-display text-2xl leading-tight text-bone lg:text-3xl">
               {ui.lema}
             </p>
           </div>
           <div className="flex max-w-[36rem] flex-col items-start gap-3 text-lg leading-relaxed text-ash lg:col-span-5 lg:self-end">
             <p className="m-0">{ui.intro}</p>
-            <Link href={HOME[OTHER[lang]]} hrefLang={OTHER[lang]} lang={OTHER[lang]} className="mf-link text-bone">
-              {ui.otroIdioma}
-            </Link>
           </div>
         </div>
 
@@ -111,7 +100,7 @@ export function WorkshopPage({ lang }: { lang: Lang }) {
                 <div>
                   <h2 className="m-0 font-display text-3xl lg:text-4xl">
                     {/* The whole card is the link, except for what can be tried. */}
-                    <Link href={`${HOME[lang]}/${machine.slug}`} className="after:absolute after:inset-0">
+                    <Link href={pathOf("taller", lang, machine.slug)} className="after:absolute after:inset-0">
                       {machine.nombre}
                     </Link>
                   </h2>
@@ -138,7 +127,7 @@ export function WorkshopPage({ lang }: { lang: Lang }) {
             <p className="m-0">{ui.comoTexto}</p>
             <p className="m-0 mt-3">{ui.deQuien}</p>
             <p className="m-0 mt-2 flex flex-wrap gap-x-6 text-bone">
-              <Link href={MAKING[lang]} className="mf-link">
+              <Link href={pathOf("comoSeHace", lang)} className="mf-link">
                 {ui.comoPasos}
               </Link>
               <a href={SCRIPTS} className="mf-link">
@@ -149,7 +138,7 @@ export function WorkshopPage({ lang }: { lang: Lang }) {
         </section>
       </main>
       <SiteFooter lang={lang} />
-    </div>
+    </>
   );
 }
 
@@ -160,19 +149,20 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
   const at = MACHINE_IDS.indexOf(machine.id);
   const next = MACHINES[MACHINE_IDS[(at + 1) % MACHINE_IDS.length]];
   const before = MACHINES[MACHINE_IDS[(at + MACHINE_IDS.length - 1) % MACHINE_IDS.length]];
-  const other = OTHER[lang];
 
   return (
-    <div lang={lang} className="relative">
-      <SiteHeader current="taller" lang={lang} overlay="lg" />
+    <div className="relative">
+      <SiteHeader
+        current="taller"
+        lang={lang}
+        other={pathOf("taller", OTHER[lang], machine.slug)}
+        overlay="lg"
+      />
       <main id="contenido">
         <Viewer lang={lang} machine={machine} head={head} text={text} facts={facts}>
-          <p className="m-0 flex flex-wrap items-center justify-between gap-x-6">
-            <Link href={HOME[lang]} className="mf-link">
+          <p className="m-0">
+            <Link href={pathOf("taller", lang)} className="mf-link">
               {ui.todas}
-            </Link>
-            <Link href={`${HOME[other]}/${machine.slug}`} hrefLang={other} lang={other} className="mf-link">
-              {ui.otroIdioma}
             </Link>
           </p>
           <h1 className="m-0 mt-6 font-display text-[clamp(2.5rem,11.5vw,3.25rem)] leading-[0.98]">{machine.nombre}</h1>
@@ -187,7 +177,7 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
               </a>
             ))}
             {machine.web ? (
-              <a href={machine.web} className="mf-link">
+              <a href={machine.web.startsWith("/") ? pathOf("galeria", lang) : machine.web} className="mf-link">
                 {machine.web.startsWith("/") ? ui.galeria : ui.web}
               </a>
             ) : null}
@@ -207,7 +197,7 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
             { to: before, label: ui.anterior },
             { to: next, label: ui.siguiente },
           ].map(({ to, label }, i) => (
-            <Link key={label} href={`${HOME[lang]}/${to.slug}`} className={`group ${i ? "text-right" : ""}`}>
+            <Link key={label} href={pathOf("taller", lang, to.slug)} className={`group ${i ? "text-right" : ""}`}>
               <span className="block text-sm text-ash">{label}</span>
               <span className="mt-1 block font-display text-2xl underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover:decoration-ember lg:text-3xl">
                 {to.nombre}

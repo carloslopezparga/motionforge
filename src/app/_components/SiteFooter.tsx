@@ -1,3 +1,4 @@
+import type { Lang } from "../../i18n/lang";
 import { REPO_URL } from "./SiteHeader";
 
 const link = "text-bone underline underline-offset-4";
@@ -8,7 +9,7 @@ const OWNER = (
   </a>
 );
 
-export function SiteFooter({ lang = "es" }: { lang?: "es" | "en" }) {
+export function SiteFooter({ lang }: { lang: Lang }) {
   return (
     <footer className="border-t border-iron px-[var(--mf-gutter)] py-10 text-sm leading-relaxed text-ash">
       <div className="grid gap-6 md:grid-cols-12">

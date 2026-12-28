@@ -426,7 +426,6 @@ export const UI = {
     siguiente: "Siguiente máquina",
     anterior: "Máquina anterior",
     todas: "Todas las máquinas",
-    otroIdioma: "English",
     medidas: (tris: string, parts: number, kb: string) =>
       `${tris} triángulos · ${parts} piezas en movimiento · ${kb} kB`,
     como: "Cómo están hechas",
@@ -458,9 +457,9 @@ export const UI = {
         { a: "#informe", texto: "Open a report" },
       ],
       forge: [
-        { a: "/galeria/revelado", texto: "Jump from beat to beat" },
-        { a: "/galeria/revelado#lo-tuyo", texto: "Give it your title and colours" },
-        { a: "/galeria/revelado#timeline", texto: "Open its timeline" },
+        { a: "/gallery/revelado", texto: "Jump from beat to beat" },
+        { a: "/gallery/revelado#lo-tuyo", texto: "Give it your title and colours" },
+        { a: "/gallery/revelado#timeline", texto: "Open its timeline" },
       ],
       kiln: [{ a: "https://oleacarb.vercel.app/#simulador", texto: "Open the simulator" }],
     } as Extras,
@@ -484,7 +483,6 @@ export const UI = {
     siguiente: "Next machine",
     anterior: "Previous machine",
     todas: "All the machines",
-    otroIdioma: "Español",
     medidas: (tris: string, parts: number, kb: string) => `${tris} triangles · ${parts} moving parts · ${kb} kB`,
     como: "How they are made",
     comoTexto:
