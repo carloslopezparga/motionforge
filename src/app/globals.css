@@ -291,6 +291,56 @@ body {
   mask-composite: intersect;
 }
 
+/* A [[mark]] of a script: it takes the video to its beat, and lights up when the video gets there. */
+.mf-mark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1;
+  color: var(--color-ember);
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 0.35rem;
+}
+
+.mf-mark:hover {
+  background: color-mix(in srgb, var(--color-ember) 18%, transparent);
+}
+
+.mf-mark[aria-current] {
+  color: var(--color-soot);
+  background: var(--color-ember);
+}
+
+/* The same beats, in a row under the video. */
+.mf-beat {
+  min-height: 3rem;
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--color-bone);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-top: 2px solid var(--color-iron);
+  transition: border-color 0.15s;
+}
+
+.mf-beat:hover {
+  border-top-color: var(--color-ash);
+}
+
+.mf-beat[aria-current] {
+  color: var(--color-ember);
+  border-top-color: var(--color-ember);
+}
+
 /* A choice between two or three, with words. */
 .mf-choice {
   display: inline-flex;

@@ -1,17 +1,19 @@
 "use client";
 
+import type { PlayerRef } from "@remotion/player";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FORMATS, FORMAT_IDS, type FormatId, type FormatMeta } from "../../../formats";
 import { buildPrompt } from "../../../formats/prompt";
 import type { Plantilla } from "../../../lib/plantillas";
-import { SILENT_SECONDS } from "../../../remotion/schema";
+import { FPS, SILENT_SECONDS } from "../../../remotion/schema";
 import { SiteFooter } from "../../_components/SiteFooter";
 import { SiteHeader } from "../../_components/SiteHeader";
 import { CopyPrompt } from "../CopyPrompt";
 import { GuionText } from "../GuionText";
 import { Swatches } from "../Swatches";
+import type { Cues } from "./cues";
 import type { Tuned } from "./LookTuner";
 import { LivePlayer } from "./LivePlayer";
 
@@ -42,9 +44,11 @@ const setQuery = (name: string, value: string | null) => {
 export function FormatLive({
   formatId,
   plantillas,
+  cues,
 }: {
   formatId: FormatId;
   plantillas: Plantilla[];
+  cues: Cues;
 }) {
   const format: FormatMeta = FORMATS[formatId];
   const [shape, setShape] = useState<keyof typeof SIZES>("vertical");
@@ -61,6 +65,37 @@ export function FormatLive({
     if (wanted && plantillas.some((plantilla) => plantilla.id === wanted)) setPlantillaId(wanted);
     if (query.get("formato") === "16:9") setShape("horizontal");
   }, [plantillas]);
+
+  /** The [[mark]] the video is at. Only changes when the video gets to another one. */
+  const [mark, setMark] = useState<string | null>(null);
+  const player = useRef<PlayerRef>(null);
+  const screen = useRef<HTMLDivElement>(null);
+  const beats = useMemo(
+    () => Object.entries(cues).sort(([, a], [, b]) => a - b),
+    [cues],
+  );
+  const onTime = useCallback(
+    (seconds: number) => {
+      const past = beats.filter(([, at]) => at <= seconds + 1 / FPS);
+      setMark(past.at(-1)?.[0] ?? null);
+    },
+    [beats],
+  );
+  /** Takes the video to the word where a mark falls. */
+  const jump = useCallback(
+    (name: string) => {
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      player.current?.seekTo(Math.round(cues[name] * FPS));
+      if (!calm) player.current?.play();
+      const box = screen.current?.getBoundingClientRect();
+      // From the end of a long page on a phone, the video is out of sight.
+      if (box && (box.bottom < box.height * 0.5 || box.top > window.innerHeight * 0.6)) {
+        screen.current?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+      }
+    },
+    [cues],
+  );
+  const onMark = clip ? undefined : jump;
 
   const onUnavailable = useCallback(() => setClip(true), []);
   const onTuned = useCallback((value: Tuned) => setTuned(value), []);
@@ -131,7 +166,8 @@ export function FormatLive({
           {/* The player stays in view while the specs scroll past it. */}
           <div className="lg:sticky lg:top-6 lg:col-span-6 lg:self-start">
             <div
-              className="mx-auto border border-iron bg-soot"
+              ref={screen}
+              className="mx-auto scroll-mt-4 border border-iron bg-soot"
               style={{
                 // Never taller than the window, whatever the shape.
                 maxWidth: `calc((100svh - 10rem) * ${size.width / size.height})`,
@@ -145,6 +181,9 @@ export function FormatLive({
                 inputProps={inputProps}
                 clip={clip}
                 onUnavailable={onUnavailable}
+                player={player}
+                still={(cues.titulo ?? 0) + 1.2}
+                onTime={onTime}
                 ownExample={plantilla === null || plantilla.id === plantillas[0]?.id}
               />
             </div>
@@ -178,6 +217,28 @@ export function FormatLive({
                   Vista previa muda · {SILENT_SECONDS} s
                 </p>
               </div>
+            )}
+            {clip ? null : (
+              <ol
+                aria-label="Golpes del vídeo"
+                className="m-0 mt-4 flex list-none flex-wrap justify-center gap-x-1 p-0"
+              >
+                {beats.map(([name, at]) => (
+                  <li key={name}>
+                    <button
+                      type="button"
+                      aria-current={mark === name ? "true" : undefined}
+                      onClick={() => jump(name)}
+                      className="mf-beat"
+                    >
+                      {name}
+                      <span className="block text-ash">
+                        {at.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
             )}
           </div>
 
@@ -282,10 +343,17 @@ export function FormatLive({
                   Lo que dice la voz
                 </h2>
                 <p className="m-0 mt-3 max-w-[34rem] text-sm leading-relaxed text-ash">
-                  Cada marca dice en qué palabra pasa algo en la animación. Con voz, el vídeo dura
-                  lo que dure la locución.
+                  {clip
+                    ? "Cada marca dice en qué palabra pasa algo en la animación."
+                    : "Cada marca dice en qué palabra pasa algo en la animación: púlsala y el vídeo salta a ese golpe."}{" "}
+                  Con voz, el vídeo dura lo que dure la locución.
                 </p>
-                <GuionText guion={plantilla.guion} className="mt-5" />
+                <GuionText
+                  guion={plantilla.guion}
+                  className="mt-5"
+                  current={mark}
+                  onMark={onMark}
+                />
               </section>
             ) : null}
 
@@ -304,7 +372,19 @@ export function FormatLive({
             </h2>
             <SpecList
               items={format.marcas.map((marca) => ({
-                term: `[[${marca.nombre}]]`,
+                term: marca.nombre,
+                shown: onMark ? (
+                  <button
+                    type="button"
+                    aria-current={mark === marca.nombre ? "true" : undefined}
+                    onClick={() => onMark(marca.nombre)}
+                    className="mf-mark -ml-[0.4rem]"
+                  >
+                    [[{marca.nombre}]]
+                  </button>
+                ) : (
+                  `[[${marca.nombre}]]`
+                ),
                 text: marca.que,
               }))}
             />
@@ -358,7 +438,7 @@ export function FormatLive({
  * Name and explanation, one row each. The name sits on its own line on narrow
  * screens and in a fixed column from `sm`, so long names never squeeze the text.
  */
-function SpecList({ items }: { items: { term: string; text: string }[] }) {
+function SpecList({ items }: { items: { term: string; shown?: ReactNode; text: string }[] }) {
   return (
     <dl className="m-0 mt-4 text-sm">
       {items.map((item) => (
@@ -366,7 +446,7 @@ function SpecList({ items }: { items: { term: string; text: string }[] }) {
           key={item.term}
           className="grid gap-x-6 gap-y-1 border-t border-iron py-2.5 sm:grid-cols-[minmax(0,10.5rem)_minmax(0,1fr)]"
         >
-          <dt className="font-mono break-words text-bone">{item.term}</dt>
+          <dt className="font-mono break-words text-bone">{item.shown ?? item.term}</dt>
           <dd className="m-0 leading-relaxed text-ash">{item.text}</dd>
         </div>
       ))}
