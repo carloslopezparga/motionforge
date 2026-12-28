@@ -11,6 +11,8 @@ This page is about what it takes for second 6.7 to be the same picture in all of
   <img src="readme/same-second-wide.webp" width="100%" alt="The same frame of a video, four times: in the live player of the gallery, in the file a visitor downloads, in a draft and in the final render. Five towers at dusk over their reflection, with the title halfway up in exactly the same place in all four. Enlarged, the final has the slight blur of a moving camera.">
 </picture>
 
+Second 6.7, with the title halfway up. The final also has the slight blur of a camera that is moving.
+
 | Who asks for the picture | What it gets |
 |---|---|
 | The website and the gallery | the timeline, played live |
