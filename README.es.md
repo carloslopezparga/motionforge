@@ -15,7 +15,7 @@
 
 [In English](README.md) &nbsp;·&nbsp; [Web](https://motionforge-gamma.vercel.app) &nbsp;·&nbsp; [Galería de formatos](https://motionforge-gamma.vercel.app/galeria) &nbsp;·&nbsp; [Taller](https://motionforge-gamma.vercel.app/taller) &nbsp;·&nbsp; [Cómo se hizo, en inglés](docs/CASE_STUDY.md) &nbsp;·&nbsp; [Licencia MIT](LICENSE)
 
-Hacer una animación 3D para una web y para un vídeo suele ser animar lo mismo dos veces, en dos programas. MotionForge es una plantilla que lo hace una: cada escena es React Three Fiber más una timeline de GSAP. Next.js la reproduce en directo, o la ata al scroll, y Remotion la dibuja fotograma a fotograma en un reel de 1080×1920 o en un vídeo 16:9.
+Hacer una animación 3D para una web y para un vídeo suele ser animar lo mismo dos veces, en dos programas. MotionForge es una plantilla para hacerlo una sola: cada escena es React Three Fiber más una timeline de GSAP. Next.js la reproduce en directo, o la ata al scroll, y Remotion la dibuja fotograma a fotograma en un reel de 1080×1920 o en un vídeo 16:9.
 
 También trae el camino guion → voz → subtítulos y una skill de Claude Code con las reglas.
 
@@ -126,7 +126,7 @@ Esa línea de tiempo se puede abrir. Debajo de cada vídeo de la galería está 
 
 Las dos salidas se pueden poner una encima de otra: debajo del vídeo de [cualquier formato](https://motionforge-gamma.vercel.app/galeria/datos), «Compararlo con el vídeo final» pone el fotograma definitivo sobre el que acaba de dibujar tu navegador, con una barra para pasar de uno a otro.
 
-Las reglas que los mantienen idénticos, y [lo que se puso por medio](docs/CASE_STUDY.md):
+Las reglas que los mantienen idénticos, y [lo que hubo que resolver por el camino](docs/CASE_STUDY.md):
 
 1. **Una escena = un componente declarativo de R3F + una función `buildX(tl, refs)`.** El builder solo añade tweens a la timeline que le dan.
 2. **Nada se anima en `useFrame`.** Las únicas excepciones son extras de la web que se pueden apagar (el paralaje del ratón).
@@ -162,7 +162,7 @@ Está en inglés.
 | [Voz](docs/voice.md) | Del guion a los subtítulos, con Qwen3-TTS o con tu locución |
 | [Salida](docs/output.md) | Calidad de los vídeos, velocidad de la página, bucles para un README |
 | [Taller](docs/workshop.md) | Cómo se trae una escena de Blender a la página |
-| [Cómo se hizo](docs/CASE_STUDY.md) | Lo que se puso por medio, y lo que se midió |
+| [Cómo se hizo](docs/CASE_STUDY.md) | Lo que hubo que resolver, y lo que se midió |
 
 ## Licencias
 
