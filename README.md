@@ -80,11 +80,18 @@ and a [Modal](https://modal.com) account.
 
 ```bash
 npm install
-npm run dev                  # website → http://localhost:3000 (/en, /gallery and /workshop)
-npm run studio               # Remotion Studio: texts, colours, parameters
-npm run stills -- Revelado   # 4 key frames of a format → out/stills/
-npm run reel -- demo         # guiones/demo.md → two MP4 files in out/
-npm run typecheck && npm run lint && npm test
+
+# the website, at localhost:3000
+npm run dev
+
+# texts and colours, by hand
+npm run studio
+
+# four key frames: out/stills/
+npm run stills -- Revelado
+
+# guiones/demo.md → two MP4s
+npm run reel -- demo
 ```
 
 Every command is listed in [Commands](#commands).
@@ -92,7 +99,7 @@ Every command is listed in [Commands](#commands).
 ### With nothing installed
 
 - **In your browser.** Open [a format](https://motionforge-gamma.vercel.app/gallery/producto#lo-tuyo), write your title, change what is in the scene (the brand on the can, the name on the neon sign, the figure of each tower), pick your colours and press "Download the video". Your own browser draws it frame by frame and hands you a 1080×1920 (or 1920×1080) MP4. Nothing is uploaded. "Send a link to this video" gives an address that opens with all of that in it.
-- **On GitHub.** Fork the repository, open *Actions → [render](https://github.com/carloslopezparga/motionforge/actions/workflows/render.yml) → Run workflow* and pick a script; it can have another title and other colours. Two minutes later the MP4 is at the foot of the run, drawn on one of GitHub's Macs, which have a graphics card. This way takes scripts with a voice and the final quality, in about ten minutes.
+- **On GitHub.** Fork the repository, open *Actions → [render](https://github.com/carloslopezparga/motionforge/actions/workflows/render.yml) → Run workflow* and pick a script; it can have another title and other colours. Two minutes later the MP4 is at the foot of the run, drawn on one of GitHub's Macs, which have a graphics card. This way takes scripts with a voice and the final quality, in about ten minutes. When the Macs are all taken, choose Linux: a draft is ready in about seven.
 
 ## Architecture
 
@@ -195,12 +202,10 @@ A **format** is a whole scene: its own object, camera and timeline, with its
 own lighting and post-processing. It is not a colour scheme. Each one lives in
 four small files that share an id:
 
-```
-src/formats/<id>.ts        data: name, when to use it, default colours, look, parameters
-src/scenes/<X>.tsx         the R3F scene (resting pose)
-src/timelines/<id>.ts      buildX(tl, refs, options): the motion
-src/remotion/<X>Video.tsx  the video: layout, title, labels, zod schema
-```
+- `src/formats/<id>.ts`<br>Data: name, when to use it, default colours, look, parameters.
+- `src/scenes/<X>.tsx`<br>The R3F scene, in its resting pose.
+- `src/timelines/<id>.ts`<br>`buildX(tl, refs, options)`: the motion.
+- `src/remotion/<X>Video.tsx`<br>The video: layout, title, labels, zod schema.
 
 Browse them at `/gallery`: hovering a card plays a preview, "Use this format"
 copies a ready-made brief to hand to Claude, and `/gallery/<id>` plays the real
@@ -266,10 +271,17 @@ adding a payment method unlocks the plan's $30 of free compute per month. A
 full reel costs a few cents.
 
 ```bash
-npm run voz:setup     # installs the Modal client into .venv (once)
-npm run voz:login     # opens modal.com: sign in and authorize (once)
-npm run voz:voces     # reference clip of each narrator (once)
-npm run voz -- demo   # clones the narrator's voice over guiones/demo.md
+# once: the client of Modal
+npm run voz:setup
+
+# once: sign in at modal.com
+npm run voz:login
+
+# once: a clip of each narrator
+npm run voz:voces
+
+# the voice of guiones/demo.md
+npm run voz -- demo
 ```
 
 1. **VoiceDesign** turns the description in `voz/narradores.json` into a short
@@ -292,7 +304,8 @@ above all in Spanish. To use one, or your own recording, generate the audio
 from the script's text and hand the file over:
 
 ```bash
-npm run voz -- demo --audio=C:\path\to\narration.mp3
+npm run voz -- demo \
+  --audio=narration.mp3
 ```
 
 It is converted to `public/audio/demo.wav` and timed exactly like a Modal
@@ -346,10 +359,17 @@ README, built from the same engine. They animated
   (`--concurrency=1`, as the script does) or they can land in the wrong place.
 
 ```bash
-npm run perfil                 # every loop, dark and light → out/perfil/
-npm run perfil -- hero quant   # only some
-npm run perfil -- reel         # 1.5 s of each format, in English, for the showreel
+# every loop, dark and light
+npm run perfil
+
+# only some
+npm run perfil -- hero quant
+
+# 1.5 s of each format
+npm run perfil -- reel
 ```
+
+They land in `out/perfil/`; the last one is for the showreel.
 
 Each piece comes out as PNG frames, ready to be packed as an animated WebP or
 AVIF.

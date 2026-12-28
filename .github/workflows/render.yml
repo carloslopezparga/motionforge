@@ -27,15 +27,22 @@ on:
         description: "Quality"
         type: choice
         options: ["borrador: 1080 px, two minutes", "final: 2160 px master and Instagram file, ten minutes"]
+      maquina:
+        description: "Computer"
+        type: choice
+        options: ["Mac: with a graphics card, if there is one free", "Linux: never waits, about seven minutes, only for drafts"]
 
 permissions:
   contents: read
 
 jobs:
   render:
-    # The Macs of GitHub have a graphics card: the 3D is drawn many times faster than on the Linux ones.
-    runs-on: macos-15
+    # The Macs of GitHub have a graphics card: the 3D is drawn many times faster than on the Linux ones. Some days they
+    # are all taken, and after a quarter of an hour GitHub gives up; Linux draws the same with the processor.
+    runs-on: ${{ startsWith(inputs.maquina, 'Linux') && 'ubuntu-latest' || 'macos-15' }}
     timeout-minutes: 120
+    env:
+      MF_GL: ${{ startsWith(inputs.maquina, 'Linux') && 'swangle' || 'angle' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -67,7 +74,7 @@ jobs:
           [ -n "$FONDO" ] && args+=("--prop.fondo=$FONDO")
           node scripts/reel.mjs "${args[@]}"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: video
           path: out/*.mp4
