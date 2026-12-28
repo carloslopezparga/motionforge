@@ -28,10 +28,10 @@ npm run taller -- ../carloslopezparga/out/web kiln
 Under a machine there can be something to try, in `src/taller/extras/`:
 
 - **CoolEvolve:** a toy of its loop. Programs evolve in the browser, and the best one can be read in Python (`evolve/`).
-- **Quant Vol Stack:** a calculator with its model.
-- **Job Hunt Copilot:** the way into a real report (`public/demo/`).
+- **Quant Vol Stack:** a calculator with its model, and its dashboard playing a recording of the demo mode.
+- **Job Hunt Copilot:** a real report.
 
-`extra`, in `src/taller/content.ts`, puts its link at the top of the page and in the index.
+The dashboard and the report are whole pages, in `public/demo/`: [where they come from](../public/demo/README.md). `extra`, in `src/taller/content.ts`, puts its link at the top of the page and in the index.
 
 ## Why it runs smoothly
 
