@@ -394,7 +394,10 @@ export const UI = {
         { a: "#precio", texto: "Ponle precio tú" },
         { a: "#panel", texto: "Abre el panel" },
       ],
-      sorter: [{ a: "#informe", texto: "Abre un informe" }],
+      sorter: [
+        { a: "#puntua", texto: "Puntúa una oferta" },
+        { a: "#informe", texto: "Abre un informe" },
+      ],
       forge: [{ a: "/galeria/revelado", texto: "Salta de golpe en golpe" }],
       kiln: [{ a: "https://oleacarb.vercel.app/#simulador", texto: "Abre el simulador" }],
     } as Extras,
@@ -444,7 +447,10 @@ export const UI = {
         { a: "#precio", texto: "Price it yourself" },
         { a: "#panel", texto: "Open the dashboard" },
       ],
-      sorter: [{ a: "#informe", texto: "Open a report" }],
+      sorter: [
+        { a: "#puntua", texto: "Score a posting" },
+        { a: "#informe", texto: "Open a report" },
+      ],
       forge: [{ a: "/galeria/revelado", texto: "Jump from beat to beat" }],
       kiln: [{ a: "https://oleacarb.vercel.app/#simulador", texto: "Open the simulator" }],
     } as Extras,

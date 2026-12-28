@@ -65,7 +65,7 @@ Every one has something to try:
 
 - [Evolve a controller](https://motionforge-gamma.vercel.app/workshop/coolevolve#evoluciona) for a toy server hall, and read it in Python (CoolEvolve).
 - [Price a contract](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#precio) with the model of Quant Vol Stack, or [open its dashboard](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#panel) with made-up data.
-- [Open a real report](https://motionforge-gamma.vercel.app/demo/job-hunt/report.html) of Job Hunt Copilot.
+- [Score a posting](https://motionforge-gamma.vercel.app/workshop/job-hunt-copilot#puntua) by the rules of Job Hunt Copilot, or [open a real report](https://motionforge-gamma.vercel.app/demo/job-hunt/report.html).
 - [Jump from beat to beat](https://motionforge-gamma.vercel.app/galeria/revelado) of a video (MotionForge).
 - [Run the plant's numbers](https://oleacarb.vercel.app/#simulador) (Oleacarb, in Spanish).
 
@@ -84,7 +84,7 @@ npm run dev                  # website → http://localhost:3000 (/, /galeria an
 npm run studio               # Remotion Studio: texts, colours, parameters
 npm run stills -- Revelado   # 4 key frames of a format → out/stills/
 npm run reel -- demo         # guiones/demo.md → two MP4 files in out/
-npm run typecheck && npm run lint
+npm run typecheck && npm run lint && npm test
 ```
 
 Every command is listed in [Commands](#commands).
@@ -165,7 +165,7 @@ Two details worth knowing if you build your own scenes:
 - `npm run web:fallback`<br>MP4 + poster served to slow devices instead of the live canvas.
 - `npm run optimize:model -- file.glb`<br>gltfpack (compress) + gltfjsx (typed component).
 - `npm run taller -- folder`<br>Brings machines baked in Blender into the workshop, compressed.
-- `npm run typecheck` · `npm run lint`<br>Checks.
+- `npm run typecheck` · `npm run lint` · `npm test`<br>Checks. The tests compare the experiments of the workshop with the Python they come from.
 
 ## Formats
 
