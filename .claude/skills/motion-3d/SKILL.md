@@ -78,7 +78,7 @@ Todo lo demás de este documento existe para proteger esa idea.
 | `guiones/`               | Guiones `.md` (formato en `guiones/README.md`); en `guiones/en/`, las mismas plantillas en inglés. |
 | `voz/`                   | App de Modal (Qwen3-TTS) y voces de referencia en `voz/voces/`.      |
 | `public/audio/`          | `<guion>.wav` + `<guion>.json` (palabras y cues).                    |
-| `public/formatos/`       | Póster y miniatura animada de cada formato (los genera `npm run formatos:thumbs`). |
+| `public/formatos/`       | Póster, miniatura animada y un fotograma del vídeo final de cada formato (los genera `npm run formatos:thumbs`). |
 | `public/models`, `hdri`  | Assets 3D. Vacías por defecto: todo lo incluido es procedural.       |
 | `references/`            | Imágenes de referencia para comparar (ver `references/README.md`).   |
 | `out/`                   | Renders. No se sube a git.                                           |

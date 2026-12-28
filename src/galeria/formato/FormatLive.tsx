@@ -13,6 +13,7 @@ import { CopyPrompt } from "../CopyPrompt";
 import { GuionText } from "../GuionText";
 import { Swatches } from "../Swatches";
 import { WORDS } from "../words";
+import { Compare, FINAL_FRAME } from "./Compare";
 import type { Cues } from "./cues";
 import type { Tuned } from "./LookTuner";
 import { Export } from "./Export";
@@ -118,13 +119,23 @@ export function FormatLive({
   );
   /** Whoever draws the time: the timeline further down. */
   const clock = useRef<((seconds: number) => void) | null>(null);
+  /** The frame of the final video, laid over the live one. Only of the format as it comes, and upright. */
+  const [comparing, setComparing] = useState(false);
+  const comparable = shape === "vertical" && !tuning;
+  const finalSecond = FINAL_FRAME[formatId] / FPS;
+  /** The video is at that frame: before it gets there, it still says where it was. */
+  const arrived = useRef(false);
   const onTime = useCallback(
     (seconds: number) => {
       clock.current?.(seconds);
+      // Anything that takes the video somewhere else ends the comparison.
+      const there = Math.abs(seconds - finalSecond) < 0.5 / FPS;
+      if (arrived.current && !there) setComparing(false);
+      arrived.current = there;
       const past = beats.filter(([, at]) => at <= seconds + 1 / FPS);
       setMark(past.at(-1)?.[0] ?? null);
     },
-    [beats],
+    [beats, finalSecond],
   );
   const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const docked = useDock(screen, !clip);
@@ -175,9 +186,18 @@ export function FormatLive({
       setTuned(null);
       dropOwn();
       setQuery("plantilla", id === plantillas[0]?.id ? null : id);
+      setComparing(false);
     },
     [plantillas, dropOwn],
   );
+  const compare = useCallback(() => {
+    // In this order: a jump made while playing goes on playing afterwards.
+    player.current?.pause();
+    arrived.current = player.current?.getCurrentFrame() === FINAL_FRAME[formatId];
+    player.current?.seekTo(FINAL_FRAME[formatId]);
+    if (plantillas[0]) choose(plantillas[0].id);
+    setComparing(true);
+  }, [choose, formatId, plantillas]);
 
   const inputProps = useMemo(() => {
     const { colores, ...text } = shownOwn;
@@ -274,7 +294,11 @@ export function FormatLive({
                     onTime={onTime}
                     small={docked}
                     ownExample={plantilla === null || plantilla.id === plantillas[0]?.id}
-                  />
+                  >
+                    {comparing && comparable ? (
+                      <Compare lang={lang} words={words.comparar} formatId={formatId} />
+                    ) : null}
+                  </LivePlayer>
                 </div>
               </div>
             </div>
@@ -292,6 +316,7 @@ export function FormatLive({
                       aria-pressed={shape === key}
                       onClick={() => {
                         setShape(key);
+                        setComparing(false);
                         setQuery("formato", key === "horizontal" ? "16:9" : null);
                       }}
                       className={`min-h-11 cursor-pointer border px-4 ${
@@ -307,8 +332,28 @@ export function FormatLive({
                 <p className="m-0 font-mono text-xs text-ash">
                   {words.muda(SILENT_SECONDS)}
                 </p>
+                {comparable ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!comparing) compare();
+                      else {
+                        setComparing(false);
+                        goOn();
+                      }
+                    }}
+                    className="mf-link cursor-pointer text-sm"
+                  >
+                    {comparing ? words.comparar.cerrar : words.comparar.abrir}
+                  </button>
+                ) : null}
               </div>
             )}
+            {comparing && comparable ? (
+              <p role="status" className="mx-auto mb-0 mt-3 max-w-[34rem] text-sm leading-relaxed text-ash">
+                {words.comparar.texto}
+              </p>
+            ) : null}
             {clip ? null : (
               <ol
                 aria-label={words.golpes}
@@ -402,7 +447,10 @@ export function FormatLive({
                 words={words}
                 {...mine}
                 changed={Object.keys(own).length > 0}
-                onChange={(part) => setOwn((now) => ({ ...now, ...part }))}
+                onChange={(part) => {
+                  setComparing(false);
+                  setOwn((now) => ({ ...now, ...part }));
+                }}
                 onText={onText}
                 onReset={dropOwn}
               >

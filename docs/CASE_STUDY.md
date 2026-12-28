@@ -13,6 +13,8 @@ This page is about what it takes for second 6.7 to be the same picture in all of
 
 Second 6.7, with the title halfway up. The final also has the slight blur of a camera that is moving.
 
+You can check it on your own screen: open [any format](https://motionforge-gamma.vercel.app/gallery/datos) and press "Compare it with the final video". The final frame is laid over the one your browser has just drawn, with a bar to drag between them.
+
 | Who asks for the picture | What it gets |
 |---|---|
 | The website and the gallery | the timeline, played live |

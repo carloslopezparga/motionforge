@@ -78,7 +78,7 @@ Todo lo demás de este documento existe para proteger esa idea.
 | `guiones/`               | Guiones `.md` (formato en `guiones/README.md`); en `guiones/en/`, las mismas plantillas en inglés. |
 | `voz/`                   | App de Modal (Qwen3-TTS) y voces de referencia en `voz/voces/`.      |
 | `public/audio/`          | `<guion>.wav` + `<guion>.json` (palabras y cues).                    |
-| `public/formatos/`       | Póster y miniatura animada de cada formato (los genera `npm run formatos:thumbs`). |
+| `public/formatos/`       | Póster, miniatura animada y un fotograma del vídeo final de cada formato (los genera `npm run formatos:thumbs`). |
 | `public/models`, `hdri`  | Assets 3D. Vacías por defecto: todo lo incluido es procedural.       |
 | `references/`            | Imágenes de referencia para comparar (ver `references/README.md`).   |
 | `out/`                   | Renders. No se sube a git.                                           |
@@ -147,6 +147,15 @@ npm run reel -- <x>               6. out/<x>-master.mp4 (2160×3840) + out/<x>-i
 - Los parámetros propios de cada formato (nombre del producto, lista de
   datos, capas…) van en la cabecera del guion; las listas y objetos, como
   JSON en una línea. Qué acepta cada uno: `formatos/README.md`.
+- Sin tarjeta gráfica (una sesión en la nube) o sin ordenador: el flujo
+  `render` de GitHub Actions dibuja un guion que ya esté en el repositorio, con
+  otro título y otros colores si se piden, y deja el MP4 en la ejecución
+  (borrador, unos 2 minutos; final, unos 10). Lo dibuja un Mac con gráfica.
+- «Descargar el vídeo», en la página de cada formato, hace el MP4 en el propio
+  navegador (`src/galeria/formato/Export.tsx`, `@remotion/web-renderer`), con
+  la calidad de un borrador y sin voz. Una escena nueva tiene que salir bien
+  también por ahí: lo que dependa de si se está renderizando se pregunta con
+  `useRemotionEnvironment()`, nunca con `getRemotionEnvironment()`.
 - `npm run studio` abre Remotion Studio para tocar textos, colores y
   parámetros a mano en la barra lateral.
 - `npm run voz -- <x> --prueba` usa la voz de Windows: sirve para probar todo

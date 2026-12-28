@@ -4,8 +4,10 @@
  *
  *   public/formatos/<id>.jpg        16:9 poster (last frame of the wide video)
  *   public/formatos/<id>-reel.jpg   9:16 poster (last frame of the reel)
+ *   public/formatos/<id>-final.webp 9:16 frame of the final video, to lay over the live one
+ *                                   (which frame: src/galeria/formato/final.json)
  *   public/formatos/<id>.mp4        16:9 preview that plays on hover
- *   public/formatos/en/…            the same three with the texts in English
+ *   public/formatos/en/…            the same four with the texts in English
  *                                   (/gallery), from the script in guiones/en/
  *
  * Posters are drawn at final quality (2×) and reduced with Lanczos, like the
@@ -19,10 +21,11 @@
  *   npm run formatos:thumbs -- producto   only one
  *   npm run formatos:thumbs -- --sin-video   posters only (much faster)
  *   npm run formatos:thumbs -- --idioma=en   only the English ones (or es)
+ *   npm run formatos:thumbs -- --solo-final   only the frame to compare
  *
  * It ends by running scripts/sync-skill.mjs, so the skill gets the new images.
  */
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import {
   MASTER_SCALE,
@@ -63,6 +66,8 @@ const example = (id, lang) => {
   return propsFromGuion(name, guion).props;
 };
 
+const FINAL_FRAME = JSON.parse(readFileSync(path.join(root, "src", "galeria", "formato", "final.json"), "utf8"));
+
 bundle();
 
 for (const [id, lang] of ids.flatMap((id) => LANGS.map((lang) => [id, lang]))) {
@@ -79,10 +84,11 @@ for (const [id, lang] of ids.flatMap((id) => LANGS.map((lang) => [id, lang]))) {
   });
 
   const posters = [
-    { composition: compositionId(id, true), file: `${id}.jpg`, size: "1280:720" },
-    { composition: compositionId(id), file: `${id}-reel.jpg`, size: "720:1280" },
-  ];
-  for (const { composition, file, size } of posters) {
+    { composition: compositionId(id, true), file: `${id}.jpg`, size: "1280:720", frame: -1 },
+    { composition: compositionId(id), file: `${id}-reel.jpg`, size: "720:1280", frame: -1 },
+    { composition: compositionId(id), file: `${id}-final.webp`, size: "1080:1920", frame: FINAL_FRAME[id] },
+  ].filter(({ file }) => !readFlag("solo-final") || file.endsWith("-final.webp"));
+  for (const { composition, file, size, frame } of posters) {
     const full = path.join(work, `${composition}.png`);
     run("npx", [
       "remotion",
@@ -90,7 +96,7 @@ for (const [id, lang] of ids.flatMap((id) => LANGS.map((lang) => [id, lang]))) {
       bundleDir,
       composition,
       full,
-      "--frame=-1",
+      `--frame=${frame}`,
       `--scale=${MASTER_SCALE}`,
       "--image-format=png",
       `--props=${still}`,
@@ -102,14 +108,13 @@ for (const [id, lang] of ids.flatMap((id) => LANGS.map((lang) => [id, lang]))) {
       full,
       "-vf",
       `scale=${size}:flags=${LANCZOS}`,
-      "-q:v",
-      "3",
+      ...(file.endsWith(".webp") ? ["-quality", "76"] : ["-q:v", "3"]),
       path.join(outDir, file),
     ]);
     console.log(`  public/${folder}/${file}`);
   }
 
-  if (!readFlag("sin-video")) {
+  if (!readFlag("sin-video") && !readFlag("solo-final")) {
     const full = path.join(work, `${id}.mp4`);
     run("npx", [
       "remotion",

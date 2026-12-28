@@ -1,7 +1,7 @@
 "use client";
 
 import { Player, type PlayerRef } from "@remotion/player";
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { FormatId } from "../../formats";
 import { mediaOf, type Lang } from "../../i18n/lang";
 import { hasWebGL2 } from "../../lib/deviceTier";
@@ -30,6 +30,8 @@ type Props = {
   onTime: (seconds: number) => void;
   /** Docked on a phone: no room for the controls. A tap on it plays and stops it. */
   small: boolean;
+  /** Something laid over the picture. Meanwhile the video has no controls of its own. */
+  children?: ReactNode;
 };
 
 /**
@@ -52,6 +54,7 @@ export function LivePlayer({
   still,
   onTime,
   small,
+  children,
 }: Props) {
   const box = useRef<HTMLDivElement>(null);
   /** Decided on the client: the server only sends the poster. */
@@ -145,8 +148,8 @@ export function LivePlayer({
           compositionHeight={height}
           style={{ width: "100%", aspectRatio: `${width} / ${height}` }}
           errorFallback={errorFallback}
-          controls={!small}
-          clickToPlay
+          controls={!small && !children}
+          clickToPlay={!children}
           // Left on, the play button grabs the focus every time the video starts
           // or stops, even from somebody writing. It is a button: the space bar works on it anyway.
           spaceKeyToPlayOrPause={false}
@@ -180,6 +183,7 @@ export function LivePlayer({
           {drawn ? "" : words.cargando}
         </p>
       </div>
+      {children}
     </div>
   );
 }

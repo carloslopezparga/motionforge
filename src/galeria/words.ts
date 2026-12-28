@@ -111,6 +111,18 @@ export const WORDS = {
       direccion: "Enlace a este vídeo",
     },
 
+    comparar: {
+      abrir: "Compararlo con el vídeo final",
+      cerrar: "Volver al vídeo",
+      texto:
+        "El mismo fotograma dos veces: a la izquierda, el que acaba de dibujar tu navegador; a la derecha, el del vídeo final, dibujado al doble de tamaño y con el rastro de lo que se mueve. Arrastra la barra.",
+      directo: "En directo",
+      final: "Vídeo final",
+      cargando: "Cargando…",
+      barra: "Dónde acaba el directo y empieza el vídeo final",
+      cuanto: (percent: number) => `${percent} % de vídeo final`,
+    },
+
     cargando: "Cargando el 3D…",
     sin3d:
       "Este navegador no puede mostrar el 3D en directo. Este es el ejemplo del formato, ya grabado en 16:9.",
@@ -222,6 +234,18 @@ export const WORDS = {
       copiado: "Link copied. Paste it wherever you like.",
       aMano: "The browser would not copy it by itself. Here it is:",
       direccion: "Link to this video",
+    },
+
+    comparar: {
+      abrir: "Compare it with the final video",
+      cerrar: "Back to the video",
+      texto:
+        "The same frame twice: on the left, the one your browser has just drawn; on the right, the one of the final video, drawn at twice the size and with the trail of whatever moves. Drag the bar.",
+      directo: "Live",
+      final: "Final video",
+      cargando: "Loading…",
+      barra: "Where the live one ends and the final video starts",
+      cuanto: (percent: number) => `${percent}% of final video`,
     },
 
     cargando: "Loading the 3D…",
