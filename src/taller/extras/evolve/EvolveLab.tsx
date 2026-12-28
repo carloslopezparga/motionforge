@@ -270,7 +270,7 @@ export function EvolveLab({ lang }: { lang: Lang }) {
               <span className="text-sm text-ash tabular-nums">{since === 0 ? words.partida : words.desde(since)}</span>
             </p>
             {/* Room for the longest program, so that nothing moves underneath. */}
-            <pre className="mf-code min-h-[calc(10lh+2rem)] !px-3 !py-4 !text-[clamp(0.6875rem,3vw,0.8125rem)] sm:!px-5">
+            <pre className="mf-code min-h-[calc(10lh+2rem)] !px-3 !py-4 !text-[clamp(0.6875rem,3vw,0.8125rem)] lg:!text-[clamp(0.6875rem,1.1vw,0.8125rem)] sm:!px-5">
               <code>
                 {code.map((text, i) =>
                   old.has(text) ? (

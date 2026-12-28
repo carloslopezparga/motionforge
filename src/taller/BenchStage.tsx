@@ -89,8 +89,8 @@ export function BenchStage({
         onKeyDown={live ? onKeyDown : undefined}
       >
         {/* The picture of the machine holds the place until the real one is there.
-            Without 3D it stays, and it moves: it is the loop, as Blender drew it.
-            A <source> that arrives late does not count for Safari: the address itself changes. */}
+            Without 3D it stays, and it moves, unless the system asks for less motion: it is the loop,
+            as Blender drew it. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`/taller/${machine.id}.${recorded ? "avif" : "webp"}`}
