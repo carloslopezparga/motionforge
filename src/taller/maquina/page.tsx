@@ -10,7 +10,7 @@ import { OpenDemo } from "../extras/OpenDemo";
 import { QuantLab } from "../extras/QuantLab";
 import { ScoreLab } from "../extras/score/ScoreLab";
 import { readMachine } from "../files";
-import { MACHINES, MACHINE_IDS } from "../machines";
+import { MACHINES, MACHINE_IDS, nameOf } from "../machines";
 import type { Lang, MachineMeta } from "../types";
 import { Viewer } from "../Viewer";
 
@@ -20,7 +20,7 @@ import { Viewer } from "../Viewer";
  */
 
 export const machineMetadata = (lang: Lang, machine: MachineMeta): Metadata => ({
-  title: `${machine.nombre} · ${UI[lang].taller}`,
+  title: `${nameOf(machine, lang)} · ${UI[lang].taller}`,
   description: TEXT[lang][machine.id].resumen,
   alternates: alternates("taller", lang, machine.slug),
   openGraph: {
@@ -54,11 +54,11 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
               {ui.todas}
             </Link>
           </p>
-          <h1 className="m-0 mt-6 font-display text-[clamp(2.5rem,11.5vw,3.25rem)] leading-[0.98]">{machine.nombre}</h1>
+          <h1 className="m-0 mt-6 font-display text-[clamp(2.5rem,11.5vw,3.25rem)] leading-[0.98]">{nameOf(machine, lang)}</h1>
           <p className="m-0 mt-5 text-lg leading-relaxed text-bone">{text.entrada}</p>
           <p className="m-0 mt-5 flex flex-wrap items-center gap-x-6 gap-y-1">
-            <a href={machine.repo} className="mf-button">
-              {ui.repo}
+            <a href={machine.repo ?? machine.home} className="mf-button">
+              {machine.repo ? ui.repo : ui.perfil}
             </a>
             {ui.extra[machine.id].map(({ a, texto }) => (
               <a key={a} href={a} className="mf-link">
@@ -89,7 +89,7 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
             <Link key={label} href={pathOf("taller", lang, to.slug)} className={`group ${i ? "text-right" : ""}`}>
               <span className="block text-sm text-ash">{label}</span>
               <span className="mt-1 block font-display text-2xl underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover:decoration-ember lg:text-3xl">
-                {to.nombre}
+                {nameOf(to, lang)}
               </span>
             </Link>
           ))}

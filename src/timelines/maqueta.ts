@@ -1,3 +1,4 @@
+import { resolveTiming, type Pace } from "./pace";
 import {
   addCallout,
   addClock,
@@ -75,17 +76,15 @@ export const MAQUETA_CUES: MaquetaCues = {
   cierre: 7.6,
 };
 
-export const resolveMaquetaTiming = (options: Pick<MaquetaOptions, "cues" | "duration">) => {
-  const cues = { ...MAQUETA_CUES, ...options.cues };
-  // Keep the beats in order even if a voice cue lands oddly.
-  cues.barrio = Math.max(0.05, cues.barrio);
-  cues.baja = Math.max(cues.barrio + 1.2, cues.baja);
-  cues.rotulo = Math.max(cues.baja + 1.6, cues.rotulo);
-  cues.titulo = Math.max(cues.rotulo + 0.9, cues.titulo);
-  cues.cierre = Math.max(cues.titulo + 0.8, cues.cierre);
-  const duration = Math.max(options.duration ?? cues.cierre + 1.4, cues.cierre + 0.8);
-  return { cues, duration };
+/** What each beat needs of the one before it to be seen. */
+export const MAQUETA_PACE: Pace<MaquetaCues> = {
+  gaps: { barrio: 0.05, baja: 1.2, rotulo: 1.6, titulo: 0.9, cierre: 0.8 },
+  hold: 0.8,
+  tail: 1.4,
 };
+
+export const resolveMaquetaTiming = (options: Pick<MaquetaOptions, "cues" | "duration">) =>
+  resolveTiming(MAQUETA_CUES, MAQUETA_PACE, options);
 
 /** A tube that catches: it stutters before it stays on. */
 const FLICKER = "rough({ strength: 2.4, points: 9, randomize: false, clamp: true })";

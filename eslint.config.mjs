@@ -28,7 +28,7 @@ export default [
   },
   // Node scripts
   {
-    files: ["scripts/**", "*.mjs"],
+    files: ["scripts/**", "tests/**/*.mjs", "*.mjs"],
     languageOptions: {
       globals: {
         process: "readonly",
@@ -36,6 +36,7 @@ export default [
         Buffer: "readonly",
         URL: "readonly",
         fetch: "readonly",
+        setTimeout: "readonly",
       },
     },
   },

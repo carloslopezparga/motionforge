@@ -3,7 +3,7 @@ import { boceto as format } from "../formats/boceto";
 import { patchLook, resolvePalette } from "../formats/palette";
 import { Boceto, type BocetoParams } from "../scenes/Boceto";
 import { BOCETO_CUES, buildBoceto, type BocetoThree } from "../timelines/boceto";
-import { collectSceneDom, cuesFromVoice } from "../timelines/shared";
+import { collectSceneDom, cuesFrom } from "../timelines/shared";
 import { Callout } from "./lib/Callout";
 import { ReelShell, ReelTitle, resolveAsset, useReelLayout } from "./lib/ReelShell";
 import type { BocetoProps } from "./schema";
@@ -31,6 +31,7 @@ export const BocetoVideo: React.FC<BocetoProps> = ({
   guias,
   voz,
   ajustes,
+  golpes,
   objeto,
   acabado,
   alto,
@@ -63,7 +64,7 @@ export const BocetoVideo: React.FC<BocetoProps> = ({
   const three = useRef<BocetoThree | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
 
-  const cues = useMemo(() => cuesFromVoice(BOCETO_CUES, voz?.cues), [voz]);
+  const cues = useMemo(() => cuesFrom(BOCETO_CUES, voz, golpes), [voz, golpes]);
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {

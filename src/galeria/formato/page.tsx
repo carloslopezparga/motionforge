@@ -8,7 +8,7 @@ import { alternates, LOCALE, mediaOf, OTHER, pathOf, type Lang } from "../../i18
 import { plantillasDe } from "../../lib/plantillas";
 import { withExamples } from "../withExamples";
 import { WORDS } from "../words";
-import { SILENT_CUES } from "./cues";
+import { SILENT } from "./cues";
 import { FormatLive } from "./FormatLive";
 
 /**
@@ -52,7 +52,7 @@ export function FormatPage({ lang, id }: { lang: Lang; id: string }) {
         format={withExamples(lang, id)}
         place={{ index, count, previous: neighbour(-1), next: neighbour(1) }}
         plantillas={plantillasDe(lang, id)}
-        cues={SILENT_CUES[id]}
+        silent={SILENT[id]}
       />
       <SiteFooter lang={lang} />
     </>

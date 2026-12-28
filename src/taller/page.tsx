@@ -4,7 +4,7 @@ import { SiteFooter } from "../app/_components/SiteFooter";
 import { SiteHeader } from "../app/_components/SiteHeader";
 import { alternates, LOCALE, OTHER, pathOf } from "../i18n/lang";
 import { TEXT, UI } from "./content";
-import { MACHINES, MACHINE_IDS } from "./machines";
+import { MACHINES, MACHINE_IDS, nameOf } from "./machines";
 import type { Lang, MachineMeta } from "./types";
 
 /** The index of the workshop, written once for both languages: /taller in Spanish and /workshop in English. */
@@ -67,10 +67,12 @@ export function WorkshopPage({ lang }: { lang: Lang }) {
         <ul className="m-0 grid list-none gap-x-6 gap-y-14 p-0 md:grid-cols-2">
           {MACHINE_IDS.map((id, i) => {
             const machine = MACHINES[id];
+            // The first and, when they would not come out even, the last take the whole width.
+            const wide = i === 0 || (i === MACHINE_IDS.length - 1 && i % 2 === 1);
             return (
               <li
                 key={id}
-                className={`group relative grid content-start gap-x-10 gap-y-4 ${i === 0 ? "md:col-span-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-center" : ""}`}
+                className={`group relative grid content-start gap-x-10 gap-y-4 ${wide ? "md:col-span-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-center" : ""}`}
               >
                 <div className="overflow-hidden rounded-[var(--mf-radius)] bg-[#0d1117] p-4 sm:p-6">
                   <Loop machine={machine} lazy={i > 0} />
@@ -79,7 +81,7 @@ export function WorkshopPage({ lang }: { lang: Lang }) {
                   <h2 className="m-0 font-display text-3xl lg:text-4xl">
                     {/* The whole card is the link, except for what can be tried. */}
                     <Link href={pathOf("taller", lang, machine.slug)} className="after:absolute after:inset-0">
-                      {machine.nombre}
+                      {nameOf(machine, lang)}
                     </Link>
                   </h2>
                   <p className="m-0 mt-2 max-w-[34rem] leading-relaxed text-ash">{TEXT[lang][id].resumen}</p>

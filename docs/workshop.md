@@ -21,7 +21,7 @@ npm run taller -- ../carloslopezparga/out/web kiln
 ## Add a machine
 
 1. Bring it with the commands above. Add its picture and its loop to `public/taller/` too: `<id>.webp` and `<id>.avif`. The card for sharing a link goes in `og/<id>.jpg`, at 1200 × 630.
-2. Add it to `src/taller/types.ts` (`MachineId`) and to `src/taller/machines.ts`: repository, height and, for each part, where its number goes, where to look at it from and which file does that job. Coordinates are Blender's.
+2. Add it to `src/taller/types.ts` (`MachineId`) and to `src/taller/machines.ts`: repository, height and, for each part, where its number goes, where to look at it from and which file does that job. Coordinates are Blender's. If the code cannot be shown, as in the PropHero one, leave `repo` out and say in `home` where to read about it.
 3. Write its texts in `src/taller/content.ts`, in Spanish and in English. A plan is told as a plan, and every figure comes from its repository.
 4. Look at it part by part in `/workshop/<slug>`, on a computer and at 375 px wide.
 

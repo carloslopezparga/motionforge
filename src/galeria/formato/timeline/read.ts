@@ -177,7 +177,8 @@ const handleName = (target: object): string | undefined => {
 const easeName = (ease: unknown): string =>
   typeof ease === "string" ? ease.replace(/\(\{.*$/, "") : ease ? "a medida" : "power1.out";
 
-export const readTimeline = (timeline: gsap.core.Timeline): Sheet => {
+/** `video` is how long the video is: some timelines go on for a moment after its last frame. */
+export const readTimeline = (timeline: gsap.core.Timeline, video = Infinity): Sheet => {
   const tweens = leaves(timeline);
   const refs = timeline.data as { three?: unknown } | undefined;
   const targets = new Set<object>();
@@ -186,7 +187,7 @@ export const readTimeline = (timeline: gsap.core.Timeline): Sheet => {
   }
   const names = findNames(refs?.three, targets);
 
-  const duration = timeline.duration();
+  const duration = Math.min(video, timeline.duration());
   const curves: Sheet["curves"] = {};
   const tracks = new Map<string, Track & { seen: Map<object, number> }>();
   let moves = 0;
@@ -195,6 +196,7 @@ export const readTimeline = (timeline: gsap.core.Timeline): Sheet => {
     // `set()` puts things in place; it does not move them.
     if (!(length > 0)) continue;
     const at = startOnOwnClock(tween, timeline);
+    if (at >= duration) continue;
     const ease = easeName(tween.vars.ease);
     const curve = (tween as unknown as Inside)._ease;
     if (curve && !curves[ease]) {

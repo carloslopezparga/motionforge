@@ -1,3 +1,4 @@
+import { resolveTiming, type Pace } from "./pace";
 import {
   addCallout,
   addClock,
@@ -130,16 +131,15 @@ const SETTLE = 0.3;
 /** A tower shoots a little past its height and settles back. */
 const RISE_EASE = "back.out(1.15)";
 
-export const resolveDatosTiming = (options: Pick<DatosOptions, "cues" | "duration">) => {
-  const cues = { ...DATOS_CUES, ...options.cues };
-  // Keep the beats in order even if a voice cue lands oddly.
-  cues.datos = Math.max(0.1, cues.datos);
-  cues.destaca = Math.max(cues.datos + 1.8, cues.destaca);
-  cues.titulo = Math.max(cues.destaca + 1.2, cues.titulo);
-  cues.cierre = Math.max(cues.titulo + 1, cues.cierre);
-  const duration = Math.max(options.duration ?? cues.cierre + 2.2, cues.cierre + 1);
-  return { cues, duration };
+/** What each beat needs of the one before it to be seen. */
+export const DATOS_PACE: Pace<DatosCues> = {
+  gaps: { datos: 0.1, destaca: 1.8, titulo: 1.2, cierre: 1 },
+  hold: 1,
+  tail: 2.2,
 };
+
+export const resolveDatosTiming = (options: Pick<DatosOptions, "cues" | "duration">) =>
+  resolveTiming(DATOS_CUES, DATOS_PACE, options);
 
 const all = (scope: ParentNode | null, name: string): Element[] =>
   scope ? Array.from(scope.querySelectorAll(`[data-mf="${name}"]`)) : [];

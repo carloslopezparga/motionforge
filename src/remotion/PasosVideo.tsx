@@ -3,7 +3,7 @@ import { patchLook, resolvePalette } from "../formats/palette";
 import { PASOS_MAX, pasos as format, type Paso } from "../formats/pasos";
 import { Pasos, type PasosParams } from "../scenes/Pasos";
 import { PASOS_CUES, buildPasos, type PasosThree } from "../timelines/pasos";
-import { collectSceneDom, cuesFromVoice } from "../timelines/shared";
+import { collectSceneDom, cuesFrom } from "../timelines/shared";
 import { Callout } from "./lib/Callout";
 import {
   ReelShell,
@@ -31,6 +31,7 @@ export const PasosVideo: React.FC<PasosProps> = ({
   guias,
   voz,
   ajustes,
+  golpes,
   pasos,
   antetitulo,
 }) => {
@@ -60,7 +61,7 @@ export const PasosVideo: React.FC<PasosProps> = ({
   const three = useRef<PasosThree | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
 
-  const cues = useMemo(() => cuesFromVoice(PASOS_CUES, voz?.cues), [voz]);
+  const cues = useMemo(() => cuesFrom(PASOS_CUES, voz, golpes), [voz, golpes]);
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {

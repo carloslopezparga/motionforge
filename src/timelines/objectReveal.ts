@@ -1,3 +1,4 @@
+import { resolveTiming, type Pace } from "./pace";
 import {
   addGrain,
   addGrainLoop,
@@ -97,17 +98,15 @@ const SPEEDS = {
   sparks: (-(TURNS * TAU) / 8) * 0.35,
 };
 
-export const resolveObjectRevealTiming = (
-  options: Pick<ObjectRevealOptions, "cues" | "duration">,
-) => {
-  const cues = { ...OBJECT_REVEAL_CUES, ...options.cues };
-  // Keep the beats in order even if a voice cue lands oddly.
-  cues.forma = Math.max(0.2, cues.forma);
-  cues.titulo = Math.max(cues.forma + 0.2, cues.titulo);
-  cues.cierre = Math.max(cues.titulo + 1, cues.cierre);
-  const duration = Math.max(options.duration ?? cues.cierre + 2.4, cues.cierre + 1);
-  return { cues, duration };
+/** What each beat needs of the one before it to be seen. */
+export const OBJECT_REVEAL_PACE: Pace<ObjectRevealCues> = {
+  gaps: { forma: 0.2, titulo: 0.2, cierre: 1 },
+  hold: 1,
+  tail: 2.4,
 };
+
+export const resolveObjectRevealTiming = (options: Pick<ObjectRevealOptions, "cues" | "duration">) =>
+  resolveTiming(OBJECT_REVEAL_CUES, OBJECT_REVEAL_PACE, options);
 
 export const buildObjectReveal = (
   tl: gsap.core.Timeline,

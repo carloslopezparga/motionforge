@@ -3,7 +3,7 @@ import { patchLook, resolvePalette } from "../formats/palette";
 import { PRODUCTO_NOTAS, producto as format } from "../formats/producto";
 import { Producto, type ProductoParams } from "../scenes/Producto";
 import { PRODUCTO_CUES, buildProducto, type ProductoThree } from "../timelines/producto";
-import { collectSceneDom, cuesFromVoice } from "../timelines/shared";
+import { collectSceneDom, cuesFrom } from "../timelines/shared";
 import { Callout } from "./lib/Callout";
 import { ReelShell, ReelTitle, resolveAsset, useReelLayout } from "./lib/ReelShell";
 import type { ProductoProps } from "./schema";
@@ -24,6 +24,7 @@ export const ProductoVideo: React.FC<ProductoProps> = ({
   guias,
   voz,
   ajustes,
+  golpes,
   producto,
   nombre,
   eslogan,
@@ -59,7 +60,7 @@ export const ProductoVideo: React.FC<ProductoProps> = ({
   const three = useRef<ProductoThree | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
 
-  const cues = useMemo(() => cuesFromVoice(PRODUCTO_CUES, voz?.cues), [voz]);
+  const cues = useMemo(() => cuesFrom(PRODUCTO_CUES, voz, golpes), [voz, golpes]);
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {

@@ -1,4 +1,5 @@
 import type { Colors } from "../../formats";
+import type { Beats } from "../../timelines/pace";
 import { readFields, writeFields, type Field, type Written } from "./fields";
 
 /** What a visitor has changed of the video on screen. Whatever is missing comes from the template. */
@@ -8,6 +9,8 @@ export type Own = {
   colores?: Colors;
   /** What is the format's own: the name on the sign, the figures… */
   campos?: Written;
+  /** The beats that have been moved, in seconds. */
+  golpes?: Beats;
 };
 
 /** The room each text has, in the form and in an address. */
@@ -29,13 +32,16 @@ export const writeOwn = (own: Own, fields: readonly Field[], query: URLSearchPar
   if (colores) query.set("colores", COLORS.map((name) => colores[name].slice(1).toLowerCase()).join("-"));
   else query.delete("colores");
   writeFields(fields, own.campos ?? {}, query);
+  query.delete("golpe");
+  for (const [name, at] of Object.entries(own.golpes ?? {})) query.append("golpe", `${name}-${Number(at.toFixed(2))}`);
 };
 
 /**
- * Reads it back. An address can say anything: a text is cut to its room, and
- * three colours are three colours or none.
+ * Reads it back. An address can say anything: a text is cut to its room, three
+ * colours are three colours or none, and a beat is one of the format's (its
+ * timeline keeps them in order).
  */
-export const readOwn = (query: URLSearchParams, fields: readonly Field[]): Own => {
+export const readOwn = (query: URLSearchParams, fields: readonly Field[], beats: Beats): Own => {
   const own: Own = {};
   for (const name of TEXTS) {
     const text = query.get(name);
@@ -48,6 +54,11 @@ export const readOwn = (query: URLSearchParams, fields: readonly Field[]): Own =
   }
   const campos = readFields(fields, query);
   if (Object.keys(campos).length > 0) own.campos = campos;
+  const golpes = query.getAll("golpe").flatMap((text): [string, number][] => {
+    const [, name, at] = /^(\w+)-(\d{1,2}(?:\.\d+)?)$/.exec(text) ?? [];
+    return name && Object.hasOwn(beats, name) ? [[name, Number(at)]] : [];
+  });
+  if (golpes.length > 0) own.golpes = Object.fromEntries(golpes);
   return own;
 };
 

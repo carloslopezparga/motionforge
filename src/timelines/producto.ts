@@ -1,3 +1,4 @@
+import { resolveTiming, type Pace } from "./pace";
 import {
   addCallout,
   addClock,
@@ -105,16 +106,15 @@ const TURNED_AWAY = 2.2;
 const DROP = 1.9;
 const DROP_TIME = 0.85;
 
-export const resolveProductoTiming = (options: Pick<ProductoOptions, "cues" | "duration">) => {
-  const cues = { ...PRODUCTO_CUES, ...options.cues };
-  // Keep the beats in order even if a voice cue lands oddly.
-  cues.entra = Math.max(0.1, cues.entra);
-  cues.etiqueta = Math.max(cues.entra + 1.4, cues.etiqueta);
-  cues.titulo = Math.max(cues.etiqueta + 1.3, cues.titulo);
-  cues.cierre = Math.max(cues.titulo + 1, cues.cierre);
-  const duration = Math.max(options.duration ?? cues.cierre + 2.2, cues.cierre + 1);
-  return { cues, duration };
+/** What each beat needs of the one before it to be seen. */
+export const PRODUCTO_PACE: Pace<ProductoCues> = {
+  gaps: { entra: 0.1, etiqueta: 1.4, titulo: 1.3, cierre: 1 },
+  hold: 1,
+  tail: 2.2,
 };
+
+export const resolveProductoTiming = (options: Pick<ProductoOptions, "cues" | "duration">) =>
+  resolveTiming(PRODUCTO_CUES, PRODUCTO_PACE, options);
 
 const all = (scope: ParentNode | null, name: string): Element[] =>
   scope ? Array.from(scope.querySelectorAll(`[data-mf="${name}"]`)) : [];

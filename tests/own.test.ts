@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { FORMATS, FORMAT_IDS, type FormatId } from "../src/formats";
 import { asProps, asWritten, FIELDS, figure, type Written } from "../src/galeria/formato/fields";
 import { fileName, readOwn, ROOM, writeOwn, type Own } from "../src/galeria/formato/own";
+import { SILENT } from "../src/galeria/formato/cues";
 import { WORDS } from "../src/galeria/words";
 import { createRandom } from "../src/lib/prng";
 import { plantillasDe } from "../src/lib/plantillas";
@@ -13,7 +14,7 @@ const through = (own: Own, id: FormatId = "revelado"): Own => {
   const url = new URL(`https://example.com/gallery/${id}?plantilla=otra`);
   writeOwn(own, FIELDS[id], url.searchParams);
   // As somebody else would open it.
-  return readOwn(new URL(url.href).searchParams, FIELDS[id]);
+  return readOwn(new URL(url.href).searchParams, FIELDS[id], SILENT[id].cues);
 };
 
 test("a title, a subtitle and three colours survive the trip in a link", () => {
@@ -42,14 +43,23 @@ test("and so does what is the format's own", () => {
   for (const [id, campos] of cases) assert.deepEqual(through({ titulo: "Hola", campos }, id), { titulo: "Hola", campos }, id);
 });
 
+test("and the beats that have been moved, if the format has them", () => {
+  assert.deepEqual(through({ golpes: { titulo: 4.5, cierre: 6.25 } }, "maqueta"), { golpes: { titulo: 4.5, cierre: 6.25 } });
+  const read = (golpe: string) => readOwn(new URLSearchParams({ golpe }), [], SILENT.revelado.cues);
+  assert.deepEqual(read("titulo-2"), { golpes: { titulo: 2 } });
+  for (const golpe of ["rotulo-2", "titulo", "titulo--2", "titulo-NaN", "titulo-1e9", "titulo-999", "__proto__-1", "toString-1"]) {
+    assert.deepEqual(read(golpe), {}, golpe);
+  }
+});
+
 test("dropping them leaves the rest of the address alone", () => {
-  const query = new URLSearchParams("plantilla=datos-total&titulo=Hola&subtitulo=&datos=1&datos=2&etiquetas=a&nota=x&colores=ff5a1f-2a9d8f-0b0b0b&formato=16%3A9");
+  const query = new URLSearchParams("plantilla=datos-total&titulo=Hola&subtitulo=&datos=1&datos=2&etiquetas=a&nota=x&colores=ff5a1f-2a9d8f-0b0b0b&golpe=titulo-3&formato=16%3A9");
   writeOwn({}, FIELDS.datos, query);
   assert.equal(query.toString(), "plantilla=datos-total&formato=16%3A9");
 });
 
 test("an address cannot bring anything else", () => {
-  const read = (query: Record<string, string>, id: FormatId = "revelado") => readOwn(new URLSearchParams(query), FIELDS[id]);
+  const read = (query: Record<string, string>, id: FormatId = "revelado") => readOwn(new URLSearchParams(query), FIELDS[id], SILENT[id].cues);
   assert.equal(read({ titulo: "x".repeat(500) }).titulo?.length, ROOM.titulo);
   assert.equal(read({ subtitulo: "x".repeat(500) }).subtitulo?.length, ROOM.subtitulo);
   for (const colors of ["", "red-green-blue", "ff5a1f-2a9d8f", "ff5a1f-2a9d8f-0b0b0b-ffffff", "ff5a1f-2a9d8f-0b0b0b;", "url(x)-ff5a1f-2a9d8f"]) {
@@ -77,7 +87,7 @@ test("whatever comes in a link, the video takes it", () => {
             const names = field.kind === "figures" ? [field.name, field.names] : [field.name];
             for (const name of names) for (let n = Math.floor(random() * 11); n > 0; n--) query.append(name, pick(odd));
           }
-          const { campos = {} } = readOwn(query, FIELDS[id]);
+          const { campos = {} } = readOwn(query, FIELDS[id], SILENT[id].cues);
           const result = schema.safeParse({ ...content, ...always, ...asProps(FIELDS[id], campos, content) });
           assert.ok(result.success, `${id}: ${query} → ${result.error}`);
         }

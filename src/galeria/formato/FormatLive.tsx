@@ -9,12 +9,13 @@ import { buildPrompt } from "../../formats/prompt";
 import { pathOf, type Lang } from "../../i18n/lang";
 import type { Plantilla } from "../../lib/plantillas";
 import { FPS, SILENT_SECONDS } from "../../remotion/schema";
+import { resolveTiming } from "../../timelines/pace";
 import { CopyPrompt } from "../CopyPrompt";
 import { GuionText } from "../GuionText";
 import { Swatches } from "../Swatches";
 import { WORDS } from "../words";
 import { Compare, FINAL_FRAME } from "./Compare";
-import type { Cues } from "./cues";
+import type { Silent } from "./cues";
 import type { Tuned } from "./LookTuner";
 import { Export } from "./Export";
 import { asProps, FIELDS } from "./fields";
@@ -74,7 +75,7 @@ export function FormatLive({
   format,
   place,
   plantillas,
-  cues,
+  silent,
 }: {
   lang: Lang;
   /** With its texts already in that language. */
@@ -82,7 +83,8 @@ export function FormatLive({
   /** Where it is in the gallery, and what is on each side. */
   place: { index: number; count: number; previous: Neighbour; next: Neighbour };
   plantillas: Plantilla[];
-  cues: Cues;
+  /** When the beats fall without a voice. */
+  silent: Silent;
 }) {
   const words = WORDS[lang];
   const formatId = format.id as FormatId;
@@ -109,13 +111,18 @@ export function FormatLive({
     const wanted = query.get("plantilla");
     if (wanted && plantillas.some((plantilla) => plantilla.id === wanted)) setPlantillaId(wanted);
     if (query.get("formato") === "16:9") setShape("horizontal");
-    setOwn(readOwn(query, fields));
-  }, [plantillas, fields]);
+    setOwn(readOwn(query, fields, silent.cues));
+  }, [plantillas, fields, silent]);
 
   /** The [[mark]] the video is at. Only changes when the video gets to another one. */
   const [mark, setMark] = useState<string | null>(null);
   const player = useRef<PlayerRef>(null);
   const screen = useRef<HTMLDivElement>(null);
+  /** Where the beats are: the ones that have been moved, and the others making way. */
+  const cues = useMemo(
+    () => resolveTiming(silent.cues, silent.pace, { cues: own.golpes, duration: SILENT_SECONDS }).cues,
+    [silent, own.golpes],
+  );
   const beats = useMemo(
     () => Object.entries(cues).sort(([, a], [, b]) => a - b),
     [cues],
@@ -170,6 +177,28 @@ export function FormatLive({
     },
     [still],
   );
+  /** A beat is being moved: the video shows what happens there. */
+  const onBeat = useCallback((name: string, to: number) => {
+    setComparing(false);
+    setOwn((now) => ({ ...now, golpes: { ...now.golpes, [name]: to } }));
+    player.current?.seekTo(Math.round((to + 0.4) * FPS));
+    player.current?.pause();
+  }, []);
+  /** And let go: from a moment before, to see it arrive. */
+  const onBeatDone = useCallback(
+    (name: string) => {
+      if (!isCalm()) playFrom(Math.max(0, cues[name] - 0.8));
+    },
+    [cues, playFrom],
+  );
+  const onBeatsBack = useCallback(() => {
+    setOwn((now) => {
+      const rest = { ...now };
+      delete rest.golpes;
+      return rest;
+    });
+    changeQuery((query) => query.delete("golpe"));
+  }, []);
   const onMark = clip ? undefined : jump;
   /** While the browser makes a file of the video, the live one waits. */
   const rest = useCallback(() => player.current?.pause(), []);
@@ -203,7 +232,7 @@ export function FormatLive({
   }, [choose, formatId, plantillas]);
 
   const inputProps = useMemo(() => {
-    const { colores, campos, ...text } = shownOwn;
+    const { colores, campos, golpes, ...text } = shownOwn;
     const content: Record<string, unknown> = { ...format.ejemplo, ...plantilla?.contenido };
     return {
       ...content,
@@ -215,6 +244,7 @@ export function FormatLive({
       idioma: lang,
       guias: false,
       voz: null,
+      golpes: golpes ?? null,
       ...(tuned?.colors ?? colores ?? plantilla?.colores ?? format.colores),
       ajustes: tuned?.ajustes ?? null,
     };
@@ -458,6 +488,7 @@ export function FormatLive({
                       words={words}
                       written={own.campos ?? {}}
                       shown={{ ...content, ...ownProps }}
+                      beats={cues}
                       onChange={(part) => {
                         setComparing(false);
                         setOwn((now) => ({ ...now, campos: { ...now.campos, ...part } }));
@@ -542,7 +573,13 @@ export function FormatLive({
                 player={player}
                 clock={clock}
                 code={`https://github.com/carloslopezparga/motionforge/blob/main/src/timelines/${TIMELINE_FILES[formatId]}.ts`}
+                beats={cues}
+                pace={silent.pace}
+                moved={own.golpes !== undefined}
                 onPlayFrom={playFrom}
+                onBeat={onBeat}
+                onBeatDone={onBeatDone}
+                onBeatsBack={onBeatsBack}
               />
             )}
 

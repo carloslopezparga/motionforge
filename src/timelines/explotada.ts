@@ -1,3 +1,4 @@
+import { resolveTiming, type Pace } from "./pace";
 import {
   addCallout,
   addClock,
@@ -103,17 +104,15 @@ export const EXPLOTADA_CUES: ExplotadaCues = {
   cierre: 7.7,
 };
 
-export const resolveExplotadaTiming = (options: Pick<ExplotadaOptions, "cues" | "duration">) => {
-  const cues = { ...EXPLOTADA_CUES, ...options.cues };
-  // Keep the beats in order even if a voice cue lands oddly.
-  cues.abre = Math.max(0.2, cues.abre);
-  cues.capas = Math.max(cues.abre + 0.9, cues.capas);
-  cues.cierra = Math.max(cues.capas + 1.8, cues.cierra);
-  cues.titulo = Math.max(cues.cierra + 1.1, cues.titulo);
-  cues.cierre = Math.max(cues.titulo + 0.8, cues.cierre);
-  const duration = Math.max(options.duration ?? cues.cierre + 1.3, cues.cierre + 0.8);
-  return { cues, duration };
+/** What each beat needs of the one before it to be seen. */
+export const EXPLOTADA_PACE: Pace<ExplotadaCues> = {
+  gaps: { abre: 0.2, capas: 0.9, cierra: 1.8, titulo: 1.1, cierre: 0.8 },
+  hold: 0.8,
+  tail: 1.3,
 };
+
+export const resolveExplotadaTiming = (options: Pick<ExplotadaOptions, "cues" | "duration">) =>
+  resolveTiming(EXPLOTADA_CUES, EXPLOTADA_PACE, options);
 
 const all = (scope: ParentNode | null, name: string): Element[] =>
   scope ? Array.from(scope.querySelectorAll(`[data-mf="${name}"]`)) : [];

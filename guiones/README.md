@@ -90,6 +90,11 @@ en su página de `/galeria`); el formato `revelado` entiende tres:
 Si falta una marca, ese momento usa su tiempo por defecto. Deben ir en ese
 orden y con algo de aire entre ellas (al menos un segundo antes de `cierre`).
 
+En un vídeo **sin voz**, cada momento cae en el segundo que trae el formato. Se
+puede mover con `golpes` en la cabecera, en segundos y solo los que cambien:
+`golpes: {"titulo": 4.5, "cierre": 6}`. Para encontrar el sitio, arrástralos en
+«La timeline por dentro», en la página del formato: el vídeo cambia al momento.
+
 ## Sin instalar nada
 
 - **En el navegador:** en la página de un formato (`/galeria/<formato>`), con el

@@ -192,6 +192,11 @@ npm run reel -- <x>               6. out/<x>-master.mp4 (2160×3840) + out/<x>-i
 - Las marcas (`[[forma]]`, `[[titulo]]`…) llegan al builder como
   `options.cues` en segundos. Una marca = inicio de la palabra siguiente. Cada
   formato tiene las suyas.
+- Sin voz no hay palabras donde caer: los momentos usan los segundos del
+  formato (`X_CUES`) o los que diga `golpes` en la cabecera, en segundos
+  (`golpes: {"titulo": 4.5}`). El hueco mínimo entre uno y otro está en
+  `X_PACE`, en la timeline de cada formato, y `resolveTiming` lo hace cumplir
+  siempre, también con voz.
 - Narradores: `epico`, `cercano`, `energico` (`voz/narradores.json`). Su clip
   de referencia (wav + texto) vive en `voz/voces/<nombre>/` y se crea una vez
   con `npm run voz:voces`. Cada formato sugiere uno (`narradorSugerido`).
@@ -243,8 +248,9 @@ Un formato son estas piezas. Copia las de uno que se parezca.
    galería). El id va en minúsculas y sin guiones.
 2. `src/timelines/<id>.ts`: tipos de refs (estructurales:
    `{ position, rotation, scale }`), cues por defecto y
-   `buildX(tl, refs, { palette, look, cues, duration, params })`. Usa
-   `addTitle` y `addGrain` de `shared.ts`. Las reglas están en la cabecera de
+   `buildX(tl, refs, { palette, look, cues, duration, params })`. Declara lo que
+   necesita cada momento tras el anterior (`X_PACE`) y resuélvelos con
+   `resolveTiming` (`pace.ts`). Usa `addTitle` y `addGrain` de `shared.ts`. Las reglas están en la cabecera de
    ese archivo.
 3. `src/scenes/<X>.tsx`: pose final, `memo`, props `SceneProps<Three, Params>`;
    publica refs en un `useLayoutEffect` y llama a `onReady`. Los colores salen

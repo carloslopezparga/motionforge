@@ -3,7 +3,7 @@ import { CAPAS_MAX, explotada as format, type Capa } from "../formats/explotada"
 import { patchLook, resolvePalette } from "../formats/palette";
 import { Explotada, type ExplotadaParams } from "../scenes/Explotada";
 import { EXPLOTADA_CUES, buildExplotada, type ExplotadaThree } from "../timelines/explotada";
-import { collectSceneDom, cuesFromVoice } from "../timelines/shared";
+import { collectSceneDom, cuesFrom } from "../timelines/shared";
 import { Callout } from "./lib/Callout";
 import { ReelShell, ReelTitle, resolveAsset, useReelLayout } from "./lib/ReelShell";
 import type { ExplotadaProps } from "./schema";
@@ -25,6 +25,7 @@ export const ExplotadaVideo: React.FC<ExplotadaProps> = ({
   guias,
   voz,
   ajustes,
+  golpes,
   capas,
   marca,
   idioma,
@@ -47,7 +48,7 @@ export const ExplotadaVideo: React.FC<ExplotadaProps> = ({
   const three = useRef<ExplotadaThree | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
 
-  const cues = useMemo(() => cuesFromVoice(EXPLOTADA_CUES, voz?.cues), [voz]);
+  const cues = useMemo(() => cuesFrom(EXPLOTADA_CUES, voz, golpes), [voz, golpes]);
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {

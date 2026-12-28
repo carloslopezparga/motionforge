@@ -7,7 +7,7 @@ import {
   buildObjectReveal,
   type ObjectRevealThree,
 } from "../timelines/objectReveal";
-import { collectSceneDom, cuesFromVoice } from "../timelines/shared";
+import { collectSceneDom, cuesFrom } from "../timelines/shared";
 import { ReelShell, ReelTitle, resolveAsset, useReelLayout } from "./lib/ReelShell";
 import type { ReveladoProps } from "./schema";
 
@@ -26,6 +26,7 @@ export const ObjectRevealVideo: React.FC<ReveladoProps> = ({
   guias,
   voz,
   ajustes,
+  golpes,
 }) => {
   const layout = useReelLayout();
   const { tall, duration } = layout;
@@ -39,7 +40,7 @@ export const ObjectRevealVideo: React.FC<ReveladoProps> = ({
   const three = useRef<ObjectRevealThree | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
 
-  const cues = useMemo(() => cuesFromVoice(OBJECT_REVEAL_CUES, voz?.cues), [voz]);
+  const cues = useMemo(() => cuesFrom(OBJECT_REVEAL_CUES, voz, golpes), [voz, golpes]);
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {

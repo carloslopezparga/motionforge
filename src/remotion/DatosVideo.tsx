@@ -4,7 +4,7 @@ import { patchLook, resolvePalette } from "../formats/palette";
 import { Datos, type DatosParams } from "../scenes/Datos";
 import { noteSide, towerHeight } from "../scenes/datos/city";
 import { DATOS_CUES, buildDatos, type DatosThree, type DatosTimelineParams } from "../timelines/datos";
-import { collectSceneDom, cuesFromVoice } from "../timelines/shared";
+import { collectSceneDom, cuesFrom } from "../timelines/shared";
 import { Callout } from "./lib/Callout";
 import { ReelShell, ReelTitle, resolveAsset, useReelLayout } from "./lib/ReelShell";
 import type { DatosProps } from "./schema";
@@ -32,6 +32,7 @@ export const DatosVideo: React.FC<DatosProps> = ({
   guias,
   voz,
   ajustes,
+  golpes,
   datos,
   etiquetas,
   unidad,
@@ -74,7 +75,7 @@ export const DatosVideo: React.FC<DatosProps> = ({
   const three = useRef<DatosThree | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
 
-  const cues = useMemo(() => cuesFromVoice(DATOS_CUES, voz?.cues), [voz]);
+  const cues = useMemo(() => cuesFrom(DATOS_CUES, voz, golpes), [voz, golpes]);
 
   const build = useCallback(
     (timeline: gsap.core.Timeline) => {

@@ -75,9 +75,15 @@ export type BaseInput = z.infer<typeof baseSchema>;
  * Not editable in the Studio:
  *  - `voz` is filled in by calculateMetadata;
  *  - `ajustes` overrides parts of the format's look (what the live tuner in
- *    /galeria copies). Pass it with `--props` or in the script header.
+ *    /galeria copies). Pass it with `--props` or in the script header;
+ *  - `golpes` says when the beats of a silent video fall, in seconds:
+ *    `{ "titulo": 4.5 }`. With a voice, its words decide.
  */
-export type VideoExtras = { voz?: VoiceTrack | null; ajustes?: LookPatch | null };
+export type VideoExtras = {
+  voz?: VoiceTrack | null;
+  ajustes?: LookPatch | null;
+  golpes?: Record<string, number> | null;
+};
 
 /** Props of the "revelado" format: nothing beyond the common fields. */
 export const reveladoSchema = baseSchema;
