@@ -126,7 +126,7 @@ export function Viewer({ lang, machine, head, text, facts, children }: Props) {
         machine={machine}
         head={head}
         skin={skin}
-        className="sticky top-0 z-10 h-[46svh] min-h-72 lg:h-svh"
+        className="mf-screen sticky top-0 z-10 h-[46svh] min-h-72 lg:h-svh"
         words={{ escena: ui.escena, alt: text.alt, cargando: ui.cargando }}
         onEscape={showAll}
         overlay={machine.parts.map((part, i) => (

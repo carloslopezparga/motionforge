@@ -953,6 +953,56 @@ fieldset:disabled .mf-tool {
   }
 }
 
+/* On paper or in a PDF: dark ink on white, the charts with their colours, and nothing that floats. */
+@media print {
+  :root {
+    color-scheme: light;
+    --color-soot: #fff;
+    --color-bone: #0b0b0b;
+  }
+
+  body *:not(svg, svg *) {
+    color: #0b0b0b !important;
+    text-shadow: none !important;
+  }
+
+  /* The 3D of a machine is not a picture: on paper it is an empty box. */
+  a[href="#contenido"],
+  header nav,
+  .mf-screen,
+  .mf-tool {
+    display: none !important;
+  }
+
+  .mf-part[hidden] {
+    display: block;
+  }
+
+  .mf-choice:has(:checked),
+  main [aria-pressed="true"]:not(.mf-bar) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .mf-bar i,
+  .mf-range,
+  .mf-tl-lane,
+  .mf-tl-over,
+  .mf-drawn {
+    print-color-adjust: exact;
+  }
+
+  main svg [stroke="#f2ede6"],
+  main svg [stroke="#b5b0a8"] {
+    stroke: #0b0b0b;
+  }
+
+  figure,
+  li {
+    break-inside: avoid;
+  }
+}
+
 /* Without JavaScript every part is told. */
 @media (scripting: none) {
   .mf-part[hidden] {
