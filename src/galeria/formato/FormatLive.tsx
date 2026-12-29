@@ -7,6 +7,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, ty
 import type { FormatId, FormatMeta } from "../../formats";
 import { buildPrompt } from "../../formats/prompt";
 import { pathOf, type Lang } from "../../i18n/lang";
+import { optionAfter } from "../../lib/arrows";
 import type { Plantilla } from "../../lib/plantillas";
 import { FPS, SILENT_SECONDS } from "../../remotion/schema";
 import { resolveTiming } from "../../timelines/pace";
@@ -113,6 +114,13 @@ export function FormatLive({
     if (query.get("formato") === "16:9") setShape("horizontal");
     setOwn(readOwn(query, fields, silent.cues));
   }, [plantillas, fields, silent]);
+
+  // The address keeps up with what has been changed: reloading, going back or changing the language
+  // loses nothing. A moment later, because a browser does not let it change with every letter.
+  useEffect(() => {
+    const timer = window.setTimeout(() => changeQuery((query) => writeOwn(own, fields, query)), 250);
+    return () => window.clearTimeout(timer);
+  }, [own, fields]);
 
   /** The [[mark]] the video is at. Only changes when the video gets to another one. */
   const [mark, setMark] = useState<string | null>(null);
@@ -447,6 +455,13 @@ export function FormatLive({
                   role="radiogroup"
                   aria-label={words.plantillaElegida}
                   className="mt-4 grid gap-2 sm:grid-cols-2"
+                  onKeyDown={(event) => {
+                    const to = optionAfter(event.key, plantillas.findIndex((item) => item.id === plantilla?.id), plantillas.length);
+                    if (to === null) return;
+                    event.preventDefault();
+                    choose(plantillas[to].id);
+                    (event.currentTarget.children[to] as HTMLElement).focus();
+                  }}
                 >
                   {plantillas.map((item) => {
                     const on = item.id === plantilla?.id;
@@ -456,6 +471,8 @@ export function FormatLive({
                         type="button"
                         role="radio"
                         aria-checked={on}
+                        // The group is one stop for the keyboard; inside, the arrows choose.
+                        tabIndex={on ? 0 : -1}
                         onClick={() => choose(item.id)}
                         className={`flex min-h-14 cursor-pointer items-center gap-3 border px-3 py-2.5 text-left transition-colors ${
                           on ? "border-ember bg-coal" : "border-iron hover:border-ash"

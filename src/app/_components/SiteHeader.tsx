@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { OTHER, pathOf, type Lang } from "../../i18n/lang";
 import { cn } from "../../lib/utils";
+import { LanguageLink } from "./LanguageLink";
 
 export const REPO_URL = "https://github.com/carloslopezparga/motionforge";
 
@@ -85,12 +86,12 @@ export function SiteHeader({
               GitHub
             </a>
           </span>
-          <Link href={other} prefetch={false} hrefLang={language} lang={language} className="mf-link">
+          <LanguageLink href={other} prefetch={false} hrefLang={language} lang={language} className="mf-link">
             <span aria-hidden="true" className="md:hidden">
               {WORDS[language].short}
             </span>
             <span className="max-md:sr-only">{WORDS[language].name}</span>
-          </Link>
+          </LanguageLink>
         </nav>
       </header>
     </>
