@@ -75,7 +75,7 @@ El movimiento se calcula una vez en Blender y se reproduce con las reglas de est
 
 ## Ponerlo en marcha
 
-Necesita Node 20 o más, y ffmpeg en el `PATH`. Para una [voz](docs/voice.md) hacen falta además Python 3.10 o más y una cuenta de [Modal](https://modal.com), o una locución tuya.
+Necesita Node 20.19 o más, y ffmpeg en el `PATH`. Para una [voz](docs/voice.md) hacen falta además Python 3.10 o más y una cuenta de [Modal](https://modal.com), o una locución tuya.
 
 ```bash
 npm install
