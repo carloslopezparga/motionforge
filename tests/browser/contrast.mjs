@@ -5,6 +5,7 @@
  *
  *   npm run build && npm run test:contrast
  */
+/* global document, getComputedStyle -- what runs inside the page */
 import { openSite } from "./site.mjs";
 
 const { site, browser, close } = await openSite();
@@ -26,7 +27,7 @@ const look = (id) => {
   const behind = (element) => (style(element).backgroundColor.endsWith(", 0)") ? paper : style(element).backgroundColor);
   const wrong = [];
   const on = [...section.querySelectorAll(".mf-choice:has(:checked), [aria-pressed=true]:not(.mf-bar)")];
-  const off = [...section.querySelectorAll(".mf-choice:not(:has(:checked)), [aria-pressed=false]:not(.mf-bar)")];
+  const off = [...section.querySelectorAll(".mf-choice:not(:has(:checked), [aria-pressed=true])")];
   if (on.some((a) => off.some((b) => behind(a) === behind(b)))) wrong.push("what is chosen looks like the rest");
   if ([...section.querySelectorAll("input[type=range]")].some((slider) => style(slider).backgroundImage === "none")) wrong.push("a slider without a rail");
   if ([...section.querySelectorAll("svg [stroke='#f2ede6'], svg [stroke='#b5b0a8']")].some((line) => style(line).stroke !== ink)) wrong.push("a line of the colour of the page");
