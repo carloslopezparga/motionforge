@@ -63,7 +63,7 @@ Open one: [CoolEvolve](https://motionforge-gamma.vercel.app/workshop/coolevolve)
 
 Each one has something to try:
 
-- [Evolve a controller](https://motionforge-gamma.vercel.app/workshop/coolevolve#evoluciona) for a toy server hall, and read it in Python (CoolEvolve).
+- [Watch a program run a data centre](https://motionforge-gamma.vercel.app/workshop/coolevolve#ganador), line by line and hour by hour, on days simulated in EnergyPlus. Or [evolve one](https://motionforge-gamma.vercel.app/workshop/coolevolve#evoluciona) for a toy hall (CoolEvolve).
 - [Price a contract](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#precio) with the model of Quant Vol Stack, [explore its backtest](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#backtest), 1.5 million decisions by month and minute, or [open its dashboard](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#panel) with made-up data.
 - [Score a posting](https://motionforge-gamma.vercel.app/workshop/job-hunt-copilot#puntua) by the rules of Job Hunt Copilot, or [open a real report](https://motionforge-gamma.vercel.app/demo/job-hunt/report.html).
 - [Put your name in neon](https://motionforge-gamma.vercel.app/gallery/maqueta#lo-tuyo), your brand on a can or [your own figures up as towers](https://motionforge-gamma.vercel.app/gallery/datos#lo-tuyo), and take the MP4 with you or send it as a link; or [open a timeline](https://motionforge-gamma.vercel.app/gallery/revelado#timeline) and drag its playhead (MotionForge).

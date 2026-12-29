@@ -27,14 +27,15 @@ npm run taller -- ../carloslopezparga/out/web kiln
 
 Under a machine there can be something to try, in `src/taller/extras/`:
 
-- **CoolEvolve:** a toy of its loop. Programs evolve in the browser, and the best one can be read in Python (`evolve/`).
+- **CoolEvolve:** the winner of its first run at work, on 28 days of its exam (`winner/`): which lines decide at each moment, and what the cooling spends. And a toy of its loop: programs evolve in the browser, and the best one can be read in Python (`evolve/`).
 - **Quant Vol Stack:** a calculator with its model, its backtest to slice by month and minute (`backtest/`), and its dashboard playing a recording of the demo mode.
 - **Job Hunt Copilot:** its scoring, to change a posting and see why it gets what it gets (`score/`), and a real report.
 - **At PropHero:** a small machine for each project (`projects/`), and two lists of invoices, matched one by one (`match/`). The idea of one of the tools, written from scratch and with made-up figures: the code is private, and nothing in the page comes from it.
 
-The dashboard and the report are whole pages, in `public/demo/`: [where they come from](../public/demo/README.md). The calculator and the scoring are copies in TypeScript of code that lives in another repository. `npm test` compares them with what the Python gives. The backtest is 1.5 million decisions kept as 360 sums, so any slice of it is exact; `npm test` checks that the whole says what the README of Quant Vol Stack says. When the Python changes, write their data again and see what fails:
+The dashboard and the report are whole pages, in `public/demo/`: [where they come from](../public/demo/README.md). The calculator and the scoring are copies in TypeScript of code that lives in another repository. `npm test` compares them with what the Python gives. The backtest is 1.5 million decisions kept as 360 sums, so any slice of it is exact; `npm test` checks that the whole says what the README of Quant Vol Stack says. The days of CoolEvolve come out of EnergyPlus, and only the decision is worked out again in the browser: `npm test` checks that it is the one the simulation was given. When the Python changes, write their data again and see what fails:
 
 ```bash
+python scripts/web_days.py ../../motionforge/src/taller/extras/winner/days.json              # in coolevolve/engine
 python scripts/web_backtest.py --out ../motionforge/src/taller/extras/backtest/cells.json     # in quant-vol-stack
 python scripts/web_data.py rules > ../motionforge/src/taller/extras/score/rules.json        # in job-hunt-copilot
 python scripts/web_data.py cases 300 > ../motionforge/tests/fixtures/score-cases.json

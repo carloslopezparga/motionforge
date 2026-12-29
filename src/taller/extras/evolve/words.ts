@@ -5,7 +5,7 @@ export const WORDS = {
     titulo: "Evoluciona uno aquí",
     intro:
       "El bucle de CoolEvolve, en pequeño. En cada generación nacen dieciocho variantes del programa y cada una lleva una sala de servidores durante tres días. La que pasa de 27 °C se tira; de las que menos gastan salen las siguientes. Pulsa el botón y mira cómo cambia el código.",
-    nota: "Es un juguete: un balance de calor y una enfriadora escritos para esta página, y los cambios los propone el azar. En el proyecto los escribirá un modelo de lenguaje y los medirá EnergyPlus; ese motor aún no está hecho. Lo que se ahorra aquí no dice nada de lo que ahorrará.",
+    nota: "Es un juguete: un balance de calor y una enfriadora escritos para esta página, y los cambios los propone el azar. En el proyecto los escribe un modelo de lenguaje y los mide EnergyPlus: el ganador está más arriba. Lo que se ahorra aquí no dice nada de lo que ahorra el de verdad.",
     evolucionar: "Evolucionar",
     parar: "Parar",
     seguir: "Seguir",
@@ -53,7 +53,7 @@ export const WORDS = {
     titulo: "Evolve one here",
     intro:
       "The loop of CoolEvolve, in small. Each generation brings eighteen variants of the program, and each one runs a server hall for three days. Any that goes above 27 °C is thrown away; the next ones come from those that spend least. Press the button and watch the code change.",
-    nota: "It is a toy: a heat balance and a chiller written for this page, and chance proposes the changes. In the project a language model will write them and EnergyPlus will measure them; that engine is not built yet. What is saved here says nothing about what it will save.",
+    nota: "It is a toy: a heat balance and a chiller written for this page, and chance proposes the changes. In the project a language model writes them and EnergyPlus measures them: the winner is further up. What is saved here says nothing about what the real one saves.",
     evolucionar: "Evolve",
     parar: "Stop",
     seguir: "Go on",

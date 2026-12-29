@@ -26,6 +26,7 @@ const CASES = [
   ["/workshop/job-hunt-copilot", section("puntua"), [press("puntua", 0), press("puntua", 3), press("puntua", 5)]],
   ["/workshop/quant-vol-stack", section("precio"), [press("precio", 1), move("precio", 0, "Home"), move("precio", 1, "Home")]],
   ["/workshop/quant-vol-stack", section("backtest"), [choose("backtest", 1), choose("backtest", 3)]],
+  ["/workshop/coolevolve", section("ganador"), [choose("ganador", 1), choose("ganador", 9), move("ganador", 0, "Home")]],
   ["/workshop/coolevolve", section("evoluciona"), [async (page) => { await press("evoluciona", 0)(page); await page.waitForTimeout(6000); }, choose("evoluciona", 1)]],
   ["/workshop/prophero", section("cuadra"), [
     async (page) => { await page.locator(`${section("cuadra")} input`).nth(2).fill("1"); },

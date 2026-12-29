@@ -18,6 +18,7 @@ let failed = 0;
 const PAGES = [
   ["/workshop/quant-vol-stack", "backtest"],
   ["/workshop/quant-vol-stack", "precio"],
+  ["/workshop/coolevolve", "ganador"],
   ["/workshop/coolevolve", "evoluciona"],
   ["/workshop/job-hunt-copilot", "puntua"],
   ["/workshop/prophero", "cuadra"],

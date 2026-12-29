@@ -63,7 +63,7 @@ Abre una: [CoolEvolve](https://motionforge-gamma.vercel.app/taller/coolevolve) &
 
 Cada una tiene algo que probar:
 
-- [Evoluciona un controlador](https://motionforge-gamma.vercel.app/taller/coolevolve#evoluciona) para una sala de servidores de juguete, y léelo en Python (CoolEvolve).
+- [Mira a un programa llevar un centro de datos](https://motionforge-gamma.vercel.app/taller/coolevolve#ganador), línea a línea y hora a hora, en días simulados en EnergyPlus. O [evoluciona uno](https://motionforge-gamma.vercel.app/taller/coolevolve#evoluciona) para una sala de juguete (CoolEvolve).
 - [Ponle precio a un contrato](https://motionforge-gamma.vercel.app/taller/quant-vol-stack#precio) con el modelo de Quant Vol Stack, [recorre su backtest](https://motionforge-gamma.vercel.app/taller/quant-vol-stack#backtest), 1,5 millones de decisiones por mes y minuto, o [abre su panel](https://motionforge-gamma.vercel.app/taller/quant-vol-stack#panel) con datos inventados.
 - [Puntúa una oferta](https://motionforge-gamma.vercel.app/taller/job-hunt-copilot#puntua) con las reglas de Job Hunt Copilot, o [abre un informe de verdad](https://motionforge-gamma.vercel.app/demo/job-hunt/report.html), en inglés.
 - [Pon tu nombre en el neón](https://motionforge-gamma.vercel.app/galeria/maqueta#lo-tuyo), tu marca en una lata o [tus cifras en las torres](https://motionforge-gamma.vercel.app/galeria/datos#lo-tuyo), y llévate el MP4 o mándalo como un enlace; o [abre una timeline](https://motionforge-gamma.vercel.app/galeria/revelado#timeline) y arrastra su cabezal (MotionForge).
