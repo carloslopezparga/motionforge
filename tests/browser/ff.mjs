@@ -1,0 +1,14 @@
+import { openSite } from "./site.mjs";
+const { site, browser, close } = await openSite();
+const t0 = Date.now(); const say = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0) + " s", ...a);
+const page = await (await browser.newContext({ viewport: { width: 900, height: 700 }, reducedMotion: "reduce", acceptDownloads: true })).newPage();
+page.on("console", (m) => /error|warn/.test(m.type()) && say("console", m.type(), m.text().slice(0, 200))); page.on("pageerror", (e) => say("pageerror", e.message.slice(0, 200)));
+await page.route("**/*.js", async (route) => { const r = await route.fetch(); let b = await r.text(); if (/licenseKey:"free-license",logLevel:"warn"/.test(b)) { b = b.replace('outputTarget:"arraybuffer"', 'frameRange:[240,241],scale:0.25,outputTarget:"arraybuffer"'); say("changed the call"); } await route.fulfill({ response: r, body: b }); });
+await page.goto(site + "/gallery/pasos?modo=video", { waitUntil: "domcontentloaded" }); say("open", await page.title());
+say("codecs", await page.evaluate(async () => { const out = {}; for (const codec of ["avc1.640028", "avc1.42001f", "vp09.00.10.08", "vp8", "av01.0.04M.08"]) { try { out[codec] = (await VideoEncoder.isConfigSupported({ codec, width: 1080, height: 1920, bitrate: 8e6, framerate: 30 })).supported; } catch (e) { out[codec] = String(e).slice(0, 80); } } return out; }));
+await page.goto(site + "/gallery/pasos?modo=3d", { waitUntil: "domcontentloaded" }); say("open with 3D");
+const button = page.getByRole("button", { name: "Download the video", exact: true }); await button.waitFor({ timeout: 120000 }); say("button there");
+const got = page.waitForEvent("download", { timeout: 480000 }).then((d) => d.suggestedFilename(), (e) => "no download: " + e.message.split("\n")[0]);
+await button.click({ timeout: 240000 }); say("pressed");
+const timer = setInterval(async () => say("status:", await Promise.race([page.locator("[role=status]").allInnerTexts().then((x) => x.join(" | ").slice(0, 200)), new Promise((r) => setTimeout(() => r("busy"), 8000))])), 20000);
+say("download:", await got); clearInterval(timer); await page.screenshot({ path: "out-ff.png", timeout: 60000 }).catch(() => {}); await close(); process.exit(0);

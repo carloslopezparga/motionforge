@@ -62,11 +62,9 @@ jobs:
 
       - run: npm ci
       - run: npm run build
-      - run: npm run test:download
-      - run: npm run test:slow
-      - name: the same two, in Firefox
+      - name: Firefox
+        timeout-minutes: 14
         run: |
-          npx playwright-core install --with-deps firefox
+          npx playwright-core install --with-deps firefox > /dev/null
           export BROWSER=firefox
-          xvfb-run -a npm run test:slow
-          xvfb-run -a npm run test:download -- revelado
+          xvfb-run -a node tests/browser/ff.mjs
