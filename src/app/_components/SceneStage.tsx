@@ -21,7 +21,6 @@ import {
   type DeviceTier,
   type RenderMode,
 } from "../../lib/deviceTier";
-import { isSlideshow } from "../../lib/keepUp";
 import { resolvePalette } from "../../formats/palette";
 import { revelado } from "../../formats/revelado";
 import type { Look, Palette } from "../../formats/types";
@@ -191,26 +190,27 @@ export function SceneStage({
     qualityNow.current = quality;
   }, [quality]);
 
-  const onDecline = useCallback((measures: readonly number[]) => {
+  /** Stop using WebGL here: the recording goes on from the same point. */
+  const giveUp = useCallback(() => {
+    if (insistsOn3D()) return;
+    const introDone = (player.current?.main.progress() ?? 0) >= 1;
+    setMode(introDone ? "poster" : "video");
+    setWaited(true); // the words do not wait for it: they were already moving
+  }, []);
+
+  const onDecline = useCallback(() => {
     const now = performance.now();
     if (now - lastDrop.current < DROP_COOLDOWN_MS) return;
     lastDrop.current = now;
-    const insists = insistsOn3D();
     const lower = lowerQuality(qualityNow.current);
-    // No graphics card: another two steps down would only be ten more seconds of slideshow.
-    const hopeless = !insists && isSlideshow(measures);
-    if (lower && !hopeless) {
+    if (lower) {
       setQuality(lower);
       return;
     }
-    // Already at the lowest quality and still struggling: stop using WebGL.
+    // Already at the lowest quality and still struggling.
     dropsAtLowest.current += 1;
-    if (hopeless || (dropsAtLowest.current >= 2 && !insists)) {
-      const introDone = (player.current?.main.progress() ?? 0) >= 1;
-      setMode(introDone ? "poster" : "video");
-      setWaited(true); // the words go on: they were already moving
-    }
-  }, []);
+    if (dropsAtLowest.current >= 2) giveUp();
+  }, [giveUp]);
 
   const onCanvasError = useCallback(() => setMode("video"), []);
 
@@ -398,6 +398,7 @@ export function SceneStage({
                 api={api}
                 active={visible}
                 onDecline={onDecline}
+                onSlideshow={giveUp}
               />
             </CanvasBoundary>
           </div>

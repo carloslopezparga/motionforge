@@ -28,9 +28,18 @@ export const keepUp = (effort: Effort, fps: number, density = 2): Effort => {
 /** Not even with the fewest pixels: better the recording, which any device can play. */
 export const givesUp = ({ failures }: Effort) => failures >= PATIENCE;
 
-/** Under this, for a picture that is only there to be looked at, the recording is better at once. */
-const SLIDESHOW_FPS = 15;
+/** Under this, a picture that is only there to be looked at is better recorded, and at once. */
+const SLIDESHOW_FPS = 12;
+/** How long it has to last, and in how many frames: the first ones, while it loads, are slow everywhere. */
+const LONG_ENOUGH_MS = 2500;
+const FRAMES_ENOUGH = 6;
 
-/** The usual one of these measures is a slideshow. Loading leaves one or two low ones, and they do not count. */
-export const isSlideshow = (measures: readonly number[]) =>
-  [...measures].sort((a, b) => a - b)[Math.floor(measures.length / 2)] < SLIDESHOW_FPS;
+/** With the moments in which the last frames were drawn, in ms: is most of it a slideshow? */
+export const isSlideshow = (times: readonly number[]) => {
+  const last = times.length - 1;
+  const long = times.findLastIndex((time) => times[last] - time >= LONG_ENOUGH_MS);
+  const from = Math.min(long, last - FRAMES_ENOUGH);
+  if (from < 0) return false;
+  const gaps = times.slice(from + 1).map((time, i) => time - times[from + i]);
+  return gaps.sort((a, b) => a - b)[Math.floor((gaps.length - 1) / 2)] > 1000 / SLIDESHOW_FPS;
+};
