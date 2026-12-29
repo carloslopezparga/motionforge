@@ -103,7 +103,7 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
         ahora: {
           titulo: "Ahora",
           texto:
-            "El precio de este instante. Se lee de Chainlink, que es con lo que Polymarket liquida: Binance va unos dólares por encima y mezclarlos rompería la cuenta.",
+            "El precio de este instante. Sale de Binance, menos lo que se separa del precio de Chainlink con el que liquida Polymarket: unos dólares que, sin descontarlos, romperían la cuenta.",
         },
         laminas: {
           titulo: "Una lámina por minuto",
@@ -329,7 +329,7 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
         ahora: {
           titulo: "Now",
           texto:
-            "The price at this instant. It is read from Chainlink, which is what Polymarket settles on: Binance runs some dollars above, and mixing the two would break the sum.",
+            "The price at this instant. It comes from Binance, less its gap with the Chainlink price that Polymarket settles on: a few dollars that, left in, would break the sum.",
         },
         laminas: {
           titulo: "One sheet per minute",
