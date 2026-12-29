@@ -64,3 +64,9 @@ jobs:
       - run: npm run build
       - run: npm run test:download
       - run: npm run test:slow
+      - name: the same two, in Firefox
+        run: |
+          npx playwright-core install --with-deps firefox
+          export BROWSER=firefox
+          xvfb-run -a npm run test:slow
+          xvfb-run -a npm run test:download -- revelado
