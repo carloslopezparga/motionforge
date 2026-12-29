@@ -63,6 +63,13 @@ body {
   outline-offset: 3px;
 }
 
+/* No paragraph of the site ends in a word on its own. The text that a video
+ * also draws (data-mf) keeps its line breaks: a page and its video show the
+ * same frame. */
+:is(main, footer) :where(p, li, dd, figcaption):not([data-mf], [data-mf] *) {
+  text-wrap: pretty;
+}
+
 /* ---------------------------------------------------------------------------
  * Scene text (src/scenes/SceneText.tsx)
  * ------------------------------------------------------------------------ */
