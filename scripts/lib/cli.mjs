@@ -38,12 +38,20 @@ const started = (command, args, options) => {
   return { line, how };
 };
 
+/** What to say of a command that has failed. The one of a render has a usual suspect. */
+export const failure = (line, args) =>
+  `\nFailed: ${line}` +
+  (args[0] === "remotion" && GL === "angle"
+    ? "\n\nIs it about WebGL? This computer may have no graphics card (a cloud machine, a remote desktop)." +
+      "\nSet MF_GL=swangle in its environment and try again: slower, same pixels."
+    : "");
+
 /** Runs a command, streams its output and stops the script if it fails. */
 export const run = (command, args = [], options = {}) => {
   const { line, how } = started(command, args, { cwd: root, stdio: "inherit", ...options });
   const result = spawnSync(...how);
   if (result.status !== 0) {
-    console.error(`\nFailed: ${line}`);
+    console.error(failure(line, args));
     process.exit(result.status ?? 1);
   }
 };
