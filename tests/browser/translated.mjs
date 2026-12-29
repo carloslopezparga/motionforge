@@ -38,6 +38,24 @@ const CASES = [
 const says = async (page, selector) =>
   (await page.locator(selector).evaluateAll((all) => all.map((element) => element.textContent).join(" "))).replace(/\s+/g, " ").trim();
 
+/** What each page says, as soon as they agree on something new. A slow machine gets there later; a text that was left behind, never. */
+const both = async (plain, translated, selector, before) => {
+  const until = Date.now() + 20_000;
+  for (;;) {
+    const [one, other] = [await says(plain, selector), await says(translated, selector)];
+    if ((one === other && one !== before) || Date.now() > until) return [one, other];
+    await plain.waitForTimeout(500);
+  }
+};
+
+/** Whether they say the same; if not, where they part. */
+const same = (one, other) => {
+  if (one === other) return true;
+  const at = [...one].findIndex((letter, i) => letter !== other[i]);
+  console.log(`  «…${one.slice(Math.max(0, at - 30), at + 40)}…», and translated «…${other.slice(Math.max(0, at - 30), at + 40)}…»`);
+  return false;
+};
+
 const open = async (path, translated) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
   if (translated) await context.addInitScript({ path: "tests/browser/translator.js" });
@@ -56,21 +74,18 @@ try {
   for (const [path, selector, steps] of CASES) {
     const [plain, translated] = [await open(path, false), await open(path, true)];
     if ((await translated.locator("font").count()) < 20) throw new Error("The translator did nothing");
-    let before = await says(plain, selector);
-    let good = before === (await says(translated, selector));
+    const [first, second] = await both(plain, translated, selector);
+    let before = first;
+    let good = same(first, second);
     for (const step of steps) {
       for (const page of [plain, translated]) {
         await page.bringToFront();
         await step(page);
         await page.waitForTimeout(700);
       }
-      const [one, other] = [await says(plain, selector), await says(translated, selector)];
+      const [one, other] = await both(plain, translated, selector, before);
       if (one === before) throw new Error(`${path}: a step of the test changes nothing on the page`);
-      if (one !== other) {
-        const at = [...one].findIndex((letter, i) => letter !== other[i]);
-        console.log(`  «…${one.slice(Math.max(0, at - 30), at + 40)}…», and translated «…${other.slice(Math.max(0, at - 30), at + 40)}…»`);
-        good = false;
-      }
+      good = same(one, other) && good;
       before = one;
     }
     if (!good) failed++;
