@@ -44,6 +44,7 @@ import {
   bundle,
   bundleDir,
   compositionId,
+  failure,
   ffmpeg,
   flatName,
   formatIds,
@@ -145,7 +146,7 @@ for (;;) {
   const lost = CONTEXT_LOST.test(output);
   if (status === 0 && !lost) break;
   if (!lost) {
-    console.error(`\nFailed: ${line}`);
+    console.error(failure(line, ["remotion"]));
     process.exit(status || 1);
   }
   const used = tabs ?? Number(output.match(/Concurrency\s+(\d+)x/)?.[1] ?? 2);

@@ -93,7 +93,7 @@ npm run stills -- Revelado
 npm run reel -- demo
 ```
 
-[Every command](docs/commands.md), one by one.
+Rendering needs a graphics card. Without one (a cloud machine), set `MF_GL=swangle` first: it is slower and gives the same pixels. [Every command](docs/commands.md), one by one.
 
 ### With nothing installed
 
