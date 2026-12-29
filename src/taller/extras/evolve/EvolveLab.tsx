@@ -320,7 +320,7 @@ export function EvolveLab({ lang }: { lang: Lang }) {
             ) : null}
           </div>
 
-          <table className="mt-2 w-full border-collapse text-left tabular-nums">
+          <table className="mt-2 w-full border-collapse text-left tabular-nums max-[18rem]:text-xs">
             <caption className="sr-only">{`${words.programa}, ${words.fija}`}</caption>
             <thead>
               <tr className="border-b border-iron text-sm text-ash">

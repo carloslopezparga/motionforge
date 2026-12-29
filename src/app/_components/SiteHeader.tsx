@@ -49,7 +49,7 @@ export function SiteHeader({
       </a>
       <header
         className={cn(
-          "z-20 flex items-center justify-between gap-3 px-[var(--mf-gutter)] py-4 sm:gap-6",
+          "z-20 flex flex-wrap items-center justify-between gap-x-3 px-[var(--mf-gutter)] py-4 sm:gap-x-6",
           overlay === true && "absolute inset-x-0 top-0",
           // Over the scene on a computer, above it on a phone. There the menu ends where the
           // text of the side panel does, clear of the line between the two.
@@ -65,7 +65,7 @@ export function SiteHeader({
         >
           MotionForge
         </Link>
-        <nav aria-label={WORDS[lang].nav} className="flex items-center gap-x-3 sm:gap-x-6">
+        <nav aria-label={WORDS[lang].nav} className="flex flex-wrap items-center gap-x-3 sm:gap-x-6">
           {NAV.map((item) => (
             // The wrapper hides the secondary link on phones: `.mf-link` sets
             // its own display, which a utility on the link could not undo.

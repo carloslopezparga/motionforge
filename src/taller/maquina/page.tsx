@@ -56,7 +56,7 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
               {ui.todas}
             </Link>
           </p>
-          <h1 className="m-0 mt-6 font-display text-[clamp(2.5rem,11.5vw,3.25rem)] leading-[0.98]">{nameOf(machine, lang)}</h1>
+          <h1 className="m-0 mt-6 font-display text-[clamp(1.75rem,11.5vw,3.25rem)] leading-[0.98]">{nameOf(machine, lang)}</h1>
           <p className="m-0 mt-5 text-lg leading-relaxed text-bone">{text.entrada}</p>
           <p className="m-0 mt-5 flex flex-wrap items-center gap-x-6 gap-y-1">
             <a href={machine.repo ?? machine.home} className="mf-button">

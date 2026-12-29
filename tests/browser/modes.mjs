@@ -6,7 +6,8 @@
  *
  * High contrast in Windows swaps the colours of a page for the ones each person has chosen, and takes the
  * backgrounds away: is what is chosen still seen, and the lines and the bars of the charts? And on paper and
- * without JavaScript, where nothing can be pressed: is every part of a machine told?
+ * without JavaScript, where nothing can be pressed: is every part of a machine told? And with the page enlarged
+ * on a phone, which leaves the screen in 280 px: does anything stick out?
  */
 /* global document, getComputedStyle -- what runs inside the page */
 import { openSite } from "./site.mjs";
@@ -66,6 +67,18 @@ try {
     console.log(`${told && told === parts.length ? "✓" : "✗"} a machine ${mode}: ${told} of ${parts.length} parts told`);
     await context.close();
   }
+  const context = await browser.newContext({ viewport: { width: 280, height: 800 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const wide = [];
+  for (const path of ["/en", "/gallery", "/gallery/datos", "/workshop", "/workshop/making-of", ...new Set(PAGES.map(([path]) => path))]) {
+    await page.goto(`${site}${path}`, { waitUntil: "load" });
+    await page.waitForTimeout(1000);
+    const out = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (out > 0) wide.push(`${path} by ${out} px`);
+  }
+  if (wide.length) failed++;
+  console.log(`${wide.length ? "✗" : "✓"} enlarged on a phone${wide.length ? `, sticks out: ${wide.join(", ")}` : ", nothing sticks out"}`);
+  await context.close();
 } finally {
   await close();
 }

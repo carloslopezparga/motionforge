@@ -477,7 +477,7 @@ export function FormatLive({
                 <div
                   role="radiogroup"
                   aria-label={words.plantillaElegida}
-                  className="mt-4 grid gap-2 sm:grid-cols-2"
+                  className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2"
                   onKeyDown={(event) => {
                     const to = optionAfter(event.key, plantillas.findIndex((item) => item.id === plantilla?.id), plantillas.length);
                     if (to === null) return;
