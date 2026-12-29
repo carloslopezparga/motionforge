@@ -909,6 +909,50 @@ fieldset:disabled .mf-tool {
   border-radius: 999px;
 }
 
+/* High contrast (Windows): the system takes the backgrounds away, and with them what is chosen, the
+ * rail of a slider and whatever is drawn with a background. */
+@media (forced-colors: active) {
+  .mf-choice:has(:checked),
+  .mf-tool:has(:checked),
+  .mf-spot[data-on],
+  .mf-spot.is-on,
+  main [aria-pressed="true"]:not(.mf-bar) {
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .mf-range {
+    background: linear-gradient(Highlight 0 0) 0 50% / var(--mf-at) 4px no-repeat,
+      linear-gradient(CanvasText 0 0) 0 50% / 100% 1px no-repeat;
+    forced-color-adjust: none;
+  }
+
+  .mf-range::-webkit-slider-thumb {
+    background: Highlight;
+    border-color: Canvas;
+  }
+
+  .mf-range::-moz-range-thumb {
+    background: Highlight;
+    border-color: Canvas;
+  }
+
+  .mf-bar i,
+  .mf-tl-lane,
+  .mf-tl-over,
+  .mf-drawn {
+    forced-color-adjust: none;
+  }
+
+  /* The light lines of the charts, on a page that may be white. */
+  main svg [stroke="#f2ede6"],
+  main svg [stroke="#b5b0a8"] {
+    stroke: CanvasText;
+  }
+}
+
 /* Without JavaScript every part is told. */
 @media (scripting: none) {
   .mf-part[hidden] {

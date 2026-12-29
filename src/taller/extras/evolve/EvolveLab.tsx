@@ -60,7 +60,7 @@ function Key({ color, children, dotted }: { color: string; children: string; dot
     <span className="inline-flex items-center gap-2 whitespace-nowrap">
       <span
         aria-hidden="true"
-        className={dotted ? "h-0 w-5 border-t-2 border-dotted" : "h-0 w-5 border-t-2"}
+        className={`h-0 w-5 border-t-2 ${dotted ? "border-dotted" : ""} ${color === WARM || color === COLD ? "mf-drawn" : ""}`}
         style={{ borderColor: color }}
       />
       {children}

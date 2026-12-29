@@ -204,7 +204,7 @@ export function MakingOf({ lang, machine, head, score, weights, finishes }: Prop
                 )}
               >
                 <span className="flex items-baseline gap-2">
-                  <i aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: COLOURS[id] }} />
+                  <i aria-hidden="true" className="mf-drawn h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: COLOURS[id] }} />
                   <span className="underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-ember group-aria-pressed:decoration-ember">
                     {words.partitura.filas[id](lines.length)}
                   </span>
@@ -272,7 +272,7 @@ export function MakingOf({ lang, machine, head, score, weights, finishes }: Prop
             <dd className="m-0 mt-1.5 flex items-center gap-3">
               <i
                 aria-hidden="true"
-                className="h-3 min-w-0.5 rounded-r-[3px]"
+                className="mf-drawn h-3 min-w-0.5 rounded-r-[3px]"
                 style={{ width: `${(value / weights.raw) * 74}%`, background: colour }}
               />
               <span className="font-mono text-sm whitespace-nowrap tabular-nums">

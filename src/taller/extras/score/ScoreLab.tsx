@@ -200,7 +200,7 @@ export function ScoreLab({ lang }: { lang: Lang }) {
                   </dd>
                   <dd aria-hidden="true" className="col-span-2 m-0 mt-2">
                     {/* The track is as long as what the criterion can give, so that the seven can be compared. */}
-                    <span className="block h-1 bg-iron" style={{ width: `${(most / LONGEST) * 100}%` }}>
+                    <span className="mf-drawn block h-1 bg-iron" style={{ width: `${(most / LONGEST) * 100}%` }}>
                       <span
                         className="block h-full bg-[#1fb3c4] transition-[width] duration-300"
                         style={{ width: `${(points / most) * 100}%` }}
