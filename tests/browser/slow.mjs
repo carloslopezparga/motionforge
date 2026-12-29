@@ -81,9 +81,10 @@ try {
   }
   {
     const page = await open("/en");
-    await page.locator('.mf-stage[data-mode="video"]').waitFor();
-    await page.waitForFunction(() => document.querySelector(".mf-stage video")?.currentTime > 0.2);
-    await smooth("the home page gives its recording", page);
+    // The recording if the title is still coming in; if it is there already, the last picture.
+    const given = page.locator('.mf-stage[data-mode="video"], .mf-stage[data-mode="poster"]');
+    await given.waitFor();
+    await smooth(`the home page gives its ${await given.getAttribute("data-mode")}`, page);
     await page.context().close();
   }
   {

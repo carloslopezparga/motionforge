@@ -32,8 +32,21 @@ test("a hiccup is forgiven: loading, or another window that takes the processor"
   assert.equal(givesUp(after(4, 4, 4, 4, 60, 4, 4)), false);
 });
 
-test("a slideshow is told from a slow start", () => {
-  assert.equal(isSlideshow([12, 11, 13, 12, 12, 11, 12, 13, 12, 12]), true);
-  assert.equal(isSlideshow([1, 6, 9, 38, 41, 40, 39, 42, 40, 38]), false);
-  assert.equal(isSlideshow([24, 22, 25, 24, 23, 24, 25, 22, 24, 23]), false); // for this one there are fewer pixels
+/** When each frame was drawn, from how long each one took. */
+const drawnAfter = (...gaps: number[]) => gaps.reduce((times, gap) => [...times, times.at(-1)! + gap], [0]);
+const steady = (n: number, gap: number) => Array<number>(n).fill(gap);
+
+test("a slideshow is told in a few frames", () => {
+  assert.equal(isSlideshow(drawnAfter(...steady(5, 1000))), false);
+  assert.equal(isSlideshow(drawnAfter(...steady(6, 1000))), true);
+  assert.equal(isSlideshow(drawnAfter(...steady(24, 105))), true);
+  assert.equal(isSlideshow(drawnAfter(...steady(20, 105))), false); // not for long enough yet
+});
+
+test("what draws well is not one, however it starts and whatever happens in between", () => {
+  assert.equal(isSlideshow([]), false);
+  assert.equal(isSlideshow(drawnAfter(...steady(40, 17))), false);
+  assert.equal(isSlideshow(drawnAfter(1500, 800, 400, 17, 17, 17)), false); // loading
+  assert.equal(isSlideshow(drawnAfter(...steady(20, 17), 9000, ...steady(3, 17))), false); // another tab, and back
+  assert.equal(isSlideshow(drawnAfter(...steady(38, 66))), false); // slow: there are fewer pixels for that
 });
