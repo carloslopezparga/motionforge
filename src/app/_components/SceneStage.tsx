@@ -15,11 +15,13 @@ import {
   type ReactNode,
 } from "react";
 import {
+  insistsOn3D,
   lowerQuality,
   pickDeviceTier,
   type DeviceTier,
   type RenderMode,
 } from "../../lib/deviceTier";
+import { isSlideshow } from "../../lib/keepUp";
 import { resolvePalette } from "../../formats/palette";
 import { revelado } from "../../formats/revelado";
 import type { Look, Palette } from "../../formats/types";
@@ -189,20 +191,24 @@ export function SceneStage({
     qualityNow.current = quality;
   }, [quality]);
 
-  const onDecline = useCallback(() => {
+  const onDecline = useCallback((measures: readonly number[]) => {
     const now = performance.now();
     if (now - lastDrop.current < DROP_COOLDOWN_MS) return;
     lastDrop.current = now;
+    const insists = insistsOn3D();
     const lower = lowerQuality(qualityNow.current);
-    if (lower) {
+    // No graphics card: another two steps down would only be ten more seconds of slideshow.
+    const hopeless = !insists && isSlideshow(measures);
+    if (lower && !hopeless) {
       setQuality(lower);
       return;
     }
     // Already at the lowest quality and still struggling: stop using WebGL.
     dropsAtLowest.current += 1;
-    if (dropsAtLowest.current >= 2) {
+    if (hopeless || (dropsAtLowest.current >= 2 && !insists)) {
       const introDone = (player.current?.main.progress() ?? 0) >= 1;
       setMode(introDone ? "poster" : "video");
+      setWaited(true); // the words go on: they were already moving
     }
   }, []);
 
@@ -407,6 +413,11 @@ export function SceneStage({
             playsInline
             autoPlay
             preload="auto"
+            onLoadedMetadata={(event) => {
+              // After the 3D has given up half way, it goes on from where the words are.
+              const at = player.current?.main.time() ?? 0;
+              if (at > 0.1) event.currentTarget.currentTime = at;
+            }}
             onPlaying={() => setMediaStarted(true)}
             onError={() => setMode("poster")}
           />

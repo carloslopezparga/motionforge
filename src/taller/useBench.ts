@@ -11,8 +11,8 @@ import {
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { hasWebGL2 } from "../lib/deviceTier";
-import { FULL_EFFORT, givesUp, keepUp } from "./keepUp";
+import { hasWebGL2, insistsOn3D } from "../lib/deviceTier";
+import { FULL_EFFORT, givesUp, keepUp } from "../lib/keepUp";
 import type { MachineClock } from "./Machine";
 import type { StageApi } from "./Stage";
 import { buildArrival, buildFlight, buildLoop, toShot, type Shot } from "./timeline";
@@ -58,6 +58,7 @@ export function useBench({ head, seconds, onProgress }: Options) {
   const [playing, setPlaying] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
   const [effort, setEffort] = useState(FULL_EFFORT);
+  const [insisted, setInsisted] = useState(false);
   const struggling = givesUp(effort);
 
   // What this browser can do. Runs once, on the client.
@@ -99,6 +100,7 @@ export function useBench({ head, seconds, onProgress }: Options) {
       const machineLoop = gsap.timeline({ repeat: -1, paused: true });
       buildLoop(machineLoop, clock.current, seconds);
       machineLoop.eventCallback("onUpdate", () => onProgress(machineLoop.progress()));
+      onProgress(0);
       loop.current = machineLoop;
 
       const look = () => api.current?.look(shot.current);
@@ -126,8 +128,7 @@ export function useBench({ head, seconds, onProgress }: Options) {
   // not even so, it gets the recording. Only measured while the machine runs:
   // a stopped one draws nothing on purpose. `?modo=3d` insists.
   useEffect(() => {
-    if (!ready || !playing || !onScreen) return;
-    if (new URLSearchParams(window.location.search).get("modo") === "3d") return;
+    if (!ready || !playing || !onScreen || insisted || insistsOn3D()) return;
     let frames = 0;
     let since = performance.now();
     const count = () => {
@@ -141,13 +142,23 @@ export function useBench({ head, seconds, onProgress }: Options) {
     };
     gsap.ticker.add(count);
     return () => gsap.ticker.remove(count);
-  }, [ready, playing, onScreen]);
+  }, [ready, playing, onScreen, insisted]);
 
   useEffect(() => {
     if (!struggling) return;
     setMode("photo");
     setPlaying(false);
+    setReady(false);
   }, [struggling]);
+
+  /** The real one again, for whoever wants to turn it all the same. It waits, stopped: that costs nothing. */
+  const insist = useCallback(() => {
+    setInsisted(true);
+    setEffort({ sharpness: 1, failures: 0 });
+    setMode("3d");
+    // The button that was pressed goes away.
+    requestAnimationFrame(() => hold.current?.focus({ preventScroll: true }));
+  }, []);
 
   /** Takes the camera to another view. */
   const fly = contextSafe((to: Shot) => {
@@ -278,6 +289,7 @@ export function useBench({ head, seconds, onProgress }: Options) {
     sharpness: effort.sharpness,
     /** There is 3D, but this device cannot draw it: it was changed for the recording. */
     struggling,
+    insist,
     onReady,
     onError,
     fly,

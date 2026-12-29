@@ -181,6 +181,9 @@ export const WORDS = {
     cargando: "Cargando el 3D…",
     sin3d:
       "Este navegador no puede mostrar el 3D en directo. Este es el ejemplo del formato, ya grabado en 16:9.",
+    lento:
+      "A este equipo le cuesta dibujar el 3D en directo. Este es el ejemplo del formato, ya grabado en 16:9.",
+    insistir: "Dibujarlo aquí de todos modos",
   },
   en: {
     titulo: "Gallery of formats",
@@ -360,6 +363,9 @@ export const WORDS = {
     cargando: "Loading the 3D…",
     sin3d:
       "This browser cannot show the 3D live. This is the example of the format, already recorded in 16:9.",
+    lento:
+      "This device struggles to draw the 3D live. This is the example of the format, already recorded in 16:9.",
+    insistir: "Draw it here anyway",
   },
 } satisfies Record<Lang, unknown>;
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FULL_EFFORT, givesUp, keepUp } from "../src/taller/keepUp";
+import { FULL_EFFORT, givesUp, isSlideshow, keepUp } from "../src/lib/keepUp";
 
 const after = (...fps: number[]) => fps.reduce((effort, n) => keepUp(effort, n), FULL_EFFORT);
 
@@ -30,4 +30,10 @@ test("where there are no spare pixels to take away, it does not wait for them", 
 
 test("a hiccup is forgiven: loading, or another window that takes the processor", () => {
   assert.equal(givesUp(after(4, 4, 4, 4, 60, 4, 4)), false);
+});
+
+test("a slideshow is told from a slow start", () => {
+  assert.equal(isSlideshow([12, 11, 13, 12, 12, 11, 12, 13, 12, 12]), true);
+  assert.equal(isSlideshow([1, 6, 9, 38, 41, 40, 39, 42, 40, 38]), false);
+  assert.equal(isSlideshow([24, 22, 25, 24, 23, 24, 25, 22, 24, 23]), false); // for this one there are fewer pixels
 });

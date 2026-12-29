@@ -39,6 +39,7 @@ sale por defecto; `--borrador` solo para pruebas intermedias.
 | `npm run taller -- carpeta`      | Trae al taller las máquinas exportadas de Blender. Cómo funciona: `docs/workshop.md` |
 | `npm run typecheck` / `lint` / `npm test` | Comprobaciones. Las pruebas (`tests/`) comparan los experimentos del taller con el Python del que salen |
 | `npm run build` y `npm run test:download` | Pulsa «Descargar el vídeo» en un Chrome de verdad y mira que el archivo no salga vacío (también con «reducir movimiento») |
+| `npm run build` y `npm run test:slow` | Lo que ve un ordenador sin tarjeta gráfica: la grabación, y una página que responde |
 
 ## Convenciones
 

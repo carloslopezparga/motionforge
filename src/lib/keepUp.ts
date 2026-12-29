@@ -27,3 +27,10 @@ export const keepUp = (effort: Effort, fps: number, density = 2): Effort => {
 
 /** Not even with the fewest pixels: better the recording, which any device can play. */
 export const givesUp = ({ failures }: Effort) => failures >= PATIENCE;
+
+/** Under this, for a picture that is only there to be looked at, the recording is better at once. */
+const SLIDESHOW_FPS = 15;
+
+/** The usual one of these measures is a slideshow. Loading leaves one or two low ones, and they do not count. */
+export const isSlideshow = (measures: readonly number[]) =>
+  [...measures].sort((a, b) => a - b)[Math.floor(measures.length / 2)] < SLIDESHOW_FPS;

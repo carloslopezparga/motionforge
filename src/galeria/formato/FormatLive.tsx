@@ -155,7 +155,9 @@ export function FormatLive({
     },
     [beats, finalSecond],
   );
-  const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** Where the page freezes at every frame, nothing moves unless it is asked to. */
+  const slowNow = useRef(false);
+  const isCalm = () => slowNow.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const docked = useDock(screen, !clip);
   const playFrom = useCallback((seconds: number) => {
     player.current?.seekTo(Math.round(seconds * FPS));
@@ -215,6 +217,24 @@ export function FormatLive({
   }, []);
 
   const onUnavailable = useCallback(() => setClip(true), []);
+  const [slow, setSlow] = useState(false);
+  /** What is on screen is the example of the format: the clip shows the same. */
+  const asItComes = useRef(true);
+  useEffect(() => {
+    asItComes.current = Object.keys(own).length === 0 && plantillaId === (plantillas[0]?.id ?? null);
+  }, [own, plantillaId, plantillas]);
+  const onSlow = useCallback(() => {
+    slowNow.current = true;
+    setSlow(true);
+    if (asItComes.current) {
+      setClip(true);
+      return;
+    }
+    // Nobody has recorded a clip with their title in it: theirs stays, standing still.
+    player.current?.pause();
+    player.current?.seekTo(Math.round(still * FPS));
+  }, [still]);
+  const onInsist = useCallback(() => setClip(false), []);
   const onTuned = useCallback((value: Tuned) => setTuned(value), []);
 
   const plantilla = plantillas.find((item) => item.id === plantillaId) ?? null;
@@ -323,7 +343,7 @@ export function FormatLive({
                   style={docked ? { maxWidth: `calc(34svh * ${size.width / size.height})` } : undefined}
                 >
                   <LivePlayer
-                    key={shape}
+                    key={`${shape} ${clip}`}
                     lang={lang}
                     words={words}
                     formatId={formatId}
@@ -332,6 +352,9 @@ export function FormatLive({
                     inputProps={inputProps}
                     clip={clip}
                     onUnavailable={onUnavailable}
+                    slow={slow}
+                    onSlow={onSlow}
+                    onInsist={onInsist}
                     player={player}
                     still={still}
                     onTime={onTime}

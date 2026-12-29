@@ -49,6 +49,7 @@ More in [Voice](voice.md).
 
 - `npm run typecheck` · `npm run lint` · `npm test`<br>The tests compare the experiments of the workshop with the Python they come from.
 - `npm run build && npm run test:download`<br>Presses "Download the video" in a real Chrome and looks at the file it gives.
+- `npm run build && npm run test:slow`<br>What a computer without a graphics card gets: the recording, and a page that still answers.
 
 ---
 

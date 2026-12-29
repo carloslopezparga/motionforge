@@ -31,6 +31,9 @@ export const hasWebGL2 = (): boolean => {
 
 const MODES: RenderMode[] = ["3d", "video", "poster"];
 
+/** `?modo=3d`: draw it here however long it takes. Without it, a device that cannot keep up gets a recording. */
+export const insistsOn3D = () => new URLSearchParams(window.location.search).get("modo") === "3d";
+
 /**
  * Decides once, on the client, before anything heavy is downloaded.
  * Add `?modo=3d`, `?modo=video` or `?modo=poster` to the URL to force a mode

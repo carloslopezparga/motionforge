@@ -33,8 +33,8 @@ type SceneProps = {
 export type SceneCanvasProps = SceneProps & {
   /** false pauses rendering completely (section off screen, tab hidden). */
   active: boolean;
-  /** The frame rate stayed under target: the caller lowers `quality`. */
-  onDecline: () => void;
+  /** The frame rate stayed under target: the caller lowers `quality`. With the last ten measures. */
+  onDecline: (measures: readonly number[]) => void;
 };
 
 /** Sharper is not better past this point: the post-processing is fill-rate bound. */
@@ -76,7 +76,7 @@ export default function SceneCanvas({ active, onDecline, ...scene }: SceneCanvas
       performance={{ min: 0.6, debounce: 250 }}
     >
       {/* Measures the real frame rate; SceneStage steps the quality down. */}
-      <PerformanceMonitor onDecline={onDecline} />
+      <PerformanceMonitor onDecline={({ averages }) => onDecline(averages)} />
       {/* Drops the pixel ratio while `regress()` is being called. */}
       <AdaptiveDpr pixelated />
       <Scene {...scene} />

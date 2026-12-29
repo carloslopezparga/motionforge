@@ -4,14 +4,15 @@ import { Player, type PlayerRef } from "@remotion/player";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { FormatId } from "../../formats";
 import { mediaOf, type Lang } from "../../i18n/lang";
-import { hasWebGL2 } from "../../lib/deviceTier";
+import { hasWebGL2, insistsOn3D } from "../../lib/deviceTier";
+import { FULL_EFFORT, givesUp, keepUp } from "../../lib/keepUp";
 import { FPS, SILENT_SECONDS } from "../../remotion/schema";
 import { FIRST_DRAW_EVENT } from "../../scenes/parts/drawEvent";
 import { PLAYERS } from "./players";
 
 type Props = {
   lang: Lang;
-  words: { cargando: string; sin3d: string };
+  words: { cargando: string; sin3d: string; lento: string; insistir: string };
   formatId: FormatId;
   width: number;
   height: number;
@@ -22,6 +23,12 @@ type Props = {
   clip: boolean;
   /** Called when the live scene cannot run here: the caller sets `clip`. */
   onUnavailable: () => void;
+  /** This device draws it so slowly that the page freezes. From then on, nothing moves by itself. */
+  slow: boolean;
+  /** Called once, when that is found out. */
+  onSlow: () => void;
+  /** The live scene is wanted all the same. */
+  onInsist: () => void;
   /** To jump from outside. */
   player: RefObject<PlayerRef | null>;
   /** Second to rest at for whoever asks for less motion. */
@@ -50,6 +57,9 @@ export function LivePlayer({
   ownExample,
   clip,
   onUnavailable,
+  slow,
+  onSlow,
+  onInsist,
   player,
   still,
   onTime,
@@ -61,6 +71,11 @@ export function LivePlayer({
   const [live, setLive] = useState(false);
   const [calm, setCalm] = useState(false);
   const [drawn, setDrawn] = useState(false);
+  /** The clip was here, and the live scene has been asked for: the button that did it is gone. */
+  const wanted = useRef(slow && !clip);
+  useEffect(() => {
+    if (wanted.current) box.current?.focus({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
     const forced = new URLSearchParams(window.location.search).get("modo") === "video";
@@ -68,6 +83,32 @@ export function LivePlayer({
     if (forced || !hasWebGL2()) onUnavailable();
     else setLive(true);
   }, [onUnavailable]);
+
+  // A computer without a graphics card, or a remote desktop, takes a second for
+  // each frame, and meanwhile the page answers to nothing. Measured while it plays.
+  useEffect(() => {
+    if (!live || !drawn || slow || insistsOn3D()) return;
+    let effort = FULL_EFFORT;
+    let frames = 0;
+    let since = performance.now();
+    let next = 0;
+    const count = () => {
+      next = requestAnimationFrame(count);
+      const now = performance.now();
+      if (player.current?.isPlaying()) frames += 1;
+      else {
+        frames = 0;
+        since = now;
+      }
+      if (now - since < 1500) return;
+      effort = keepUp(effort, (frames * 1000) / (now - since), 1);
+      frames = 0;
+      since = now;
+      if (givesUp(effort)) onSlow();
+    };
+    next = requestAnimationFrame(count);
+    return () => cancelAnimationFrame(next);
+  }, [live, drawn, slow, player, onSlow]);
 
   useEffect(() => {
     const current = player.current;
@@ -121,11 +162,20 @@ export function LivePlayer({
           loop
           muted
           playsInline
+          // It was moving a moment ago.
+          autoPlay={slow && !calm}
           preload="metadata"
           className="block aspect-video w-full"
         />
         <figcaption className="border-t border-iron px-4 py-3 text-sm leading-relaxed text-ash">
-          {words.sin3d}
+          {slow ? words.lento : words.sin3d}
+          {slow ? (
+            <span className="block">
+              <button type="button" className="mf-link cursor-pointer text-sm" onClick={onInsist}>
+                {words.insistir}
+              </button>
+            </span>
+          ) : null}
         </figcaption>
       </figure>
     );
@@ -134,7 +184,8 @@ export function LivePlayer({
   return (
     <div
       ref={box}
-      className="relative overflow-hidden"
+      tabIndex={-1}
+      className="relative overflow-hidden outline-none"
       style={{ aspectRatio: `${width} / ${height}` }}
     >
       {live ? (
@@ -154,8 +205,8 @@ export function LivePlayer({
           // or stops, even from somebody writing. It is a button: the space bar works on it anyway.
           spaceKeyToPlayOrPause={false}
           loop
-          autoPlay={!calm}
-          initialFrame={calm ? Math.round(still * FPS) : 0}
+          autoPlay={!calm && !slow}
+          initialFrame={calm || slow ? Math.round(still * FPS) : 0}
           initiallyMuted
           acknowledgeRemotionLicense
         />

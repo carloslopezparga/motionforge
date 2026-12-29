@@ -314,6 +314,11 @@ export function MakingOf({ lang, machine, head, score, weights, finishes }: Prop
           <p className="m-0 mt-6 max-w-[34rem] text-lg leading-relaxed">
             {bench.mode === "photo" ? `${words.resumen} ${bench.struggling ? ui.lento : ui.sin3d}` : words.entrada}
           </p>
+          {bench.struggling ? (
+            <button type="button" className="mf-tool -ml-3 mt-2" onClick={bench.insist}>
+              {ui.insistir}
+            </button>
+          ) : null}
           <nav aria-label={words.indice}>
             <ol className="m-0 mt-5 flex list-none flex-wrap gap-x-6 p-0">
               {words.capitulos.map(({ id, corto }, i) => (
