@@ -270,7 +270,7 @@ export function EvolveLab({ lang }: { lang: Lang }) {
               <span className="text-sm text-ash tabular-nums">{since === 0 ? words.partida : words.desde(since)}</span>
             </p>
             {/* Room for the longest program, so that nothing moves underneath. */}
-            <pre className="mf-code min-h-[calc(10lh+2rem)] !px-3 !py-4 !text-[clamp(0.6875rem,3vw,0.8125rem)] lg:!text-[clamp(0.6875rem,1.1vw,0.8125rem)] sm:!px-5">
+            <pre translate="no" className="mf-code min-h-[calc(10lh+2rem)] !px-3 !py-4 !text-[clamp(0.6875rem,3vw,0.8125rem)] lg:!text-[clamp(0.6875rem,1.1vw,0.8125rem)] sm:!px-5">
               <code>
                 {code.map((text, i) =>
                   old.has(text) ? (
@@ -341,7 +341,7 @@ export function EvolveLab({ lang }: { lang: Lang }) {
                   </th>
                   <td className="py-2.5 pl-3 text-right whitespace-nowrap">{row.fixed}</td>
                   <td className="py-2.5 pl-3 text-right font-medium whitespace-nowrap" style={row.bad ? { color: WARM } : undefined}>
-                    {row.now}
+                    <span>{row.now}</span>
                     {row.extra ? <span className="block text-ember">{row.extra}</span> : null}
                   </td>
                 </tr>
@@ -425,7 +425,7 @@ export function EvolveLab({ lang }: { lang: Lang }) {
               ))}
             </svg>
             <span aria-hidden="true" className="absolute top-0 left-0 w-8 text-right font-mono text-xs text-ash">
-              {power}
+              <span>{power}</span>
               <br />
               kW
             </span>

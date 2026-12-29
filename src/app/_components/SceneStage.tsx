@@ -468,7 +468,7 @@ export function SceneStage({
               </span>
             ))}
           </div>
-          <span ref={clock} className="mf-ruler-clock" aria-hidden="true">
+          <span ref={clock} className="mf-ruler-clock" aria-hidden="true" translate="no">
             00:00.00
           </span>
           {playback === "auto" && mode !== "poster" && frozenAt === null ? (

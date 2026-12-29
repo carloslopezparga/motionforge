@@ -40,6 +40,7 @@ sale por defecto; `--borrador` solo para pruebas intermedias.
 | `npm run typecheck` / `lint` / `npm test` | Comprobaciones. Las pruebas (`tests/`) comparan los experimentos del taller con el Python del que salen |
 | `npm run build` y `npm run test:download` | Pulsa «Descargar el vídeo» en un Chrome de verdad y mira que el archivo no salga vacío (también con «reducir movimiento») |
 | `npm run build` y `npm run test:slow` | Lo que ve un ordenador sin tarjeta gráfica: la grabación, y una página que responde |
+| `npm run build` y `npm run test:translated` | La página traducida por el navegador dice lo mismo que sin traducir. Un texto que cambia va solo en su elemento: `` {`${n} de ${m}`} ``, no `{n} de {m}` |
 
 ## Convenciones
 

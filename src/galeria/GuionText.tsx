@@ -31,18 +31,18 @@ export function GuionText({
                   onClick={() => onMark(segment.marca)}
                   className="mf-mark ml-0 mr-1.5"
                 >
-                  [[{segment.marca}]]
+                  {`[[${segment.marca}]]`}
                 </button>
               ) : (
                 <span
                   key={j}
                   className="mr-1.5 inline-block translate-y-[-0.1em] font-mono text-xs whitespace-nowrap text-ember"
                 >
-                  [[{segment.marca}]]
+                  {`[[${segment.marca}]]`}
                 </span>
               )
             ) : (
-              <span key={j}>{segment.texto} </span>
+              <span key={j}>{`${segment.texto} `}</span>
             ),
           )}
         </p>

@@ -155,7 +155,7 @@ export const WORDS = {
       cancelar: "Cancelar",
       listo: (name: string, size: string) => `Hecho: ${name}, ${size}.`,
       otraVez: "Guardarlo otra vez",
-      noPuede: "Este navegador no sabe hacer vídeos. Con Chrome, Edge o Safari al día, sí.",
+      noPuede: "Este navegador no sabe hacer vídeos. Con Chrome, Edge, Firefox o Safari al día, sí.",
       fallo: "No ha podido terminarlo. Suele faltarle memoria: cierra otras pestañas y prueba otra vez, o hazlo con otro navegador.",
     },
     enlace: {
@@ -337,7 +337,7 @@ export const WORDS = {
       cancelar: "Cancel",
       listo: (name: string, size: string) => `Done: ${name}, ${size}.`,
       otraVez: "Save it again",
-      noPuede: "This browser cannot make videos. An up-to-date Chrome, Edge or Safari can.",
+      noPuede: "This browser cannot make videos. An up-to-date Chrome, Edge, Firefox or Safari can.",
       fallo: "It could not finish. It is usually short of memory: close other tabs and try again, or use another browser.",
     },
     enlace: {

@@ -185,6 +185,8 @@ export function LivePlayer({
     <div
       ref={box}
       tabIndex={-1}
+      // The words of the video are the visitor's, and they are measured letter by letter.
+      translate="no"
       className="relative overflow-hidden outline-none"
       style={{ aspectRatio: `${width} / ${height}` }}
     >

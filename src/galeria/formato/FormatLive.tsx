@@ -435,7 +435,7 @@ export function FormatLive({
                     >
                       {name}
                       <span className="block text-ash">
-                        {at.toLocaleString(lang, TENTHS)} s
+                        {`${at.toLocaleString(lang, TENTHS)} s`}
                       </span>
                     </button>
                   </li>
@@ -583,7 +583,7 @@ export function FormatLive({
             </div>
             {plantilla ? (
               <p className="m-0 mt-3 font-mono text-xs leading-relaxed break-words text-ash">
-                guiones/{plantilla.archivo}.md · npm run reel -- {plantilla.archivo}
+                {`guiones/${plantilla.archivo}.md · npm run reel -- ${plantilla.archivo}`}
               </p>
             ) : null}
 
@@ -596,7 +596,7 @@ export function FormatLive({
                   {words.voz}
                 </h2>
                 <p className="m-0 mt-3 max-w-[34rem] text-sm leading-relaxed text-ash">
-                  {clip ? words.vozIntro : words.vozIntroPulsa} {words.vozDura}
+                  {`${clip ? words.vozIntro : words.vozIntroPulsa} ${words.vozDura}`}
                 </p>
                 <GuionText
                   guion={plantilla.guion}

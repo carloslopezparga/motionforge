@@ -137,11 +137,11 @@ export function MakingOf({ lang, machine, head, score, weights, finishes }: Prop
   const inside: Record<Chapter, ReactNode> = {
     programa: (
       <>
-        <pre className="mf-code mt-6" tabIndex={0}>
+        <pre translate="no" className="mf-code mt-6" tabIndex={0}>
           <code>{CODE}</code>
         </pre>
         <p className="m-0 mt-6 leading-relaxed text-ash">{words.verPose}</p>
-        <pre className="mf-code mt-4" tabIndex={0}>
+        <pre translate="no" className="mf-code mt-4" tabIndex={0}>
           <code>{POSE}</code>
         </pre>
         <a href={`${SCRIPTS}/scenes/kiln.py`} className="mf-link mt-3">

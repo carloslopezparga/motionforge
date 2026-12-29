@@ -54,7 +54,8 @@ export function MatchLab({ lang }: { lang: Lang }) {
             <span className="max-w-[26rem] text-base leading-snug text-pretty sm:text-lg">
               {open.length ? (
                 <>
-                  {words.abiertas(open.length)} <span className="text-ash">{apart ? words.apart(apart) : words.iguales}</span>
+                  <span>{`${words.abiertas(open.length)} `}</span>
+                  <span className="text-ash">{apart ? words.apart(apart) : words.iguales}</span>
                 </>
               ) : (
                 words.todas

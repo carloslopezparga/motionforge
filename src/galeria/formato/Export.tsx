@@ -150,7 +150,7 @@ export function Export({
             className="mf-progress min-w-40 flex-1"
           />
           <span aria-hidden="true" className="min-w-12 text-right font-mono text-sm text-bone tabular-nums">
-            {percent} %
+            {`${percent} %`}
           </span>
           <button type="button" className="mf-link cursor-pointer" onClick={() => running.current?.abort()}>
             {words.cancelar}
@@ -164,7 +164,7 @@ export function Export({
       <p role="status" className="m-0 mt-2 max-w-[34rem] text-sm leading-relaxed text-ash">
         {state.step === "ready" ? (
           <>
-            {words.listo(state.name, state.size)}{" "}
+            <span>{`${words.listo(state.name, state.size)} `}</span>
             <button
               type="button"
               className="cursor-pointer text-bone underline underline-offset-4"
