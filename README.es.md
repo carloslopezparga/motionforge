@@ -153,7 +153,7 @@ Las skills oficiales de Remotion vienen con ella (`.claude/skills/remotion-*`, c
 
 ## Documentación
 
-En inglés, menos la última página.
+En inglés, menos las dos últimas.
 
 | Página | Qué tiene |
 | --- | --- |
@@ -163,14 +163,14 @@ En inglés, menos la última página.
 | [Salida](docs/output.md) | Calidad de los vídeos, velocidad de la página, bucles para un README |
 | [Taller](docs/workshop.md) | Cómo se trae una escena de Blender a la página |
 | [Cómo se hizo](docs/CASE_STUDY.es.md) | Lo que hubo que resolver, y lo que se midió |
+| [Diseño](.design/DESIGN.md) | Colores, letras y reglas de la web |
 
 ## Licencias
 
 - **Esta plantilla:** [MIT](LICENSE).
 - **Remotion no es MIT.** Es gratis para particulares y para empresas de hasta 3 personas; las más grandes necesitan una [licencia de empresa de Remotion](https://www.remotion.dev/docs/license). Mira esa página antes de usar la plantilla en un equipo comercial.
 - **GSAP:** gratis para uso comercial con su [licencia estándar](https://gsap.com/community/standard-license/).
-- **Letras:** Big Shoulders Display e IBM Plex (escenas y vídeos), Syne e Instrument Sans (web), todas con la SIL Open Font License (`public/fonts/LICENSES.md`). `docs/hero.svg` lleva dentro parte de las dos últimas.
-- **Sistema de diseño de la web:** `.design/DESIGN.md`.
+- **Letras:** Big Shoulders Display e IBM Plex (escenas y vídeos), Syne e Instrument Sans (web), todas con la SIL Open Font License (`public/fonts/LICENSES.md`).
 - **Qwen3-TTS:** Apache-2.0. **whisper.cpp:** MIT.
 - **Locución de la demo:** voz generada con IA en Higgsfield; de dónde sale y cómo se cambia por la de Qwen, en [`public/audio/README.md`](public/audio/README.md).
 - **Material 3D:** nada de terceros. Todos los formatos se generan con código, y las máquinas del taller son escenas de Blender mías. Añade solo modelos y HDRI CC0 o hechos por ti, y apunta de dónde vienen en `public/models/README.md` o `public/hdri/README.md`.
