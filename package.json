@@ -73,7 +73,7 @@
     "test:download": "node tests/browser/download.mjs",
     "test:slow": "node tests/browser/slow.mjs",
     "test:translated": "node tests/browser/translated.mjs",
-    "test:contrast": "node tests/browser/contrast.mjs",
+    "test:modes": "node tests/browser/modes.mjs",
     "studio": "remotion studio",
     "stills": "node scripts/stills.mjs",
     "reel": "node scripts/reel.mjs",

@@ -51,7 +51,7 @@ More in [Voice](voice.md).
 - `npm run build && npm run test:download`<br>Presses "Download the video" in a real Chrome and looks at the file it gives.
 - `npm run build && npm run test:slow`<br>What a computer without a graphics card gets: the recording, and a page that still answers.
 - `npm run build && npm run test:translated`<br>The page translated by the browser: after the same presses, it says the same as the plain one.
-- `npm run build && npm run test:contrast`<br>Windows' high contrast, which takes the backgrounds away: what is chosen is still seen, and so are the charts.
+- `npm run build && npm run test:modes`<br>Windows' high contrast, which takes the backgrounds away: what is chosen is still seen, and so are the charts. On paper and without JavaScript, every part of a machine is told.
 
 ---
 

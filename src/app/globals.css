@@ -974,10 +974,6 @@ fieldset:disabled .mf-tool {
     display: none !important;
   }
 
-  .mf-part[hidden] {
-    display: block;
-  }
-
   .mf-choice:has(:checked),
   main [aria-pressed="true"]:not(.mf-bar) {
     text-decoration: underline;
@@ -1003,10 +999,13 @@ fieldset:disabled .mf-tool {
   }
 }
 
-/* Without JavaScript every part is told. */
-@media (scripting: none) {
-  .mf-part[hidden] {
-    display: block;
+/* Without JavaScript, and on paper, every part is told. Tailwind hides `[hidden]` with an `!important` in its
+ * base layer, and among those the first layer wins: only from `theme` can it be undone. */
+@layer theme {
+  @media (scripting: none), print {
+    .mf-part[hidden] {
+      display: block !important;
+    }
   }
 }
 

@@ -65,7 +65,7 @@ jobs:
       - run: npm run test:download
       - run: npm run test:slow
       - run: npm run test:translated
-      - run: npm run test:contrast
+      - run: npm run test:modes
       - name: the video, in Firefox
         run: |
           npx playwright-core install --with-deps firefox
