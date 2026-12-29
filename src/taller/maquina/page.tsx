@@ -8,9 +8,9 @@ import { BacktestLab } from "../extras/backtest/BacktestLab";
 import { EvolveLab } from "../extras/evolve/EvolveLab";
 import { MatchLab } from "../extras/match/MatchLab";
 import { OpenDemo } from "../extras/OpenDemo";
+import { ProjectLoops } from "../extras/projects/ProjectLoops";
 import { QuantLab } from "../extras/QuantLab";
 import { ScoreLab } from "../extras/score/ScoreLab";
-import { SixMachines } from "../extras/six/SixMachines";
 import { readMachine } from "../files";
 import { MACHINES, MACHINE_IDS, nameOf } from "../machines";
 import type { Lang, MachineMeta } from "../types";
@@ -80,7 +80,7 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
         {machine.id === "slices" ? <OpenDemo lang={lang} demo="panel" /> : null}
         {machine.id === "sorter" ? <ScoreLab lang={lang} /> : null}
         {machine.id === "sorter" ? <OpenDemo lang={lang} demo="informe" /> : null}
-        {machine.id === "sheets" ? <SixMachines lang={lang} /> : null}
+        {machine.id === "sheets" ? <ProjectLoops lang={lang} /> : null}
         {machine.id === "sheets" ? <MatchLab lang={lang} /> : null}
         <nav
           aria-label={ui.taller}
