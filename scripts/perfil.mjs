@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
- * Renders the loops of the GitHub profile (src/remotion/perfil) as PNG
- * sequences, ready to be laid under the profile's own typography and turned
- * into animated WebP by `scripts/motion.py` in carloslopezparga/carloslopezparga.
+ * Renders the loops for a README (src/remotion/perfil) as PNG sequences,
+ * ready to be packed as an animated WebP or AVIF: docs/output.md.
  *
  *   npm run perfil                 everything
  *   npm run perfil -- hero         only some pieces (names in PIECES below), each in
@@ -193,5 +192,5 @@ for (const name of pieces) {
 }
 
 console.log(
-  `\nFrames in ${out}. Next, in the profile repo:\n  python scripts/motion.py <piece> --frames <folder>`,
+  `\nFrames in ${out}, ready to be packed as an animated WebP or AVIF.`,
 );

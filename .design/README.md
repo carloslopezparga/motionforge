@@ -13,7 +13,6 @@ dice dónde vive cada pieza en el código y cómo comprobarla.
 | Botón, enlace y código             | `src/app/globals.css` (`.mf-button`, `.mf-link`, `.mf-code`) |
 | Carga de Syne e Instrument Sans    | `src/app/fonts.ts` y `src/app/_components/Document.tsx` |
 | Archivos de fuente y licencias     | `public/fonts/` y `public/fonts/LICENSES.md` |
-| Imagen de cabecera del README      | `docs/hero.svg`                            |
 
 Los nombres de color son los antiguos del taller, para no tocar el marcado:
 `soot` = fondo, `bone` = tinta, `ember` = acento ámbar, `iron` = trazo,
@@ -49,14 +48,3 @@ Mirar `/`, `/galeria` y `/galeria/<formato>` a 1440 px y a 375 px: sin scroll
 horizontal, foco ámbar visible con el teclado, consola sin errores. Y que los
 vídeos no han cambiado: `npm run stills -- <Formato> --borrador` antes y
 después debe dar los mismos píxeles.
-
-## Imagen de cabecera
-
-`docs/hero.svg` (1200 × 400) es texto real (`<text>`), no un trazado: el
-título, el subtítulo, el diagrama «una timeline → web y vídeo» y la regla con
-las etiquetas reales de la timeline de `revelado` (`intro`, `forma`,
-`titulo`, `cierre`). Lleva incrustados subconjuntos de Syne 700 e Instrument
-Sans 400/500 (Latin básico y Latin-1, con su copyright y licencia OFL dentro
-de cada fuente), porque GitHub enseña los SVG como imagen y una imagen no
-puede descargar fuentes. Si cambias el texto, cualquier carácter de esos
-rangos se verá con la fuente buena; uno fuera de ellos caerá en la de reserva.
