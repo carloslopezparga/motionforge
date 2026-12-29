@@ -103,7 +103,7 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
         ahora: {
           titulo: "Ahora",
           texto:
-            "El precio de este instante. Se lee de Chainlink, que es con lo que Polymarket liquida: Binance va unos dólares por encima y mezclarlos rompería la cuenta.",
+            "El precio de este instante. Sale de Binance, menos lo que se separa del precio de Chainlink con el que liquida Polymarket: unos dólares que, sin descontarlos, romperían la cuenta.",
         },
         laminas: {
           titulo: "Una lámina por minuto",
@@ -197,9 +197,9 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
       },
     },
     sheets: {
-      resumen: "Seis herramientas para el trabajo que se hacía a mano, contadas sin datos de la empresa.",
+      resumen: "Nueve herramientas para el trabajo que se hacía a mano, contadas sin datos de la empresa.",
       entrada:
-        "Carlos es Tech Operations Intern en PropHero, una empresa de tecnología inmobiliaria. Se sienta con quien lleva un proceso, apunta lo que necesita y construye la herramienta. Van seis, y dos están en producción.",
+        "Carlos es Tech Operations Intern en PropHero, una empresa de tecnología inmobiliaria. Se sienta con quien lleva un proceso, apunta lo que necesita y construye la herramienta. Van nueve, y tres están en producción.",
       alt: "Tres hojas de cálculo de pie; sus celdas naranjas vuelan de una en una a una pantalla y se vuelven cian, cada una en su fila. Una fila se queda en naranja hasta que un puntero la pulsa.",
       aviso:
         "El código es de la empresa y no se enseña. La máquina es un dibujo: no lleva ningún dato, y por eso todas las filas se llenan igual.",
@@ -214,6 +214,11 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
           texto:
             "En producción. Antes se escribía a mano cada semana. Ahora avisa a quien falta por poner al día lo suyo, resume las notas con IA y sale solo cada lunes. Hasta el último momento, una persona puede corregirlo o pararlo.",
         },
+        cola: {
+          titulo: "Cola de reformas",
+          texto:
+            "En producción. Antes había que entrar en otra plataforma para saber qué estaba parado. Ahora una pantalla dice qué proyectos esperan para entrar en obra, desde cuándo, qué documentos les faltan y a quién le toca moverlos.",
+        },
         lanzamientos: {
           titulo: "Preparación de lanzamientos",
           texto:
@@ -222,22 +227,32 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
         ingresos: {
           titulo: "Cuadro de ingresos",
           texto:
-            "En validación. Antes, dos hojas, una al lado de la otra. Ahora las facturas se cruzan con Finanzas una a una, y cada diferencia le llega a quien puede resolverla. El aviso se cierra solo cuando las dos coinciden.",
+            "En validación. Antes, dos hojas, una al lado de la otra. Ahora las facturas se cruzan con Finanzas una a una, y cada diferencia le llega a quien puede resolverla. El aviso se cierra por sí solo en cuanto las dos coinciden.",
         },
         contrato: {
           titulo: "Ingresos según contrato",
           texto:
             "En validación. Antes había que abrir el contrato y rehacer la cuenta. Ahora cada condición es una regla que se aplica venta a venta, y se ve de cuál sale cada diferencia.",
         },
+        captacion: {
+          titulo: "Embudo de captación",
+          texto:
+            "En validación. Antes, una hoja que había que saber leer. Ahora se ven de un vistazo el embudo, el mapa y las dos últimas semanas, y qué contactos no tienen próximo paso.",
+        },
+        plazos: {
+          titulo: "Plazos para el cliente",
+          texto:
+            "En validación. Antes, las fechas del documento para el cliente se ponían a mano. Ahora salen calculadas a partir de las de la obra, con su origen y un botón para copiarlas.",
+        },
         direccion: {
           titulo: "Resumen para dirección",
           texto:
             "Listo, con el envío apagado. Unas reglas eligen lo importante, la IA lo redacta y cada cifra se comprueba contra la hoja. No sale hasta que lo aprueba quien lo firma.",
         },
-        captacion: {
-          titulo: "Embudo de captación",
+        factura: {
+          titulo: "De la hoja a la factura",
           texto:
-            "En validación. Antes, una hoja que había que saber leer. Ahora se ven de un vistazo el embudo, el mapa y las dos últimas semanas, y qué contactos no tienen próximo paso.",
+            "Un prototipo, probado con un proyecto. Antes, para facturar, las cifras se copiaban a mano de una hoja a otra. Ahora la fila se rellena sola, y dos sumas hechas por caminos distintos dicen si está todo.",
         },
         persona: {
           titulo: "La fila naranja",
@@ -329,7 +344,7 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
         ahora: {
           titulo: "Now",
           texto:
-            "The price at this instant. It is read from Chainlink, which is what Polymarket settles on: Binance runs some dollars above, and mixing the two would break the sum.",
+            "The price at this instant. It comes from Binance, less its gap with the Chainlink price that Polymarket settles on: a few dollars that, left in, would break the sum.",
         },
         laminas: {
           titulo: "One sheet per minute",
@@ -423,9 +438,9 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
       },
     },
     sheets: {
-      resumen: "Six tools for work that was done by hand, told without company data.",
+      resumen: "Nine tools for work that was done by hand, told without company data.",
       entrada:
-        "Carlos is a Tech Operations Intern at PropHero, a property technology company. He sits with the person who runs a process, writes down what they need and builds the tool. Six so far, two of them in production.",
+        "Carlos is a Tech Operations Intern at PropHero, a property technology company. He sits with the person who runs a process, writes down what they need and builds the tool. Nine so far, three of them in production.",
       alt: "Three spreadsheets standing up; one by one, their orange cells fly to a screen and turn cyan, each in its row. One row stays orange until a pointer clicks on it.",
       aviso:
         "The code belongs to the company and is not shown. The machine is a drawing: it carries no data, which is why every row fills the same.",
@@ -439,6 +454,11 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
           titulo: "Weekly project report",
           texto:
             "In production. Before, it was written by hand every week. Now it reminds whoever has not updated theirs, sums up the notes with AI and sends itself every Monday. Until the last moment, a person can edit it or stop it.",
+        },
+        cola: {
+          titulo: "Renovation queue",
+          texto:
+            "In production. Before, you had to open another platform to know what was stuck. Now one screen shows which projects are waiting for building work, for how long, which documents they lack and whose turn it is.",
         },
         lanzamientos: {
           titulo: "Launch readiness",
@@ -455,15 +475,25 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
           texto:
             "Being validated. Before, you had to open the contract and redo the sum. Now each term is a rule, applied sale by sale, and you can see which one a difference comes from.",
         },
+        captacion: {
+          titulo: "Partner pipeline",
+          texto:
+            "Being validated. Before, a sheet you had to know how to read. Now the funnel, the map and the last two weeks are there at a glance, and so are the contacts with no next step.",
+        },
+        plazos: {
+          titulo: "Client timeline",
+          texto:
+            "Being validated. Before, the dates in the client's document were filled in by hand. Now they come worked out from those of the building work, with their source and a button to copy them.",
+        },
         direccion: {
           titulo: "Leadership brief",
           texto:
             "Ready, not sending yet. Rules pick what matters, AI writes it and every figure is checked against the sheet. It does not go out until whoever signs it approves.",
         },
-        captacion: {
-          titulo: "Partner pipeline",
+        factura: {
+          titulo: "From sheet to invoice",
           texto:
-            "Being validated. Before, a sheet you had to know how to read. Now the funnel, the map and the last two weeks are there at a glance, and so are the contacts with no next step.",
+            "A prototype, tried on one project. Before, figures were copied by hand from one sheet to another to bill them. Now the row fills itself in, and two sums made in different ways say whether everything is there.",
         },
         persona: {
           titulo: "The orange row",
@@ -505,7 +535,7 @@ export const UI = {
         { a: "/galeria/revelado#timeline", texto: "Abre su timeline" },
       ],
       kiln: [{ a: "https://oleacarb.vercel.app/#simulador", texto: "Abre el simulador" }],
-      sheets: [],
+      sheets: [{ a: "#cuadra", texto: "Cuadra dos hojas" }],
     } as Extras,
     codigo: "Ver el código",
     documento: "Leer el documento",
@@ -524,6 +554,8 @@ export const UI = {
     pista: "Arrastra para girar",
     cargando: "Montando la máquina…",
     sin3d: "Este navegador no puede dibujar en 3D, así que la máquina no se gira. Lo que cuenta está todo aquí.",
+    lento: "A este equipo le cuesta dibujar en 3D, así que esto es una grabación y la máquina no se gira. Lo que cuenta está todo aquí.",
+    insistir: "Dibujarla en 3D de todos modos",
     piezasLeer: "Pulsa una pieza para leer qué hace.",
     siguiente: "Siguiente máquina",
     anterior: "Máquina anterior",
@@ -564,7 +596,7 @@ export const UI = {
         { a: "/gallery/revelado#timeline", texto: "Open its timeline" },
       ],
       kiln: [{ a: "https://oleacarb.vercel.app/en#simulador", texto: "Open the simulator" }],
-      sheets: [],
+      sheets: [{ a: "#cuadra", texto: "Match two sheets" }],
     } as Extras,
     codigo: "See the code",
     documento: "Read the document",
@@ -583,6 +615,8 @@ export const UI = {
     pista: "Drag to turn",
     cargando: "Putting the machine together…",
     sin3d: "This browser cannot draw in 3D, so the machine does not turn. Everything it tells is here.",
+    lento: "This device struggles to draw in 3D, so this is a recording and the machine does not turn. Everything it tells is here.",
+    insistir: "Draw it in 3D anyway",
     piezasLeer: "Click a part to read what it does.",
     siguiente: "Next machine",
     anterior: "Previous machine",

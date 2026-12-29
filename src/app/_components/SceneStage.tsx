@@ -15,6 +15,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  insistsOn3D,
   lowerQuality,
   pickDeviceTier,
   type DeviceTier,
@@ -189,6 +190,14 @@ export function SceneStage({
     qualityNow.current = quality;
   }, [quality]);
 
+  /** Stop using WebGL here: the recording goes on from the same point. */
+  const giveUp = useCallback(() => {
+    if (insistsOn3D()) return;
+    const introDone = (player.current?.main.progress() ?? 0) >= 1;
+    setMode(introDone ? "poster" : "video");
+    setWaited(true); // the words do not wait for it: they were already moving
+  }, []);
+
   const onDecline = useCallback(() => {
     const now = performance.now();
     if (now - lastDrop.current < DROP_COOLDOWN_MS) return;
@@ -198,13 +207,10 @@ export function SceneStage({
       setQuality(lower);
       return;
     }
-    // Already at the lowest quality and still struggling: stop using WebGL.
+    // Already at the lowest quality and still struggling.
     dropsAtLowest.current += 1;
-    if (dropsAtLowest.current >= 2) {
-      const introDone = (player.current?.main.progress() ?? 0) >= 1;
-      setMode(introDone ? "poster" : "video");
-    }
-  }, []);
+    if (dropsAtLowest.current >= 2) giveUp();
+  }, [giveUp]);
 
   const onCanvasError = useCallback(() => setMode("video"), []);
 
@@ -392,6 +398,7 @@ export function SceneStage({
                 api={api}
                 active={visible}
                 onDecline={onDecline}
+                onSlideshow={giveUp}
               />
             </CanvasBoundary>
           </div>
@@ -407,6 +414,11 @@ export function SceneStage({
             playsInline
             autoPlay
             preload="auto"
+            onLoadedMetadata={(event) => {
+              // After the 3D has given up half way, it goes on from where the words are.
+              const at = player.current?.main.time() ?? 0;
+              if (at > 0.1) event.currentTarget.currentTime = at;
+            }}
             onPlaying={() => setMediaStarted(true)}
             onError={() => setMode("poster")}
           />
@@ -456,7 +468,7 @@ export function SceneStage({
               </span>
             ))}
           </div>
-          <span ref={clock} className="mf-ruler-clock" aria-hidden="true">
+          <span ref={clock} className="mf-ruler-clock" aria-hidden="true" translate="no">
             00:00.00
           </span>
           {playback === "auto" && mode !== "poster" && frozenAt === null ? (

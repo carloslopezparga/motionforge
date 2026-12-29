@@ -141,7 +141,7 @@ export function Timeline({
         {sheet ? (
           <>
             <strong className="font-medium text-bone">{words.movimientos(sheet.moves)}</strong>
-            {words.entrada(seconds(lang, duration))}
+            <span>{words.entrada(seconds(lang, duration))}</span>
           </>
         ) : (
           words.antes
@@ -263,7 +263,7 @@ function TrackRow({
               {word}
             </span>
           ))}
-          {track.items > 1 ? <span className="text-ash"> ×{track.items}</span> : null}
+          {track.items > 1 ? <span className="text-ash">{` ×${track.items}`}</span> : null}
         </span>
         <span
           aria-hidden="true"
@@ -312,11 +312,13 @@ function Detail({ lang, track, curves }: { lang: Lang; track: Track; curves: She
               <p className="m-0 font-mono text-xs leading-relaxed text-bone tabular-nums">{move.when}</p>
               {valuesInWords(lang, track, move.values).map((value) => (
                 <p key={value.names} className="m-0 font-mono text-xs leading-relaxed tabular-nums">
-                  {value.names} <span className="text-bone">{value.change}</span>
+                  <span>{`${value.names} `}</span>
+                  <span className="text-bone">{value.change}</span>
                 </p>
               ))}
               <p className="m-0 text-xs leading-relaxed">
-                <span className="font-mono">{move.ease}</span>: {easeInWords(lang, move.ease)}
+                <span className="font-mono">{move.ease}</span>
+                <span>{`: ${easeInWords(lang, move.ease)}`}</span>
               </p>
             </div>
           </li>

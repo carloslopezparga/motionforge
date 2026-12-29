@@ -63,6 +63,13 @@ body {
   outline-offset: 3px;
 }
 
+/* No paragraph of the site ends in a word on its own. The text that a video
+ * also draws (data-mf) keeps its line breaks: a page and its video show the
+ * same frame. */
+:is(main, footer) :where(p, li, dd, figcaption):not([data-mf], [data-mf] *) {
+  text-wrap: pretty;
+}
+
 /* ---------------------------------------------------------------------------
  * Scene text (src/scenes/SceneText.tsx)
  * ------------------------------------------------------------------------ */
@@ -909,10 +916,103 @@ fieldset:disabled .mf-tool {
   border-radius: 999px;
 }
 
-/* Without JavaScript every part is told. */
-@media (scripting: none) {
-  .mf-part[hidden] {
-    display: block;
+/* High contrast (Windows): the system takes the backgrounds away, and with them what is chosen, the
+ * rail of a slider and whatever is drawn with a background. */
+@media (forced-colors: active) {
+  .mf-choice:has(:checked),
+  .mf-tool:has(:checked),
+  .mf-spot[data-on],
+  .mf-spot.is-on,
+  main [aria-pressed="true"]:not(.mf-bar) {
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .mf-range {
+    background: linear-gradient(Highlight 0 0) 0 50% / var(--mf-at) 4px no-repeat,
+      linear-gradient(CanvasText 0 0) 0 50% / 100% 1px no-repeat;
+    forced-color-adjust: none;
+  }
+
+  .mf-range::-webkit-slider-thumb {
+    background: Highlight;
+    border-color: Canvas;
+  }
+
+  .mf-range::-moz-range-thumb {
+    background: Highlight;
+    border-color: Canvas;
+  }
+
+  .mf-bar i,
+  .mf-tl-lane,
+  .mf-tl-over,
+  .mf-drawn {
+    forced-color-adjust: none;
+  }
+
+  /* The light lines of the charts, on a page that may be white. */
+  main svg [stroke="#f2ede6"],
+  main svg [stroke="#b5b0a8"] {
+    stroke: CanvasText;
+  }
+}
+
+/* On paper or in a PDF: dark ink on white, the charts with their colours, and nothing that floats. */
+@media print {
+  :root {
+    color-scheme: light;
+    --color-soot: #fff;
+    --color-bone: #0b0b0b;
+  }
+
+  body *:not(svg, svg *) {
+    color: #0b0b0b !important;
+    text-shadow: none !important;
+  }
+
+  /* The 3D of a machine is not a picture: on paper it is an empty box. */
+  a[href="#contenido"],
+  header nav,
+  .mf-screen,
+  .mf-tool {
+    display: none !important;
+  }
+
+  .mf-choice:has(:checked),
+  main [aria-pressed="true"]:not(.mf-bar) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .mf-bar i,
+  .mf-range,
+  .mf-tl-lane,
+  .mf-tl-over,
+  .mf-drawn {
+    print-color-adjust: exact;
+  }
+
+  main svg [stroke="#f2ede6"],
+  main svg [stroke="#b5b0a8"] {
+    stroke: #0b0b0b;
+  }
+
+  figure,
+  li {
+    break-inside: avoid;
+  }
+}
+
+/* Without JavaScript, and on paper, every part is told. Tailwind hides `[hidden]` with an `!important` in its
+ * base layer, and among those the first layer wins: only from `theme` can it be undone. */
+@layer theme {
+  @media (scripting: none), print {
+    .mf-part[hidden] {
+      display: block !important;
+    }
   }
 }
 

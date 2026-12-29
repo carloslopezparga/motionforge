@@ -195,12 +195,12 @@ export function ScoreLab({ lang }: { lang: Lang }) {
                     <span className="block text-ash sm:inline sm:pl-2">{sayReason(words, reason)}</span>
                   </dt>
                   <dd className="m-0 text-right font-mono text-sm tabular-nums">
-                    {number(points, 1)}
-                    <span className="text-ash"> / {number(most, 1)}</span>
+                    <span>{number(points, 1)}</span>
+                    <span className="text-ash">{` / ${number(most, 1)}`}</span>
                   </dd>
                   <dd aria-hidden="true" className="col-span-2 m-0 mt-2">
                     {/* The track is as long as what the criterion can give, so that the seven can be compared. */}
-                    <span className="block h-1 bg-iron" style={{ width: `${(most / LONGEST) * 100}%` }}>
+                    <span className="mf-drawn block h-1 bg-iron" style={{ width: `${(most / LONGEST) * 100}%` }}>
                       <span
                         className="block h-full bg-[#1fb3c4] transition-[width] duration-300"
                         style={{ width: `${(points / most) * 100}%` }}
@@ -215,16 +215,16 @@ export function ScoreLab({ lang }: { lang: Lang }) {
             <dt>{words.suma}</dt>
             <dd className="m-0 text-right font-mono text-sm tabular-nums">{number(raw, 1)}</dd>
             <dt>{words.porSitio}</dt>
-            <dd className="m-0 text-right font-mono text-sm tabular-nums">× {number(multiplier, 2)}</dd>
+            <dd className="m-0 text-right font-mono text-sm tabular-nums">{`× ${number(multiplier, 2)}`}</dd>
           </dl>
           {byLimit.length > 0 ? (
             <ul className="m-0 mt-2 list-none p-0">
               {byLimit.map((limit, i) => (
                 <li key={limit.is} className={i === 0 ? "mt-2" : "mt-2 text-ash"}>
                   <strong className="font-semibold" style={i === 0 ? { color: "#ff8a57" } : undefined}>
-                    {words.tope(limit.to)}:
-                  </strong>{" "}
-                  {sayLimit(lang, words, limit)}.
+                    {`${words.tope(limit.to)}:`}
+                  </strong>
+                  <span>{` ${sayLimit(lang, words, limit)}.`}</span>
                 </li>
               ))}
             </ul>

@@ -11,7 +11,8 @@ import {
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { hasWebGL2 } from "../lib/deviceTier";
+import { hasWebGL2, insistsOn3D } from "../lib/deviceTier";
+import { FULL_EFFORT, givesUp, keepUp } from "../lib/keepUp";
 import type { MachineClock } from "./Machine";
 import type { StageApi } from "./Stage";
 import { buildArrival, buildFlight, buildLoop, toShot, type Shot } from "./timeline";
@@ -19,8 +20,6 @@ import type { BakedHead } from "./types";
 
 gsap.registerPlugin(useGSAP);
 
-/** Under this, it draws fewer pixels. A phone saving battery stays at 30 on purpose. */
-const SLOW_FPS = 26;
 const LOWEST = 5;
 const HIGHEST = 68;
 
@@ -58,7 +57,9 @@ export function useBench({ head, seconds, onProgress }: Options) {
   const [calm, setCalm] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
-  const [sharpness, setSharpness] = useState(2);
+  const [effort, setEffort] = useState(FULL_EFFORT);
+  const [insisted, setInsisted] = useState(false);
+  const struggling = givesUp(effort);
 
   // What this browser can do. Runs once, on the client.
   useEffect(() => {
@@ -99,6 +100,7 @@ export function useBench({ head, seconds, onProgress }: Options) {
       const machineLoop = gsap.timeline({ repeat: -1, paused: true });
       buildLoop(machineLoop, clock.current, seconds);
       machineLoop.eventCallback("onUpdate", () => onProgress(machineLoop.progress()));
+      onProgress(0);
       loop.current = machineLoop;
 
       const look = () => api.current?.look(shot.current);
@@ -122,23 +124,41 @@ export function useBench({ head, seconds, onProgress }: Options) {
     else loop.current?.pause();
   }, [playing, onScreen, ready]);
 
-  // A device that cannot keep up draws fewer pixels, not fewer frames. Only
-  // measured while the machine runs: a stopped one draws nothing on purpose.
+  // A device that cannot keep up draws fewer pixels, not fewer frames; and if
+  // not even so, it gets the recording. Only measured while the machine runs:
+  // a stopped one draws nothing on purpose. `?modo=3d` insists.
   useEffect(() => {
-    if (!ready || !playing || !onScreen) return;
+    if (!ready || !playing || !onScreen || insisted || insistsOn3D()) return;
     let frames = 0;
     let since = performance.now();
     const count = () => {
       frames += 1;
       const now = performance.now();
       if (now - since < 1500) return;
-      if ((frames * 1000) / (now - since) < SLOW_FPS) setSharpness((value) => Math.max(1, value - 0.5));
+      const fps = (frames * 1000) / (now - since);
+      setEffort((before) => keepUp(before, fps, window.devicePixelRatio));
       frames = 0;
       since = now;
     };
     gsap.ticker.add(count);
     return () => gsap.ticker.remove(count);
-  }, [ready, playing, onScreen]);
+  }, [ready, playing, onScreen, insisted]);
+
+  useEffect(() => {
+    if (!struggling) return;
+    setMode("photo");
+    setPlaying(false);
+    setReady(false);
+  }, [struggling]);
+
+  /** The real one again, for whoever wants to turn it all the same. It waits, stopped: that costs nothing. */
+  const insist = useCallback(() => {
+    setInsisted(true);
+    setEffort({ sharpness: 1, failures: 0 });
+    setMode("3d");
+    // The button that was pressed goes away.
+    requestAnimationFrame(() => hold.current?.focus({ preventScroll: true }));
+  }, []);
 
   /** Takes the camera to another view. */
   const fly = contextSafe((to: Shot) => {
@@ -266,7 +286,10 @@ export function useBench({ head, seconds, onProgress }: Options) {
     calm,
     playing,
     setPlaying,
-    sharpness,
+    sharpness: effort.sharpness,
+    /** There is 3D, but this device cannot draw it: it was changed for the recording. */
+    struggling,
+    insist,
     onReady,
     onError,
     fly,

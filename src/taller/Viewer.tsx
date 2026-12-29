@@ -126,7 +126,7 @@ export function Viewer({ lang, machine, head, text, facts, children }: Props) {
         machine={machine}
         head={head}
         skin={skin}
-        className="sticky top-0 z-10 h-[46svh] min-h-72 lg:h-svh"
+        className="mf-screen sticky top-0 z-10 h-[46svh] min-h-72 lg:h-svh"
         words={{ escena: ui.escena, alt: text.alt, cargando: ui.cargando }}
         onEscape={showAll}
         overlay={machine.parts.map((part, i) => (
@@ -188,7 +188,14 @@ export function Viewer({ lang, machine, head, text, facts, children }: Props) {
       <div className="border-t border-iron bg-soot px-[var(--mf-gutter)] py-10 lg:border-t-0 lg:border-l lg:px-10 lg:pt-28 lg:pb-14">
         {children}
 
-        {mode === "photo" ? <p className="m-0 mt-6 leading-relaxed text-ash">{ui.sin3d}</p> : null}
+        {mode === "photo" ? (
+          <p className="m-0 mt-6 leading-relaxed text-ash">{bench.struggling ? ui.lento : ui.sin3d}</p>
+        ) : null}
+        {bench.struggling ? (
+          <button type="button" className="mf-tool -ml-3" onClick={bench.insist}>
+            {ui.insistir}
+          </button>
+        ) : null}
 
         <h2 className="m-0 mt-12 font-display text-3xl">{ui.piezas}</h2>
         <p className="m-0 mt-2 text-ash">{mode === "photo" ? ui.piezasLeer : ui.piezasPista}</p>

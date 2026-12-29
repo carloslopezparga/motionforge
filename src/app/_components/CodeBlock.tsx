@@ -18,7 +18,7 @@ export function CodeBlock({
         {title}
       </figcaption>
       {/* Scrollable region: reachable with the keyboard. */}
-      <pre className="mf-code" tabIndex={0}>
+      <pre translate="no" className="mf-code" tabIndex={0}>
         <code>
           {parts.map((part, i) => (
             <Fragment key={i}>

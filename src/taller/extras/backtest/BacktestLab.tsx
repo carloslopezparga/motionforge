@@ -363,7 +363,7 @@ function Calibration({
         <h3 className="m-0 font-medium">{words.pregunta}</h3>
         <p className="m-0 flex flex-wrap gap-x-5 text-sm text-ash">
           <Key>
-            <span className="size-2.5 rounded-full" style={{ background: EMBER }} />
+            <span className="mf-drawn size-2.5 rounded-full" style={{ background: EMBER }} />
             {words.claves.modelo}
           </Key>
           <Key>
@@ -536,7 +536,7 @@ function Dot({ one, most, on, hollow }: { one: Tranche; most: number; on: boolea
       )}
       <span
         aria-hidden="true"
-        className="absolute -translate-x-1/2 translate-y-1/2 rounded-full"
+        className="mf-drawn absolute -translate-x-1/2 translate-y-1/2 rounded-full"
         style={{
           left,
           bottom: `${one.happened * 100}%`,

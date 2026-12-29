@@ -61,13 +61,14 @@ Escenas hechas en Blender con Python, vivas en la página. Arrastra para girar u
 
 Abre una: [CoolEvolve](https://motionforge-gamma.vercel.app/taller/coolevolve) &nbsp;·&nbsp; [Job Hunt Copilot](https://motionforge-gamma.vercel.app/taller/job-hunt-copilot) &nbsp;·&nbsp; [Quant Vol Stack](https://motionforge-gamma.vercel.app/taller/quant-vol-stack) &nbsp;·&nbsp; [MotionForge](https://motionforge-gamma.vercel.app/taller/motionforge) &nbsp;·&nbsp; [Oleacarb](https://motionforge-gamma.vercel.app/taller/oleacarb) &nbsp;·&nbsp; [En PropHero](https://motionforge-gamma.vercel.app/taller/prophero)
 
-Cinco tienen algo que probar:
+Cada una tiene algo que probar:
 
 - [Evoluciona un controlador](https://motionforge-gamma.vercel.app/taller/coolevolve#evoluciona) para una sala de servidores de juguete, y léelo en Python (CoolEvolve).
 - [Ponle precio a un contrato](https://motionforge-gamma.vercel.app/taller/quant-vol-stack#precio) con el modelo de Quant Vol Stack, [recorre su backtest](https://motionforge-gamma.vercel.app/taller/quant-vol-stack#backtest), 1,5 millones de decisiones por mes y minuto, o [abre su panel](https://motionforge-gamma.vercel.app/taller/quant-vol-stack#panel) con datos inventados.
 - [Puntúa una oferta](https://motionforge-gamma.vercel.app/taller/job-hunt-copilot#puntua) con las reglas de Job Hunt Copilot, o [abre un informe de verdad](https://motionforge-gamma.vercel.app/demo/job-hunt/report.html), en inglés.
 - [Pon tu nombre en el neón](https://motionforge-gamma.vercel.app/galeria/maqueta#lo-tuyo), tu marca en una lata o [tus cifras en las torres](https://motionforge-gamma.vercel.app/galeria/datos#lo-tuyo), y llévate el MP4 o mándalo como un enlace; o [abre una timeline](https://motionforge-gamma.vercel.app/galeria/revelado#timeline) y arrastra su cabezal (MotionForge).
 - [Mueve los números de la planta](https://oleacarb.vercel.app/#simulador) y mira cuándo crea valor (Oleacarb).
+- [Cuadra dos hojas](https://motionforge-gamma.vercel.app/taller/prophero#cuadra), factura a factura y con datos inventados, hasta que las dos coinciden (En PropHero).
 
 Y [cómo se hace una máquina](https://motionforge-gamma.vercel.app/taller/como-se-hace) lo recorre paso a paso, con ella delante.
 

@@ -7,6 +7,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, ty
 import type { FormatId, FormatMeta } from "../../formats";
 import { buildPrompt } from "../../formats/prompt";
 import { pathOf, type Lang } from "../../i18n/lang";
+import { optionAfter } from "../../lib/arrows";
 import type { Plantilla } from "../../lib/plantillas";
 import { FPS, SILENT_SECONDS } from "../../remotion/schema";
 import { resolveTiming } from "../../timelines/pace";
@@ -114,6 +115,13 @@ export function FormatLive({
     setOwn(readOwn(query, fields, silent.cues));
   }, [plantillas, fields, silent]);
 
+  // The address keeps up with what has been changed: reloading, going back or changing the language
+  // loses nothing. A moment later, because a browser does not let it change with every letter.
+  useEffect(() => {
+    const timer = window.setTimeout(() => changeQuery((query) => writeOwn(own, fields, query)), 250);
+    return () => window.clearTimeout(timer);
+  }, [own, fields]);
+
   /** The [[mark]] the video is at. Only changes when the video gets to another one. */
   const [mark, setMark] = useState<string | null>(null);
   const player = useRef<PlayerRef>(null);
@@ -147,7 +155,9 @@ export function FormatLive({
     },
     [beats, finalSecond],
   );
-  const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** Where the page freezes at every frame, nothing moves unless it is asked to. */
+  const slowNow = useRef(false);
+  const isCalm = () => slowNow.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const docked = useDock(screen, !clip);
   const playFrom = useCallback((seconds: number) => {
     player.current?.seekTo(Math.round(seconds * FPS));
@@ -207,6 +217,24 @@ export function FormatLive({
   }, []);
 
   const onUnavailable = useCallback(() => setClip(true), []);
+  const [slow, setSlow] = useState(false);
+  /** What is on screen is the example of the format: the clip shows the same. */
+  const asItComes = useRef(true);
+  useEffect(() => {
+    asItComes.current = Object.keys(own).length === 0 && plantillaId === (plantillas[0]?.id ?? null);
+  }, [own, plantillaId, plantillas]);
+  const onSlow = useCallback(() => {
+    slowNow.current = true;
+    setSlow(true);
+    if (asItComes.current) {
+      setClip(true);
+      return;
+    }
+    // Nobody has recorded a clip with their title in it: theirs stays, standing still.
+    player.current?.pause();
+    player.current?.seekTo(Math.round(still * FPS));
+  }, [still]);
+  const onInsist = useCallback(() => setClip(false), []);
   const onTuned = useCallback((value: Tuned) => setTuned(value), []);
 
   const plantilla = plantillas.find((item) => item.id === plantillaId) ?? null;
@@ -315,7 +343,7 @@ export function FormatLive({
                   style={docked ? { maxWidth: `calc(34svh * ${size.width / size.height})` } : undefined}
                 >
                   <LivePlayer
-                    key={shape}
+                    key={`${shape} ${clip}`}
                     lang={lang}
                     words={words}
                     formatId={formatId}
@@ -324,6 +352,9 @@ export function FormatLive({
                     inputProps={inputProps}
                     clip={clip}
                     onUnavailable={onUnavailable}
+                    slow={slow}
+                    onSlow={onSlow}
+                    onInsist={onInsist}
                     player={player}
                     still={still}
                     onTime={onTime}
@@ -404,7 +435,7 @@ export function FormatLive({
                     >
                       {name}
                       <span className="block text-ash">
-                        {at.toLocaleString(lang, TENTHS)} s
+                        {`${at.toLocaleString(lang, TENTHS)} s`}
                       </span>
                     </button>
                   </li>
@@ -446,7 +477,14 @@ export function FormatLive({
                 <div
                   role="radiogroup"
                   aria-label={words.plantillaElegida}
-                  className="mt-4 grid gap-2 sm:grid-cols-2"
+                  className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2"
+                  onKeyDown={(event) => {
+                    const to = optionAfter(event.key, plantillas.findIndex((item) => item.id === plantilla?.id), plantillas.length);
+                    if (to === null) return;
+                    event.preventDefault();
+                    choose(plantillas[to].id);
+                    (event.currentTarget.children[to] as HTMLElement).focus();
+                  }}
                 >
                   {plantillas.map((item) => {
                     const on = item.id === plantilla?.id;
@@ -456,6 +494,8 @@ export function FormatLive({
                         type="button"
                         role="radio"
                         aria-checked={on}
+                        // The group is one stop for the keyboard; inside, the arrows choose.
+                        tabIndex={on ? 0 : -1}
                         onClick={() => choose(item.id)}
                         className={`flex min-h-14 cursor-pointer items-center gap-3 border px-3 py-2.5 text-left transition-colors ${
                           on ? "border-ember bg-coal" : "border-iron hover:border-ash"
@@ -543,7 +583,7 @@ export function FormatLive({
             </div>
             {plantilla ? (
               <p className="m-0 mt-3 font-mono text-xs leading-relaxed break-words text-ash">
-                guiones/{plantilla.archivo}.md · npm run reel -- {plantilla.archivo}
+                {`guiones/${plantilla.archivo}.md · npm run reel -- ${plantilla.archivo}`}
               </p>
             ) : null}
 
@@ -556,7 +596,7 @@ export function FormatLive({
                   {words.voz}
                 </h2>
                 <p className="m-0 mt-3 max-w-[34rem] text-sm leading-relaxed text-ash">
-                  {clip ? words.vozIntro : words.vozIntroPulsa} {words.vozDura}
+                  {`${clip ? words.vozIntro : words.vozIntroPulsa} ${words.vozDura}`}
                 </p>
                 <GuionText
                   guion={plantilla.guion}

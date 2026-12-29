@@ -30,13 +30,14 @@ Under a machine there can be something to try, in `src/taller/extras/`:
 - **CoolEvolve:** a toy of its loop. Programs evolve in the browser, and the best one can be read in Python (`evolve/`).
 - **Quant Vol Stack:** a calculator with its model, its backtest to slice by month and minute (`backtest/`), and its dashboard playing a recording of the demo mode.
 - **Job Hunt Copilot:** its scoring, to change a posting and see why it gets what it gets (`score/`), and a real report.
+- **At PropHero:** a small machine for each project (`projects/`), and two lists of invoices, matched one by one (`match/`). The idea of one of the tools, written from scratch and with made-up figures: the code is private, and nothing in the page comes from it.
 
 The dashboard and the report are whole pages, in `public/demo/`: [where they come from](../public/demo/README.md). The calculator and the scoring are copies in TypeScript of code that lives in another repository. `npm test` compares them with what the Python gives. The backtest is 1.5 million decisions kept as 360 sums, so any slice of it is exact; `npm test` checks that the whole says what the README of Quant Vol Stack says. When the Python changes, write their data again and see what fails:
 
 ```bash
 python scripts/web_backtest.py --out ../motionforge/src/taller/extras/backtest/cells.json     # in quant-vol-stack
 python scripts/web_data.py rules > ../motionforge/src/taller/extras/score/rules.json        # in job-hunt-copilot
-python scripts/web_data.py cases 200 > ../motionforge/tests/fixtures/score-cases.json
+python scripts/web_data.py cases 300 > ../motionforge/tests/fixtures/score-cases.json
 python tests/fixtures/price_cases.py ../quant-vol-stack > tests/fixtures/price-cases.json   # here
 ```
 
@@ -48,7 +49,9 @@ python tests/fixtures/price_cases.py ../quant-vol-stack > tests/fixtures/price-c
 - Repeated parts (the balls of air, the ones that roll down the sheets) are drawn in one go.
 - It only draws when something changes. A stopped machine costs nothing.
 - Below 26 frames per second it draws fewer pixels. A phone saving battery runs at 30 and stays as it is.
-- Without WebGL there is the loop that Blender rendered, and every text is still there.
+- Below 9, with as few pixels as possible, there is no point in insisting (a remote desktop, a computer without a graphics card): in a few seconds it changes to the loop that Blender rendered. A button brings the 3D back, standing still, and `?modo=3d` insists.
+- Without WebGL it starts with that loop. Every text is still there in both cases.
+- The studio light is made with [`LightBox.tsx`](../src/scenes/parts/LightBox.tsx) instead of drei's `<Environment>`: the same picture, pixel by pixel, without 105 kB of HDRI readers.
 
 ## Take it out of your copy of the template
 

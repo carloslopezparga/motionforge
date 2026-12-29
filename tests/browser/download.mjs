@@ -12,13 +12,12 @@
  * change: the renderer is asked for the last ones only, and smaller. If that line is written in another
  * way some day, the test says so.
  */
-import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chromium } from "playwright-core";
+import { openSite } from "./site.mjs";
 
-const PORT = 3999;
 const formats = process.argv.slice(2).length ? process.argv.slice(2) : ["revelado", "datos"];
 const FRAMES = [240, 245];
 /** What the call to the renderer looks like once built, up to where the change goes. */
@@ -27,15 +26,7 @@ const TARGET = 'outputTarget:"arraybuffer"';
 /** From the darkest part of a frame to the brightest, of 255. With nothing drawn on the background, 0. */
 const EMPTY = 40;
 
-if (!existsSync(".next/BUILD_ID")) throw new Error("There is no build to test: npm run build");
 const out = mkdtempSync(path.join(tmpdir(), "download-"));
-const server = spawn("npx", ["next", "start", "-p", String(PORT)], { stdio: "ignore", detached: true });
-const site = `http://localhost:${PORT}`;
-for (let tries = 0; ; tries++) {
-  if (await fetch(site).then((answer) => answer.ok, () => false)) break;
-  if (tries > 60) throw new Error("The site does not start");
-  await new Promise((resolve) => setTimeout(resolve, 500));
-}
 
 /** How much there is between the darkest and the brightest part of each frame of a file. */
 const contrast = (file) => {
@@ -55,11 +46,7 @@ const contrast = (file) => {
   return frames;
 };
 
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH,
-  channel: process.env.CHROME_PATH ? undefined : "chrome",
-  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"],
-});
+const { site, browser, close } = await openSite();
 let failed = 0;
 try {
   for (const format of formats) {
@@ -78,7 +65,8 @@ try {
         await route.fulfill({ response, body });
       });
       const started = Date.now();
-      await page.goto(`${site}/gallery/${format}`);
+      // Without it, a computer without a graphics card gets the recording instead of the live video.
+      await page.goto(`${site}/gallery/${format}?modo=3d`);
       const button = page.getByRole("button", { name: "Download the video", exact: true });
       const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
       const file = path.join(out, `${format}-${reducedMotion}.mp4`);
@@ -94,7 +82,6 @@ try {
     }
   }
 } finally {
-  await browser.close();
-  process.kill(-server.pid);
+  await close();
 }
 process.exit(failed ? 1 : 0);

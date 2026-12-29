@@ -1,10 +1,11 @@
 "use client";
 
-import { Environment, Lightformer } from "@react-three/drei";
+import { Lightformer } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
-import { Suspense, useCallback, useLayoutEffect, useMemo, type RefObject } from "react";
+import { memo, Suspense, useCallback, useLayoutEffect, useMemo, type RefObject } from "react";
 import { NeutralToneMapping, PerspectiveCamera, Vector3 } from "three";
 import { Anchor } from "../scenes/parts/Anchor";
+import { LightBox } from "../scenes/parts/LightBox";
 import { SunLight } from "../scenes/parts/lights";
 import { Machine, type MachineClock, type Skin } from "./Machine";
 import type { Shot } from "./timeline";
@@ -115,17 +116,17 @@ function CameraMan({ head, height, api }: { head: BakedHead; height: number; api
 }
 
 /** The light of the photo studio: a warm window, a cool edge behind and a quiet fill. */
-function StudioLight() {
+const StudioLight = memo(function StudioLight() {
   return (
     <>
-      <Environment resolution={256} frames={1} environmentIntensity={0.78}>
+      <LightBox intensity={0.78}>
         <color attach="background" args={["#66717f"]} />
         <Lightformer form="rect" color="#fff1e2" intensity={4.4} position={[-6, 8.5, 6]} scale={[8, 8]} target={[0, 0, 0]} />
         <Lightformer form="rect" color="#bfe4ff" intensity={4.2} position={[7, 5.5, -7.5]} scale={[7, 5]} target={[0, 0, 0]} />
         <Lightformer form="rect" color="#e9ddd6" intensity={1.5} position={[-9, 3, -6]} scale={[5, 5]} target={[0, 0, 0]} />
         <Lightformer form="rect" color="#ffffff" intensity={1.1} position={[0, 10, 0]} scale={[14, 6]} target={[0, 0, 0]} />
         <Lightformer form="rect" color="#dfe9f5" intensity={1.3} position={[0, 3, 11]} scale={[16, 3]} target={[0, 0, 0]} />
-      </Environment>
+      </LightBox>
       <SunLight
         position={[-6.4, 10.2, 6.4]}
         target={[0, 0.4, 0]}
@@ -137,7 +138,7 @@ function StudioLight() {
       <SunLight position={[7, 6, -8]} color="#bfe0ff" intensity={0.9} />
     </>
   );
-}
+});
 
 function Workbench({ machine, head, skin, follow, clock, api, labels, onReady }: Omit<Props, "sharpness">) {
   const invalidate = useThree((state) => state.invalidate);

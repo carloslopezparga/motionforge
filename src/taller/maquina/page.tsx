@@ -6,7 +6,9 @@ import { alternates, LOCALE, OTHER, pathOf } from "../../i18n/lang";
 import { TEXT, UI } from "../content";
 import { BacktestLab } from "../extras/backtest/BacktestLab";
 import { EvolveLab } from "../extras/evolve/EvolveLab";
+import { MatchLab } from "../extras/match/MatchLab";
 import { OpenDemo } from "../extras/OpenDemo";
+import { ProjectLoops } from "../extras/projects/ProjectLoops";
 import { QuantLab } from "../extras/QuantLab";
 import { ScoreLab } from "../extras/score/ScoreLab";
 import { readMachine } from "../files";
@@ -54,7 +56,7 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
               {ui.todas}
             </Link>
           </p>
-          <h1 className="m-0 mt-6 font-display text-[clamp(2.5rem,11.5vw,3.25rem)] leading-[0.98]">{nameOf(machine, lang)}</h1>
+          <h1 className="m-0 mt-6 font-display text-[clamp(1.75rem,11.5vw,3.25rem)] leading-[0.98]">{nameOf(machine, lang)}</h1>
           <p className="m-0 mt-5 text-lg leading-relaxed text-bone">{text.entrada}</p>
           <p className="m-0 mt-5 flex flex-wrap items-center gap-x-6 gap-y-1">
             <a href={machine.repo ?? machine.home} className="mf-button">
@@ -78,6 +80,8 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
         {machine.id === "slices" ? <OpenDemo lang={lang} demo="panel" /> : null}
         {machine.id === "sorter" ? <ScoreLab lang={lang} /> : null}
         {machine.id === "sorter" ? <OpenDemo lang={lang} demo="informe" /> : null}
+        {machine.id === "sheets" ? <ProjectLoops lang={lang} /> : null}
+        {machine.id === "sheets" ? <MatchLab lang={lang} /> : null}
         <nav
           aria-label={ui.taller}
           className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-iron px-[var(--mf-gutter)] py-10"

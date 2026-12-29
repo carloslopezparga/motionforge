@@ -22,7 +22,9 @@ The check of sharpness before and after, and how to repeat it, is in [`calidad.m
 - The canvas (three.js and friends) is loaded with `next/dynamic` after the text can be used; the headline never waits more than 3.5 s for it.
 - `PerformanceMonitor` steps the quality down (`high → medium → low`) and `AdaptiveDpr` lowers the pixel ratio. Off screen, nothing is drawn.
 - Slow phones and browsers without WebGL 2 get an MP4 of the same timeline. With `prefers-reduced-motion` or data saver on, a poster.
+- So does a computer without a graphics card (a remote desktop, for instance): it draws a few frames a second with its processor, and the page would answer to nothing. The home page changes in four seconds, and the page of a format in ten, with a button to draw it there all the same: then it moves only when it is asked to. With your own title in it, it stays and stands still.
 - `?modo=3d|video|poster` forces one of the three, and `?t=2.5` freezes the timeline.
+- The browser's translator changes every text for an element of its own, and React goes on writing in the one that is no longer there. So a text that changes has an element to itself, in one piece: `` {`${done} of ${all}`} `` and not `{done} of {all}`. What must not be translated (code, the visitor's own title) says `translate="no"`.
 - In the gallery the 3D is drawn once for each frame of the video, and not at all while the video is stopped: nothing moves outside the timeline, so nothing else can change the picture. Out of sight, the video waits.
 
 ## Loops for a GitHub profile

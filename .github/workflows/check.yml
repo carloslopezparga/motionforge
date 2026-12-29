@@ -63,3 +63,10 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run test:download
+      - run: npm run test:slow
+      - run: npm run test:translated
+      - run: npm run test:modes
+      - name: the video, in Firefox
+        run: |
+          npx playwright-core install --with-deps firefox
+          BROWSER=firefox xvfb-run -a npm run test:download -- pasos

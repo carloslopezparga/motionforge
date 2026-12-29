@@ -9,7 +9,7 @@ import type { Lang, MachineId, MachineMeta, View } from "./types";
 const USER = "https://github.com/carloslopezparga";
 
 /** In front of the screen of the PropHero machine, at the height of one of its rows. */
-const row = (z: number): View => ({ azimuth: -13, elevation: 8, zoom: 2.6, target: [2.75, 0.1, z] });
+const row = (z: number): View => ({ azimuth: -13, elevation: 8, zoom: 2.2, target: [3.1, 0.1, z] });
 
 export const MACHINES: Record<MachineId, MachineMeta> = {
   racks: {
@@ -210,28 +210,32 @@ export const MACHINES: Record<MachineId, MachineMeta> = {
     ],
   },
   sheets: {
-    id: "sheets",
+id: "sheets",
     slug: "prophero",
     nombre: { es: "En PropHero", en: "At PropHero" },
     home: `${USER}#at-prophero`,
-    height: 3.5,
+    height: 3.95,
     parts: [
       {
         id: "hojas",
         at: [-4.35, 0.75, 2.75],
         view: { azimuth: -10, elevation: 14, zoom: 2, target: [-2.7, 0, 1.25] },
       },
-      // The six rows of the screen, from top to bottom. Their numbers take turns, left and right, so that they fit.
-      { id: "informe", at: [0.71, 1.11, 2.65], view: row(2.3) },
-      { id: "lanzamientos", at: [4.98, 0.06, 2.24], view: row(2.1) },
-      { id: "ingresos", at: [0.68, 0.98, 1.83], view: row(1.9) },
-      { id: "contrato", at: [4.95, -0.07, 1.42], view: row(1.7) },
-      { id: "direccion", at: [0.65, 0.86, 1.01], view: row(1.5) },
-      { id: "captacion", at: [4.92, -0.2, 0.6], view: row(1.3) },
+      // The nine rows of the screen, from top to bottom. Their numbers go in three columns, one on its left and two on
+      // its right, so that they do not touch on a phone.
+      { id: "informe", at: [0.73, 1.19, 3.15], view: row(2.54) },
+      { id: "cola", at: [5.0, 0.15, 2.84], view: row(2.39) },
+      { id: "lanzamientos", at: [5.79, -0.08, 2.52], view: row(2.24) },
+      { id: "ingresos", at: [0.69, 1.04, 2.21], view: row(2.08) },
+      { id: "contrato", at: [4.97, 0.01, 1.89], view: row(1.93) },
+      { id: "captacion", at: [5.76, -0.23, 1.58], view: row(1.78) },
+      { id: "plazos", at: [0.66, 0.9, 1.27], view: row(1.62) },
+      { id: "direccion", at: [4.93, -0.14, 0.95], view: row(1.47) },
+      { id: "factura", at: [5.72, -0.37, 0.64], view: row(1.32) },
       {
         id: "persona",
-        at: [2.42, 0.38, 1.44],
-        view: { azimuth: -24, elevation: 10, zoom: 2.6, target: [2.5, 0.1, 1.55] },
+        at: [2.44, 0.45, 1.92],
+        view: { azimuth: -24, elevation: 10, zoom: 2.6, target: [2.5, 0.1, 1.95] },
       },
     ],
   },

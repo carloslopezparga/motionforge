@@ -1,8 +1,9 @@
 "use client";
 
 import { AdaptiveDpr, PerformanceMonitor } from "@react-three/drei";
-import { Canvas, useThree } from "@react-three/fiber";
-import { useEffect, type RefObject } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useRef, type RefObject } from "react";
+import { isSlideshow } from "../../lib/keepUp";
 import { ObjectReveal } from "../../scenes/ObjectReveal";
 import { pickWebFraming } from "../../scenes/framing";
 import type { Look, Palette } from "../../formats/types";
@@ -35,6 +36,8 @@ export type SceneCanvasProps = SceneProps & {
   active: boolean;
   /** The frame rate stayed under target: the caller lowers `quality`. */
   onDecline: () => void;
+  /** It is drawn so slowly that no lower quality would save it. */
+  onSlideshow: () => void;
 };
 
 /** Sharper is not better past this point: the post-processing is fill-rate bound. */
@@ -67,7 +70,22 @@ function Scene({ palette, look, refs, onReady, quality, interactive, api }: Scen
   );
 }
 
-export default function SceneCanvas({ active, onDecline, ...scene }: SceneCanvasProps) {
+/** Looks at the clock at every frame, and moves nothing. */
+function Watch({ onSlideshow }: { onSlideshow: () => void }) {
+  const times = useRef<number[]>([]);
+  useFrame(() => {
+    const drawn = times.current;
+    drawn.push(performance.now());
+    if (drawn.length > 40) drawn.shift();
+    if (isSlideshow(drawn)) {
+      drawn.length = 0;
+      onSlideshow();
+    }
+  });
+  return null;
+}
+
+export default function SceneCanvas({ active, onDecline, onSlideshow, ...scene }: SceneCanvasProps) {
   return (
     <Canvas
       frameloop={active ? "always" : "never"}
@@ -77,6 +95,7 @@ export default function SceneCanvas({ active, onDecline, ...scene }: SceneCanvas
     >
       {/* Measures the real frame rate; SceneStage steps the quality down. */}
       <PerformanceMonitor onDecline={onDecline} />
+      <Watch onSlideshow={onSlideshow} />
       {/* Drops the pixel ratio while `regress()` is being called. */}
       <AdaptiveDpr pixelated />
       <Scene {...scene} />

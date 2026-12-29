@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { OTHER, pathOf, type Lang } from "../../i18n/lang";
 import { cn } from "../../lib/utils";
+import { LanguageLink } from "./LanguageLink";
 
 export const REPO_URL = "https://github.com/carloslopezparga/motionforge";
 
@@ -48,10 +49,11 @@ export function SiteHeader({
       </a>
       <header
         className={cn(
-          "z-20 flex items-center justify-between gap-3 px-[var(--mf-gutter)] py-4 sm:gap-6",
+          "z-20 flex flex-wrap items-center justify-between gap-x-3 px-[var(--mf-gutter)] py-4 sm:gap-x-6",
           overlay === true && "absolute inset-x-0 top-0",
-          // Over the scene on a computer, above it on a phone.
-          overlay === "lg" && "lg:absolute lg:inset-x-0 lg:top-0",
+          // Over the scene on a computer, above it on a phone. There the menu ends where the
+          // text of the side panel does, clear of the line between the two.
+          overlay === "lg" && "lg:absolute lg:inset-x-0 lg:top-0 lg:pr-10",
           !overlay && "border-b border-iron",
         )}
       >
@@ -63,7 +65,7 @@ export function SiteHeader({
         >
           MotionForge
         </Link>
-        <nav aria-label={WORDS[lang].nav} className="flex items-center gap-x-3 sm:gap-x-6">
+        <nav aria-label={WORDS[lang].nav} className="flex flex-wrap items-center gap-x-3 sm:gap-x-6">
           {NAV.map((item) => (
             // The wrapper hides the secondary link on phones: `.mf-link` sets
             // its own display, which a utility on the link could not undo.
@@ -84,12 +86,12 @@ export function SiteHeader({
               GitHub
             </a>
           </span>
-          <Link href={other} prefetch={false} hrefLang={language} lang={language} className="mf-link">
+          <LanguageLink href={other} prefetch={false} hrefLang={language} lang={language} className="mf-link">
             <span aria-hidden="true" className="md:hidden">
               {WORDS[language].short}
             </span>
             <span className="max-md:sr-only">{WORDS[language].name}</span>
-          </Link>
+          </LanguageLink>
         </nav>
       </header>
     </>

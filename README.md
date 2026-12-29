@@ -61,13 +61,14 @@ Scenes made in Blender with Python, alive in the page. Drag to turn one, stop it
 
 Open one: [CoolEvolve](https://motionforge-gamma.vercel.app/workshop/coolevolve) &nbsp;·&nbsp; [Job Hunt Copilot](https://motionforge-gamma.vercel.app/workshop/job-hunt-copilot) &nbsp;·&nbsp; [Quant Vol Stack](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack) &nbsp;·&nbsp; [MotionForge](https://motionforge-gamma.vercel.app/workshop/motionforge) &nbsp;·&nbsp; [Oleacarb](https://motionforge-gamma.vercel.app/workshop/oleacarb) &nbsp;·&nbsp; [At PropHero](https://motionforge-gamma.vercel.app/workshop/prophero)
 
-Five of them have something to try:
+Each one has something to try:
 
 - [Evolve a controller](https://motionforge-gamma.vercel.app/workshop/coolevolve#evoluciona) for a toy server hall, and read it in Python (CoolEvolve).
 - [Price a contract](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#precio) with the model of Quant Vol Stack, [explore its backtest](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#backtest), 1.5 million decisions by month and minute, or [open its dashboard](https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#panel) with made-up data.
 - [Score a posting](https://motionforge-gamma.vercel.app/workshop/job-hunt-copilot#puntua) by the rules of Job Hunt Copilot, or [open a real report](https://motionforge-gamma.vercel.app/demo/job-hunt/report.html).
 - [Put your name in neon](https://motionforge-gamma.vercel.app/gallery/maqueta#lo-tuyo), your brand on a can or [your own figures up as towers](https://motionforge-gamma.vercel.app/gallery/datos#lo-tuyo), and take the MP4 with you or send it as a link; or [open a timeline](https://motionforge-gamma.vercel.app/gallery/revelado#timeline) and drag its playhead (MotionForge).
 - [Run the plant's numbers](https://oleacarb.vercel.app/en#simulador) and see when it creates value (Oleacarb).
+- [Match two sheets](https://motionforge-gamma.vercel.app/workshop/prophero#cuadra), one made-up invoice at a time, until both agree (At PropHero).
 
 And [how a machine is made](https://motionforge-gamma.vercel.app/workshop/making-of) goes through one step by step, with it in front of you.
 

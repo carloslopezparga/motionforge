@@ -137,11 +137,11 @@ export function MakingOf({ lang, machine, head, score, weights, finishes }: Prop
   const inside: Record<Chapter, ReactNode> = {
     programa: (
       <>
-        <pre className="mf-code mt-6" tabIndex={0}>
+        <pre translate="no" className="mf-code mt-6" tabIndex={0}>
           <code>{CODE}</code>
         </pre>
         <p className="m-0 mt-6 leading-relaxed text-ash">{words.verPose}</p>
-        <pre className="mf-code mt-4" tabIndex={0}>
+        <pre translate="no" className="mf-code mt-4" tabIndex={0}>
           <code>{POSE}</code>
         </pre>
         <a href={`${SCRIPTS}/scenes/kiln.py`} className="mf-link mt-3">
@@ -204,7 +204,7 @@ export function MakingOf({ lang, machine, head, score, weights, finishes }: Prop
                 )}
               >
                 <span className="flex items-baseline gap-2">
-                  <i aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: COLOURS[id] }} />
+                  <i aria-hidden="true" className="mf-drawn h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: COLOURS[id] }} />
                   <span className="underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-ember group-aria-pressed:decoration-ember">
                     {words.partitura.filas[id](lines.length)}
                   </span>
@@ -272,7 +272,7 @@ export function MakingOf({ lang, machine, head, score, weights, finishes }: Prop
             <dd className="m-0 mt-1.5 flex items-center gap-3">
               <i
                 aria-hidden="true"
-                className="h-3 min-w-0.5 rounded-r-[3px]"
+                className="mf-drawn h-3 min-w-0.5 rounded-r-[3px]"
                 style={{ width: `${(value / weights.raw) * 74}%`, background: colour }}
               />
               <span className="font-mono text-sm whitespace-nowrap tabular-nums">
@@ -312,8 +312,13 @@ export function MakingOf({ lang, machine, head, score, weights, finishes }: Prop
           </p>
           <h1 className="m-0 mt-6 font-display text-[clamp(2.5rem,11vw,4.5rem)] leading-[0.95]">{words.titulo}</h1>
           <p className="m-0 mt-6 max-w-[34rem] text-lg leading-relaxed">
-            {bench.mode === "photo" ? `${words.resumen} ${ui.sin3d}` : words.entrada}
+            {bench.mode === "photo" ? `${words.resumen} ${bench.struggling ? ui.lento : ui.sin3d}` : words.entrada}
           </p>
+          {bench.struggling ? (
+            <button type="button" className="mf-tool -ml-3 mt-2" onClick={bench.insist}>
+              {ui.insistir}
+            </button>
+          ) : null}
           <nav aria-label={words.indice}>
             <ol className="m-0 mt-5 flex list-none flex-wrap gap-x-6 p-0">
               {words.capitulos.map(({ id, corto }, i) => (
