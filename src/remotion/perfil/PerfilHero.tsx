@@ -19,11 +19,8 @@ import { ReelShell, resolveAsset } from "../lib/ReelShell";
 /**
  * The hero of the GitHub profile: 1200×480, a 9-second loop.
  *
- * Only the 3D and the labels pinned to it are drawn here. The name, the
- * tagline and the frame of the card are drawn by the profile's own SVG kit
- * and laid on top when the frames are turned into a WebP
- * (scripts/motion.py in carloslopezparga/carloslopezparga), so the card keeps
- * exactly the typography of the rest of the page.
+ * Only the 3D and the labels pinned to it are drawn here. A name, a tagline or
+ * the frame of a card go on top when the frames are packed.
  */
 /** On the light set the cyan and the orange go a shade deeper, so words and glows still read. */
 const LIGHT_COLORS = { colorPrincipal: "#0E97A6", colorSecundario: "#E4521B" };

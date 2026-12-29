@@ -8,8 +8,7 @@ import type { Colors, Look } from "../formats/types";
  * LOOP. The state at `LOOP` seconds is the state at 0, so the animated WebP
  * that comes out of `npm run perfil` plays forever without a jump.
  *
- * The colours are the ones of the profile's SVG cards (scripts/svgkit.py in
- * carloslopezparga/carloslopezparga): cyan is the signal, orange the heat.
+ * The colours are the ones of the profile: cyan is the signal, orange the heat.
  */
 export const PERFIL_COLORS: Colors = {
   colorPrincipal: "#3FD0E0",
