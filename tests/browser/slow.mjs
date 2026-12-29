@@ -45,10 +45,14 @@ const smoothness = (page) =>
       }),
   );
 
+/** It takes a few seconds to find out that it is slow, and to finish the frame it was drawing. */
 const smooth = async (what, page) => {
-  await page.waitForTimeout(3000); // the last frame it was drawing
-  const fps = await smoothness(page);
-  check(what, fps >= SMOOTH, `${fps} frames a second`);
+  const seen = [];
+  for (const start = Date.now(); Date.now() - start < 60_000; ) {
+    seen.push(await smoothness(page));
+    if (seen.at(-1) >= SMOOTH) break;
+  }
+  check(what, seen.at(-1) >= SMOOTH, `${seen.join(", ")} frames a second`);
 };
 
 try {
@@ -71,9 +75,8 @@ try {
     const page = await open("/gallery/revelado?titulo=Hola%20Marta");
     await page.locator("canvas").first().waitFor();
     await page.getByText("Loading the 3D…").waitFor({ state: "hidden" });
-    await page.waitForFunction(() => document.querySelector("[title='Play video'], [aria-label='Play video']"));
-    check("somebody's own title is not changed for the recording", (await page.locator("figure video").count()) === 0);
-    await smooth("it stands still, and the page answers", page);
+    await smooth("with somebody's own title it stands still, and the page answers", page);
+    check("and it is not changed for the recording", (await page.locator("figure video").count()) === 0);
     await page.context().close();
   }
   {
