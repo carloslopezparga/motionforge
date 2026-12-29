@@ -93,7 +93,7 @@ npm run stills -- Revelado
 npm run reel -- demo
 ```
 
-[Todos los comandos](docs/commands.md), uno a uno.
+Para renderizar hace falta una tarjeta gráfica. Sin ella (una máquina en la nube), pon antes `MF_GL=swangle`: va más lento y da los mismos píxeles. [Todos los comandos](docs/commands.md), uno a uno.
 
 ### Sin instalar nada
 
