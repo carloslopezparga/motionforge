@@ -35,6 +35,7 @@ export type Words = {
     contrato: Record<LimitWhat, string>;
     fechas: (until: string) => string;
     idioma: (languages: string) => string;
+    escrita: (language: string) => string;
     titulo: (word: string) => string;
     pasada: (label: string) => string;
     visado: string;
@@ -46,6 +47,16 @@ const MODELS = {
   en: "You will train models in Python and PyTorch, and use pandas, SQL and Git.",
 };
 const BASE = { place: "madrid", workplace: "onsite", contract: "internship", sector: "ai_tech" } as const;
+/** It asks for no language, and only somebody who reads French can apply. */
+const IN_FRENCH: Partial<Posting> = {
+  title: "Stage en machine learning, été 2027",
+  description:
+    "Nous cherchons une personne curieuse pour rejoindre notre équipe de données pendant trois mois. " +
+    "Vous travaillerez avec les équipes produit et finance, vous construirez des modèles en Python et PyTorch " +
+    "et vous présenterez les résultats à la direction. Nous proposons des horaires souples et une équipe qui " +
+    "prend le temps d'expliquer. Vous suivez des études d'ingénieur ou de mathématiques, vous aimez les " +
+    "chiffres et vous connaissez pandas, SQL et Git.",
+};
 
 /** A posting that has everything, to take things away from. */
 export const FIRST: Record<Lang, Posting> = {
@@ -79,6 +90,7 @@ export const WORDS: Record<Lang, Words> = {
         nombre: "piden alemán",
         cambio: { description: `${FIRST.es.description} Imprescindible nivel fluido de alemán.` },
       },
+      { nombre: "está escrita en francés", cambio: IN_FRENCH },
       {
         nombre: "es a jornada completa",
         cambio: {
@@ -184,6 +196,7 @@ export const WORDS: Record<Lang, Words> = {
       },
       fechas: (until) => `hay que ir en persona y hasta el ${until} solo puede en remoto`,
       idioma: (languages) => `pide ${languages} y no llega a un B2`,
+      escrita: (language) => `está escrita en ${language} y no llega a un B2`,
       titulo: (word) => `el título dice «${word}»`,
       pasada: (label) => `«${label}» ya pasó`,
       visado: "hace falta un visado que no tiene",
@@ -203,6 +216,7 @@ export const WORDS: Record<Lang, Words> = {
       { nombre: "it is in Berlin, remote", cambio: { place: "berlin", workplace: "remote" } },
       { nombre: "it starts in January", cambio: { title: "Machine Learning Intern, January 2027" } },
       { nombre: "it asks for German", cambio: { description: `${FIRST.en.description} Fluent German is required.` } },
+      { nombre: "it is written in French", cambio: IN_FRENCH },
       {
         nombre: "it is full-time",
         cambio: {
@@ -308,6 +322,7 @@ export const WORDS: Record<Lang, Words> = {
       },
       fechas: (until) => `it is on site, and until ${until} only remote work is possible`,
       idioma: (languages) => `it asks for ${languages}, and Alex is below B2`,
+      escrita: (language) => `it is written in ${language}, and Alex is below B2`,
       titulo: (word) => `the title says “${word}”`,
       pasada: (label) => `“${label}” is over`,
       visado: "a visa is needed, and Alex has none",
@@ -321,7 +336,10 @@ const CODES: Record<string, string> = {
   Romanian: "ro", Turkish: "tr", Arabic: "ar", Chinese: "zh", Japanese: "ja", Korean: "ko", Hindi: "hi",
 };
 
-const list = (lang: Lang, names: string[]) => new Intl.ListFormat(lang === "es" ? "es" : "en-GB").format(names);
+const list = (lang: Lang, names: string[], type: "conjunction" | "disjunction" = "conjunction") =>
+  new Intl.ListFormat(lang === "es" ? "es" : "en-GB", { type }).format(names);
+const nameOf = (lang: Lang, language: string) =>
+  new Intl.DisplayNames(lang === "es" ? "es" : "en-GB", { type: "language" }).of(CODES[language]) ?? language;
 
 export const sayReason = (words: Words, reason: Reason): string => {
   switch (reason.is) {
@@ -361,9 +379,11 @@ export const sayLimit = (lang: Lang, words: Words, limit: Limit): string => {
         }),
       );
     case "language": {
-      const names = new Intl.DisplayNames(lang === "es" ? "es" : "en-GB", { type: "language" });
-      return words.topes.idioma(list(lang, limit.missing.map((name) => names.of(CODES[name]) ?? name)));
+      const groups = limit.missing.map((group) => group.map((language) => nameOf(lang, language)));
+      return words.topes.idioma(list(lang, groups.map((names) => list(lang, names, "disjunction"))));
     }
+    case "written":
+      return words.topes.escrita(nameOf(lang, limit.language));
     case "title":
       return words.topes.titulo(limit.word);
     case "stale":

@@ -37,7 +37,7 @@ The dashboard and the report are whole pages, in `public/demo/`: [where they com
 ```bash
 python scripts/web_backtest.py --out ../motionforge/src/taller/extras/backtest/cells.json     # in quant-vol-stack
 python scripts/web_data.py rules > ../motionforge/src/taller/extras/score/rules.json        # in job-hunt-copilot
-python scripts/web_data.py cases 200 > ../motionforge/tests/fixtures/score-cases.json
+python scripts/web_data.py cases 300 > ../motionforge/tests/fixtures/score-cases.json
 python tests/fixtures/price_cases.py ../quant-vol-stack > tests/fixtures/price-cases.json   # here
 ```
 

@@ -2,8 +2,8 @@ import rules from "./rules.json";
 
 /**
  * The score of Job Hunt Copilot, in the browser. The algorithm is the one in `jobhunt/scoring.py`; the words, the
- * weights, the places and the made-up candidate come from its code (`scripts/web_data.py`), and `tests/score.test.ts`
- * checks this copy against postings that the Python has scored.
+ * patterns, the weights, the places and the made-up candidate come from its code (`scripts/web_data.py`), and
+ * `tests/score.test.ts` checks this copy against postings that the Python has scored.
  */
 
 export type PlaceId = "madrid" | "barcelona" | "berlin" | "zurich" | "london" | "newyork" | "none";
@@ -37,7 +37,9 @@ export type Reason =
 export type Limit =
   | { to: number; is: "contract"; what: "full-time" | "new-grad" | "experience" | "no-sign" }
   | { to: number; is: "availability"; window: string; until: string }
-  | { to: number; is: "language"; missing: string[] }
+  /** Of each group one would do: "French or German". */
+  | { to: number; is: "language"; missing: string[][] }
+  | { to: number; is: "written"; language: string }
   | { to: number; is: "title"; word: string }
   | { to: number; is: "stale"; label: string }
   | { to: number; is: "visa" };
@@ -53,12 +55,20 @@ export type Result = {
 type Window = (typeof rules.candidate.windows)[number];
 type Period = { start: string; end: string; label: string };
 
-const { candidate, words, weights, limits: LIMITS, today: TODAY } = rules;
+const { candidate, words, weights, limits: LIMITS, today: TODAY, patterns: SAYS } = rules;
 export const ENOUGH = rules.enough;
 
 // ------------------------------------------------------------------ text
 
-const fold = (text: string) => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/** Letters that are not another one with an accent: Wrocław, København, Straße. */
+const LETTERS: Record<string, string> = words.letters;
+const OTHER_LETTER = new RegExp(`[${Object.keys(LETTERS).join("")}]`, "g");
+const fold = (text: string) =>
+  text
+    .replace(OTHER_LETTER, (letter) => LETTERS[letter])
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 const escape = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
 const NOT_BEFORE = "(?<![\\p{L}\\p{N}_])";
 const NOT_AFTER = "(?![\\p{L}\\p{N}_])";
@@ -79,7 +89,7 @@ const find = (text: string, terms: readonly string[]) => {
 };
 const looksLikeInternship = (text: string) => find(text, words.internship).length > 0;
 /** "Stage" is an internship in French and Italian, and in English a phase or a theatre. */
-const STAGE = /^\W*(?:offre de )?stage\b(?! manager| hand| technician)|\bstage\b.*\b(?:h\/f|f\/h|m\/f|m\/w)\b/;
+const STAGE = new RegExp(SAYS.stage);
 const titleOfInternship = (title: string) => looksLikeInternship(title) || STAGE.test(fold(title));
 
 const SUFFIXES = ["ings", "ing", "ers", "er", "ants", "ant", "ancy", "es", "s", "e"];
@@ -108,7 +118,6 @@ const days = ({ start, end }: Period) => (Date.parse(end) - Date.parse(start)) /
 const MONTHS: Record<string, number> = { ...words.months, may: 5 };
 const SEASONS = words.seasons as unknown as Record<string, [number, number]>;
 const ENGLISH = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-const byLength = (names: string[]) => names.sort((a, b) => b.length - a.length).map(escape).join("|");
 
 const month = (name: string, year: number): Period => ({
   start: day(year, MONTHS[name], 1),
@@ -123,61 +132,41 @@ const season = (name: string, year: number): Period => ({
 const wholeYear = (year: number, label: string): Period => ({ start: `${year}-01-01`, end: `${year}-12-31`, label });
 const fullYear = (year: string) => (year.length === 4 ? +year : 2000 + +year);
 
-const SEASON_NAME = Object.keys(SEASONS).join("|");
-const MONTH_NAME = byLength(Object.keys(MONTHS));
-const DAY = "\\d{1,2}(?:st|nd|rd|th|er)?";
-const OF = "(?:de\\s+|del\\s+|of\\s+)?";
-const YEAR = "(?:(20\\d\\d)|['’](\\d\\d))";
-const TO = "(?:-|–|—|to|through|until|till|a|al|hasta|bis|au)"; // from one month to another
-const OR = "(?:/|,|&|and|or|y|o|und|oder|et|ou)"; // one or the other
-const GAP = "[\\s,:|/–—-]{1,3}"; // after a year that goes first: "2027 Summer"
-const NAME =
-  "(?:\\W+(?:intern\\w*|analysts?|associates?|trainee\\w*|program\\w*|placements?|students?|" +
-  "school|insight|week|work|jobs?|practicas|beca\\w*)){1,3}\\W+";
-const SEASON_YEAR = new RegExp(
-  `\\b(${SEASON_NAME})(?:\\s*${OF}|${NAME})${YEAR}(?:\\s*[/–-]\\s*(?:20)?(\\d\\d))?\\b`,
-  "g",
-);
-const YEAR_SEASON = new RegExp(`\\b(20\\d\\d)${GAP}(${SEASON_NAME})\\b`, "g");
-const MONTHS_YEAR = new RegExp(
-  `\\b(?:(between|entre)\\s+)?(${MONTH_NAME})\\.?\\s*(?:${DAY}\\s*)?(?:(${TO})|${OR})\\s*(?:${DAY}\\s+)?` +
-    `(${MONTH_NAME})\\.?\\s*${OF}(20\\d\\d)\\b`,
-  "g",
-);
-const MONTH_YEAR = new RegExp(`\\b(${MONTH_NAME})\\.?\\s*(?:${DAY},?\\s+)?${OF}${YEAR}\\b`, "g");
-const MONTH_NUMBER = /(?<![\d/])(?:(0?[1-9]|1[0-2])\/(20\d\d)|(20\d\d)-(0[1-9]|1[0-2])(?:-\d\d)?)(?![\d/])/g;
-const QUARTER = /\b(?:q([1-4])|h([12]))\s*[/-]?\s*(20\d\d)\b/g;
-const OFF_CYCLE = new RegExp(
-  `\\boff[\\s-]?cycle\\s*(?:internship\\s*)?(?:\\(?\\s*)?(20\\d\\d)\\b|\\b(20\\d\\d)${GAP}off[\\s-]?cycle\\b`,
-  "g",
-);
-const COURSE = /\b(20\d\d)\s*[/–-]\s*(?:20)?(\d\d)\b/g;
-const ANY_YEAR = /\b(20\d\d)\b/g;
-const INTERN_YEAR = /\b(?:intern\w*|placement)\D{0,20}(20\d\d)\b|\b(20\d\d)\D{0,12}\b(?:intern\w*|placement)/g;
+/** From one month to another. With the day in which it starts, that is when it is. */
+const stretch = (first: string, begins: number, last: string, year: number, exact: boolean): Period => ({
+  start: day(begins, MONTHS[first], 1),
+  end: exact ? lastDay(begins, MONTHS[first]) : lastDay(year, MONTHS[last]),
+  label: begins === year ? `${first}–${last} ${year}` : `${first} ${begins}–${last} ${year}`,
+});
 
-const START =
-  "(?:start\\w*|begin\\w*|join\\w*|availab\\w*|commenc\\w*|hir(?:e|ing)|" +
-  "incorpora\\w*|comienzo|inicio|empe\\w+|empie\\w+)";
-const SOON = new RegExp(
-  `\\b${START}\\b[^.\\n]{0,30}\\b(?:asap|as soon as possible|lo antes posible)\\b` +
-    `|\\basap\\s+${START}|\\b${START}\\s+immediately\\b|\\bimmediate(?:ly)?\\s+${START}` +
-    "|\\b(?:incorporacion|disponibilidad)\\s+inmediata\\b",
-);
+const every = (pattern: string) => new RegExp(pattern, "g");
+const SEASON_YEAR = every(SAYS.seasonYear);
+const YEAR_SEASON = every(SAYS.yearSeason);
+const YEAR_TO_YEAR = every(SAYS.yearToYear);
+const MONTHS_YEAR = every(SAYS.monthsYear);
+const MONTH_YEAR = every(SAYS.monthYear);
+const MONTH_NUMBER = every(SAYS.monthNumber);
+const QUARTER = every(SAYS.quarter);
+const OFF_CYCLE = every(SAYS.offCycle);
+const COURSE = every(SAYS.course);
+const ANY_YEAR = every(SAYS.anyYear);
+const INTERN_YEAR = every(SAYS.internYear);
+const SOON = new RegExp(SAYS.soon);
 
-/** What a date is about is told by the closest of these words in its sentence: first something else, then the job. */
-const ABOUT = new RegExp(
-  "\\b(?:(appl(?:y|ications?|ying)|deadlines?|clos(?:e|es|ed|ing)|interviews?|" +
-    "assessments?|graduat\\w*|graduacion|degrees?|class of|founded|since|launched|raised|funding|" +
-    "series [a-h]|posted|updated|fecha limite|plazo|inscripci\\w*|solicitud\\w*|entrevistas?|" +
-    `titulacion|fundad\\w*)|(${START}|intern\\w*|placement|program\\w*|positions?|roles?|` +
-    "contract\\w*|duration|duracion|practicas|beca\\w*))\\b",
-  "g",
-);
-const ABOUT_IN_TITLE = /\b(class of|graduating|graduation)\b/g;
-const SENTENCE_END = /[.\n;•!?](?:\s|$)|\n/g;
+/** What a date is about is told by the closest of these words in its sentence: something else, or the job. */
+const ABOUT = every(SAYS.about);
+const ABOUT_IN_TITLE = every(SAYS.aboutInTitle);
+const SENTENCE_END = every(SAYS.sentenceEnd);
+
+/** "Starts in January, six months (until June 2027)": when it ends does not say when it starts. */
+const isTheEnd = (text: string, start: number) => {
+  const until = every(SAYS.until);
+  until.lastIndex = Math.max(0, start - 40);
+  return until.test(text.slice(0, start));
+};
 
 const isAbout = (text: string, start: number, end: number, about: RegExp): "job" | "other" | "" => {
-  const kind = (match?: RegExpMatchArray) => (!match ? "" : match[1] ? "other" : "job");
+  const kind = (match?: RegExpMatchArray) => (!match ? "" : match.groups?.other ? "other" : "job");
   const ends = [...text.slice(0, start).matchAll(SENTENCE_END)].map((m) => m.index + m[0].length);
   const before = [...text.slice(Math.max(0, ...ends), start).matchAll(about)];
   if (before.length > 0) return kind(before.at(-1));
@@ -186,7 +175,7 @@ const isAbout = (text: string, start: number, end: number, about: RegExp): "job"
   return kind(after);
 };
 
-/** When the job happens. In a title every date is the one of the job, and a year alone is enough. */
+/** When the job can be started. In a title every date is the one of the job, and a year alone is enough. */
 const periodsIn = (text: string, title = false): Period[] => {
   const folded = fold(text);
   const found: { at: number; period: Period }[] = [];
@@ -197,7 +186,7 @@ const periodsIn = (text: string, title = false): Period[] => {
     if (used.some(([a, b]) => start < b && a < end)) return; // these words have already given a period
     used.push([start, end]);
     const about = isAbout(folded, start, end, title ? ABOUT_IN_TITLE : ABOUT);
-    if (about === "other" || !(sure || title || about === "job")) return;
+    if (about === "other" || !(sure || title || about === "job") || isTheEnd(folded, start)) return;
     for (const period of periods) {
       if (period.end >= TODAY || title || about === "job") found.push({ at: start, period });
     }
@@ -212,13 +201,16 @@ const periodsIn = (text: string, title = false): Period[] => {
     } else add(match, [season(name, year)]);
   }
   for (const match of folded.matchAll(YEAR_SEASON)) add(match, [season(match[2], +match[1])]);
+  for (const match of folded.matchAll(YEAR_TO_YEAR)) {
+    const [, date, first, dateAfter, begins, , last, , year] = match;
+    add(match, [stretch(first, +begins, last, +year, Boolean(date ?? dateAfter))]);
+  }
   for (const match of folded.matchAll(MONTHS_YEAR)) {
-    const [, between, first, to, last] = match;
-    const year = +match[5];
+    const [, between, date, first, dateAfter, to, , last, , end] = match;
+    const year = +end;
     const begins = MONTHS[first] <= MONTHS[last] ? year : year - 1; // "November to March 2027"
-    if (between || to) {
-      add(match, [{ start: day(begins, MONTHS[first], 1), end: lastDay(year, MONTHS[last]), label: `${first}–${last} ${year}` }]);
-    } else add(match, [month(first, begins), month(last, year)]);
+    if (between || to) add(match, [stretch(first, begins, last, year, Boolean(date ?? dateAfter))]);
+    else add(match, [month(first, begins), month(last, year)]);
   }
   for (const match of folded.matchAll(MONTH_YEAR)) add(match, [month(match[1], fullYear(match[2] ?? match[3]))]);
   for (const match of folded.matchAll(MONTH_NUMBER)) {
@@ -291,8 +283,7 @@ const judgeDates = (posting: Posting) => {
 
 // -------------------------------------------------------------- contract
 
-const YEARS =
-  /(\d{1,2})\s*\+?\s*(?:(?:-|to|a)\s*\d{1,2}\s*)?(?:years?|anos)\b[^.\n]{0,40}?(?:experience|experiencia)/g;
+const YEARS = every(SAYS.years);
 /** Not the big ones: "with over 20 years of experience" is the company introducing itself. */
 const yearsAsked = (text: string) =>
   Math.max(0, ...[...fold(text).matchAll(YEARS)].map(([, years]) => Number(years)).filter((years) => years < rules.mostYears));
@@ -315,38 +306,94 @@ const judgeContract = ({ title, description, contract }: Posting): [number, Cont
 // ------------------------------------------------------------- languages
 
 const LANGUAGE = new Map(Object.entries(words.languages).flatMap(([name, spellings]) => spellings.map((s) => [s, name])));
-const ANY_LANGUAGE = `(${byLength([...LANGUAGE.keys()])})`;
-const LEVEL =
-  "(?:fluent|fluency|native|mother tongue|bilingual|proficient|proficiency|speaking|speaker|speakers|spoken|c1|c2|" +
-  "fluido|fluida|nativo|nativa|avanzado|avanzada|bilingue|language skills?|written and spoken|business level)";
-const ASKED = [
-  new RegExp(`(?<!\\w)${ANY_LANGUAGE}\\W+(?:\\w+\\W+){0,1}${LEVEL}(?!\\w)`, "g"),
-  new RegExp(`(?<!\\w)${ANY_LANGUAGE}[\\s-]+(?:speaking|speaker|speakers|hablante)`, "g"),
-];
+const ONE_LANGUAGE = every(SAYS.language);
+const ANY_LANGUAGE = new RegExp(`(?<!\\w)${SAYS.language}`);
+const ASKED = SAYS.asked.map(every);
 /** In a title a market is the job; in the description it is mostly where the company sells. */
-const MARKET = new RegExp(`(?<!\\w)${ANY_LANGUAGE}\\W+(?:\\w+\\W+){0,1}(?:market|markets)(?!\\w)`, "g");
-const TRIGGER =
-  /(?<!\w)(?:fluent|fluency|native|proficient|proficiency|bilingual|mother tongue|command|knowledge|fluidez|dominio|nivel \w+)(?!\w)(?=(.{0,60}))/g;
-const SOFTENED =
-  /\b(plus|bonus|nice to have|nice-to-have|advantage|desirable|preferred|valued|an asset|ideally|ventaja|valorable|valorar|valorara|se valora|deseable|optional|opcional|not required|no es necesario)\b/;
-const SENTENCES = /[.\n;•!?]+|\s-\s|\s\*\s/;
-const FILLER = new Set(words.filler);
+const MARKET = every(SAYS.market);
+const TRIGGER = every(SAYS.trigger);
+const SOFTENED = new RegExp(SAYS.softened);
+const ONE_OF = new RegExp(SAYS.oneOf);
+const SENTENCES = new RegExp(SAYS.sentences);
+const FILLER = new Set([...words.filler, ",", "/", "&"]);
+const CLAUSES = every(SAYS.clauses);
+const SOFT_WORDS = new Set(words.soft);
+const once = (names: string[]) => [...new Set(names)];
 
-const languagesAsked = (text: string, title = false) => {
-  const found = new Set<string>();
-  const patterns = title ? [...ASKED, MARKET] : ASKED;
-  for (const sentence of fold(text).split(SENTENCES)) {
-    if (!sentence.trim() || SOFTENED.test(sentence)) continue;
-    for (const pattern of patterns) for (const [, name] of sentence.matchAll(pattern)) found.add(LANGUAGE.get(name)!);
-    for (const [, after] of sentence.matchAll(TRIGGER)) {
-      for (const word of after.match(/[a-z]+/g) ?? []) {
-        const language = LANGUAGE.get(word);
-        if (language) found.add(language);
-        else if (!FILLER.has(word)) break;
-      }
+/** "english as well as french or dutch": English, and one of the other two. */
+const groupsIn = (names: string): string[][] =>
+  names.split(/\band\b|&|\by\b|\bas well as\b/).flatMap((part) => {
+    const named = once([...part.matchAll(ONE_LANGUAGE)].map(([, name]) => LANGUAGE.get(name)!));
+    return named.length > 1 && /\b(?:or|o|either)\b/.test(part) ? [named] : named.map((name) => [name]);
+  });
+
+/**
+ * The parts of a sentence that ask for something, without the ones about what is liked: of "fluent in German (French is
+ * a plus)", the first. What is in brackets is about what goes before: "French (preferred)".
+ */
+const clausesOf = (sentence: string) => {
+  if (!SOFTENED.test(sentence)) return [sentence];
+  const parts: { text: string; inside: boolean }[] = [];
+  let start = 0;
+  let inside = false;
+  for (const cut of sentence.matchAll(CLAUSES)) {
+    parts.push({ text: sentence.slice(start, cut.index), inside });
+    start = cut.index + cut[0].length;
+    inside = cut[0] === "(" || (inside && cut[0] !== ")");
+  }
+  parts.push({ text: sentence.slice(start), inside });
+  const liked: boolean[] = [];
+  parts.forEach((part, i) => {
+    liked[i] = SOFTENED.test(part.text) || (part.inside && liked[i - 1]);
+    if (!liked[i] || !(part.text.match(/[a-z]+/g) ?? []).every((word) => SOFT_WORDS.has(word))) return;
+    const before = parts.slice(0, i).findLastIndex(({ text }) => ANY_LANGUAGE.test(text));
+    if (before >= 0) liked[before] = true;
+  });
+  return parts.filter((_, i) => !liked[i]).map(({ text }) => text);
+};
+
+/** What it asks for: one language of each group. */
+const languagesAsked = (text: string, title = false): string[][] => {
+  const found = new Map<string, string[]>();
+  const all = title ? [...ASKED, MARKET] : ASKED;
+  // "with professional polish": in lower case it is not the one of Poland
+  const sentences = fold(text.replace(/\bpolish\b/g, " ")).split(SENTENCES);
+  for (const part of sentences.filter((sentence) => ANY_LANGUAGE.test(sentence)).flatMap(clausesOf)) {
+    let groups = all.flatMap((pattern) => [...part.matchAll(pattern)].flatMap(([, names]) => groupsIn(names)));
+    for (const [, after] of part.matchAll(TRIGGER)) {
+      const said = after.match(/[a-z]+|[,/&]/g) ?? [];
+      const end = said.findIndex((word) => !LANGUAGE.has(word) && !FILLER.has(word));
+      groups.push(...groupsIn(said.slice(0, end < 0 ? undefined : end).join(" ")));
+    }
+    if (ONE_OF.test(part) && once(groups.flat()).length > 1) groups = [once(groups.flat())];
+    for (const group of groups) {
+      const within = (other: string[]) => other.length > group.length && group.every((name) => other.includes(name));
+      if (!groups.some(within) && !found.has(group.join())) found.set(group.join(), group);
     }
   }
-  return [...found];
+  return [...found.values()];
+};
+
+const languagesMissing = ({ title, description }: Posting) => {
+  const asked = new Map([...languagesAsked(title, true), ...languagesAsked(description)].map((g) => [g.join(), g]));
+  const alone = [...asked.values()].filter((group) => group.length === 1).flat();
+  return [...asked.values()].filter(
+    (group) =>
+      !group.some((name) => candidate.languages.includes(name)) &&
+      (group.length === 1 || !group.some((name) => alone.includes(name))), // with German, "French or German" is told
+  );
+};
+
+/** The language of the posting itself. English if there is a doubt, or if it says it all in English too. */
+const writtenIn = (text: string) => {
+  const { enough, english, clear } = rules.writtenIn;
+  const all = fold(text).match(/[a-z]+/g) ?? [];
+  if (all.length < enough) return "English";
+  const share = (common: string[]) => all.filter((word) => common.includes(word)).length / all.length;
+  const shares = Object.entries(words.common).map(([name, common]) => ({ name, part: share(common) }));
+  const best = shares.reduce((a, b) => (b.part > a.part ? b : a));
+  const said = shares.find(({ name }) => name === "English")!.part;
+  return said < english && best.part > clear ? best.name : "English";
 };
 
 // ----------------------------------------------------------------- score
@@ -401,9 +448,12 @@ export const scorePosting = (posting: Posting): Result => {
     const until = dates.windows.map(({ end }) => end).sort().at(-1)!;
     limits.push({ to: LIMITS.hard, is: "availability", window: dates.windows[0].label, until });
   }
-  const asked = [...new Set([...languagesAsked(title, true), ...languagesAsked(description)])];
-  const missing = asked.filter((language) => !candidate.languages.includes(language));
+  const missing = languagesMissing(posting);
+  const language = writtenIn(description);
   if (missing.length > 0) limits.push({ to: LIMITS.hard, is: "language", missing });
+  else if (language !== "English" && !candidate.languages.includes(language)) {
+    limits.push({ to: LIMITS.hard, is: "written", language });
+  }
   const word = candidate.excluded.find((excluded) => contains(fold(title), excluded));
   if (word) limits.push({ to: LIMITS.excluded, is: "title", word });
   else if (dates.stale) limits.push({ to: LIMITS.excluded, is: "stale", label: dates.stale });
