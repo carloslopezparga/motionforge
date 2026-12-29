@@ -418,7 +418,8 @@ function Key({ color, children, dotted }: { color: string; children: string; dot
         className={`h-0 w-5 border-t-2 ${dotted ? "border-dotted" : ""} ${color === WARM || color === COLD ? "mf-drawn" : ""}`}
         style={{ borderColor: color }}
       />
-      {children}
+      {/* On its own: the translator of a browser wraps the texts, and this one changes. */}
+      <span>{children}</span>
     </span>
   );
 }
