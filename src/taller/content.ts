@@ -28,7 +28,7 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
         "Un agente de IA que propone controladores en Python, los prueba en un simulador y parte de los mejores para escribir los siguientes. Primera misión: enfriar centros de datos. Es el Trabajo de Fin de Grado.",
       alt: "Una pequeña sala de servidores: bolas cian de aire frío entran por el suelo en los armarios y salen naranjas hacia los ventiladores de la refrigeración; delante, una página de código.",
       aviso:
-        "Fase F0: el diseño está escrito y el motor todavía no, así que no hay resultados. La máquina ilustra la idea, no es una simulación.",
+        "La máquina ilustra la idea, no es una simulación. La de verdad está debajo: el ganador de la primera tanda del motor, línea a línea.",
       parts: {
         codigo: {
           titulo: "El controlador",
@@ -38,7 +38,7 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
         sala: {
           titulo: "El simulador",
           texto:
-            "Cada candidato gobierna un centro de datos en Sinergym y EnergyPlus. Nada se prueba en una máquina real.",
+            "Cada candidato gobierna en EnergyPlus el centro de datos de Sinergym, con un año del clima de cada ciudad. Nada se prueba en una máquina real.",
         },
         aire: {
           titulo: "Lo que cuesta enfriar",
@@ -48,12 +48,12 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
         unidad: {
           titulo: "Lo que se controla",
           texto:
-            "Hoy suele ir con reglas fijas. El aprendizaje por refuerzo ahorra mucho en simulación, pero deja una red que nadie sabe leer. CoolEvolve busca el mismo ahorro en código legible: está por medir.",
+            "Hoy suele ir con reglas fijas. El aprendizaje por refuerzo ahorra mucho en simulación, pero deja una red que nadie sabe leer. CoolEvolve busca lo mismo en código que se lee. En su primera tanda, el mejor programa ahorra un 32,8 % de la electricidad de frío, en simulación.",
         },
         nota: {
           titulo: "La nota",
           texto:
-            "Energía de refrigeración más una penalización por temperatura. Con límites duros, episodios ocultos y climas que no ha visto, porque el agente explota todo lo que se mide.",
+            "La electricidad que deja de pagar todo el edificio, servidores incluidos. El calor es un límite: quien se lo salta queda fuera. Y el examen es en climas y cargas que no ha visto, porque el agente explota todo lo que se mide.",
         },
       },
     },
@@ -269,7 +269,7 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
         "An AI agent that proposes controllers in Python, tries them in a simulator and breeds the best ones. First mission: cooling data centres. It is a final-year project.",
       alt: "A small data hall: cyan beads of cold air run along the floor into the racks and come out orange, up to the fans of the cooling unit; in front, a page of code.",
       aviso:
-        "Phase F0: the design is written and the engine is not, so there are no results yet. The machine illustrates the idea; it is not a simulation.",
+        "The machine illustrates the idea; it is not a simulation. The real one is below: the winner of the engine's first run, line by line.",
       parts: {
         codigo: {
           titulo: "The controller",
@@ -279,7 +279,7 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
         sala: {
           titulo: "The simulator",
           texto:
-            "Every candidate runs a data centre in Sinergym and EnergyPlus. Nothing is tried on a real machine.",
+            "Every candidate runs Sinergym's data centre in EnergyPlus, with a year of the weather of each city. Nothing is tried on a real machine.",
         },
         aire: {
           titulo: "What cooling costs",
@@ -289,12 +289,12 @@ export const TEXT: Record<Lang, Record<MachineId, MachineText>> = {
         unidad: {
           titulo: "What is controlled",
           texto:
-            "Fixed rules usually run it. Reinforcement learning saves a lot in simulation, but leaves a network nobody can read. CoolEvolve is after the same savings in readable code: that is still to be measured.",
+            "Fixed rules usually run it. Reinforcement learning saves a lot in simulation, but leaves a network nobody can read. CoolEvolve is after the same in code that can be read. In its first run, the best program saves 32.8% of the cooling electricity, in simulation.",
         },
         nota: {
           titulo: "The score",
           texto:
-            "Cooling energy plus a penalty for temperature. With hard limits, hidden episodes and climates it has never seen, because the agent exploits whatever is measured.",
+            "The electricity that the whole site stops paying, servers included. Heat is a limit: whoever breaks it is out. And the exam is in climates and loads it has never seen, because the agent exploits whatever is measured.",
         },
       },
     },
@@ -519,7 +519,10 @@ export const UI = {
     luego: "Siguiente",
     /** What can be tried: under the machine, or in its own place. */
     extra: {
-      racks: [{ a: "#evoluciona", texto: "Evoluciona uno" }],
+      racks: [
+        { a: "#ganador", texto: "Mira decidir al ganador" },
+        { a: "#evoluciona", texto: "Evoluciona uno" },
+      ],
       slices: [
         { a: "#precio", texto: "Ponle precio tú" },
         { a: "#backtest", texto: "Explora el backtest" },
@@ -580,7 +583,10 @@ export const UI = {
     verTodo: "See the whole machine",
     luego: "Next",
     extra: {
-      racks: [{ a: "#evoluciona", texto: "Evolve one" }],
+      racks: [
+        { a: "#ganador", texto: "Watch the winner decide" },
+        { a: "#evoluciona", texto: "Evolve one" },
+      ],
       slices: [
         { a: "#precio", texto: "Price it yourself" },
         { a: "#backtest", texto: "Explore the backtest" },

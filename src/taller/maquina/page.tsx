@@ -11,6 +11,7 @@ import { OpenDemo } from "../extras/OpenDemo";
 import { ProjectLoops } from "../extras/projects/ProjectLoops";
 import { QuantLab } from "../extras/QuantLab";
 import { ScoreLab } from "../extras/score/ScoreLab";
+import { WinnerLab } from "../extras/winner/WinnerLab";
 import { readMachine } from "../files";
 import { MACHINES, MACHINE_IDS, nameOf } from "../machines";
 import type { Lang, MachineMeta } from "../types";
@@ -74,6 +75,7 @@ export function MachinePage({ lang, machine }: { lang: Lang; machine: MachineMet
             ) : null}
           </p>
         </Viewer>
+        {machine.id === "racks" ? <WinnerLab lang={lang} /> : null}
         {machine.id === "racks" ? <EvolveLab lang={lang} /> : null}
         {machine.id === "slices" ? <QuantLab lang={lang} /> : null}
         {machine.id === "slices" ? <BacktestLab lang={lang} /> : null}
